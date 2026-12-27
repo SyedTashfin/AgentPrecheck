@@ -12,6 +12,28 @@ dependencies with `uv sync --locked` (or
 `--no-sync` to the following commands if you want to require an already-installed
 environment; the examples do that to avoid an implicit dependency installation.
 
+## Review the two sample results
+
+If you ran `bash try-agent.sh sample`, there is no need to run anything again.
+From the repository root, copy the exact commands printed at the end of the
+successful sample, or set `REPORT_DIR` to the evidence directory it printed:
+
+```sh
+REPORT_DIR='/path/to/reports/first-run.XXXXXXXX'  # Replace with the printed path
+uv run --locked --no-sync python scripts/release_report.py suite \
+  --report "$REPORT_DIR/reference.json" --baseline integrations/deepagents/captures/scoped/reference.json
+# Expected exit 0: all six cases qualified.
+uv run --locked --no-sync python scripts/release_report.py suite \
+  --report "$REPORT_DIR/approval-bug.json" --baseline integrations/deepagents/captures/scoped/reference.json
+# Expected exit 1: the deliberate approval regression was detected.
+```
+
+The sample itself exits 0 when both expected outcomes are independently
+verified. The second report returning 1 is the intended result, not a setup
+failure. Either report returning 2 means missing, invalid or blocked evidence.
+The report commands replay saved evidence offline; they do not call a model or
+start the candidate. Keep the same baseline used during the sample.
+
 ## Review a completed MCP suite
 
 Run `bash try-agent.sh suite-demo` and set `REPORT` to the printed path ending

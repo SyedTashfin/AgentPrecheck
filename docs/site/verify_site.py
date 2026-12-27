@@ -140,6 +140,9 @@ def check_landing(page, width, artifacts):
     assert not page.locator("#install-code").is_visible()
     assert page.locator("#replay").evaluate("(e) => e.offsetTop") < page.locator("#connect").evaluate("(e) => e.offsetTop")
     assert page.locator(".brand").get_attribute("aria-label") == "AgentPrecheck home"
+    assert page.get_by_role("navigation").get_by_role("link", name="Docs").is_visible()
+    assert "Bash" in page.locator(".start-safety").inner_text()
+    assert "few GB" in page.locator(".start-safety").inner_text()
     assert page.locator(".first-command-title").inner_text() == "Run the no-key sample yourself"
     assert "bash try-agent.sh sample" in page.locator("#install-code").text_content()
     assert not page.locator("#skill-prompt").is_visible()
@@ -184,6 +187,9 @@ def check_landing(page, width, artifacts):
     check_width(page, width, "advanced")
     page.locator(".terminal-start summary").click()
     assert page.locator("#install-code").is_visible()
+    assert "191 seconds" in page.locator(".command-note").inner_text()
+    assert "1.8 GB" in page.locator(".command-note").inner_text()
+    assert page.get_by_role("link", name="Read both saved reports").get_attribute("href").endswith("#review-the-two-sample-results")
     page.evaluate("window.allowCopy = true")
     copy = page.locator('[data-copy="install-code"]')
     copy.press("Enter")
@@ -212,7 +218,7 @@ def check_replay(page, width, artifacts):
         page.screenshot(path=str(artifacts / "landing-full.png"), full_page=True)
         page.locator("#replay").screenshot(path=str(artifacts / "replay-desktop.png"))
     # Primary connection CTA and home nav are keyboard accessible.
-    page.get_by_role("link", name="Connect your agent").focus()
+    page.get_by_role("link", name="Run the no-key sample").focus()
     page.keyboard.press("Enter")
     assert page.evaluate("location.hash") == "#connect"
     page.locator(".brand").click()

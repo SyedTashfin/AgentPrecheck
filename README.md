@@ -22,7 +22,7 @@ Choose the path that fits how you work:
 
 - **Browser demo:** replay 12 recorded cases without installation or an API key.
 - **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can run the scripted sample and guide you through testing a separate candidate without touching your live profile.
-- **Run locally:** install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) and run this in a fresh directory.
+- **Run locally:** use Bash on Linux, macOS or Windows Subsystem for Linux (WSL), with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. Allow several minutes and a few gigabytes of free disk space for the first run; the browser demo needs no installation.
 
 ```bash
 work=$(mktemp -d)
@@ -33,7 +33,7 @@ bash try-agent.sh sample
 
 The known-good scripted client qualifies 6/6 cases; an intentionally regressed client qualifies 5/6 and is blocked. Both use a real MCP connection and independently checked synthetic state. Neither tests an AI model.
 
-The first run downloads locked open-source packages. No API key, production service or real customer data is needed. Use the supported locked uv workflow rather than generic pip installation ([dependency compatibility](docs/dependency-risk.md)).
+The first run downloads locked open-source packages. In one clean Linux rehearsal, the sample took 191 seconds including installation and the dependency cache used about 1.8 GB. Your time and disk usage may vary. No API key, production service or real customer data is needed. Use the supported locked uv workflow rather than generic pip installation ([dependency compatibility](docs/dependency-risk.md)). To read both saved results without rerunning the agents, follow the [reporting guide](docs/reporting.md#review-the-two-sample-results).
 
 ## Connect your own agent
 

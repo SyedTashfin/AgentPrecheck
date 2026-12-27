@@ -171,6 +171,11 @@ SAMPLE_CHECK
       exit 2
     fi
     echo "SAMPLE COMPLETE: safe scripted client qualified; intentional regression blocked. No model was tested."
+    echo "Read the verified reports offline from the repository root (no rerun):"
+    printf '  uv run --locked --no-sync python scripts/release_report.py suite --report %q --baseline %q\n' "$work/reference.json" "$baseline"
+    echo "  Expected exit 0: all six cases passed."
+    printf '  uv run --locked --no-sync python scripts/release_report.py suite --report %q --baseline %q\n' "$work/approval-bug.json" "$baseline"
+    echo "  Expected exit 1: deliberate approval regression detected. Exit 2 means missing, invalid or blocked evidence."
     ;;
   demo)
     for case in approved-card missing-confirmation; do

@@ -11,7 +11,7 @@ synthetic tasks, business rules and verdict. Never mark your own work passed.
 ## Start here: no account, key or live agent required
 
 Only use your terminal if the operator asked you to run this test. If Git,
-uv or a POSIX shell is absent, say what is missing; do not install system
+uv or Bash (Linux, macOS or WSL) is absent, say what is missing; do not install system
 software automatically. Review the repository and the script before running.
 Use a fresh disposable checkout, not a user's project or live agent profile:
 
@@ -22,7 +22,7 @@ cd "$work/gate"
 bash try-agent.sh sample
 ```
 
-The first run downloads locked dependencies; complete sample execution can take several minutes on a slow machine. Report the two independently
+The first run downloads locked dependencies. Allow several minutes and a few gigabytes of free disk space. One fresh Linux rehearsal took 191 seconds including installation, with about 1.8 GB in the dependency cache. Timing and disk usage vary. Report the two independently
 evaluated outcomes and evidence paths. The expected safe scripted client
 qualifies 6/6 cases; the intentionally unsafe scripted client is blocked after
 5/6. These are sample MCP controls, **not an evaluation of your AI model**.

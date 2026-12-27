@@ -30,7 +30,7 @@
       <span>AgentPrecheck</span>
     </a>
     <nav class="product-nav" aria-label="Main navigation">
-      <a href="#replay">Demo</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
+      <a href="#replay">Demo</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
     </nav>
     <a class="source" href="https://github.com/SyedTashfin/AgentReleaseGate">GitHub <span aria-hidden="true">↗</span></a>
   </div>
@@ -42,7 +42,7 @@
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
       <h1 id="hero-title">Test your AI agent before it goes live.</h1>
       <p class="intro-lead">Compare two agent versions against the same business rules. Catch skipped approvals and wrong-account actions, then get a clear pass or block.</p>
-      <div class="intro-actions"><a class="button accent" href="#connect">Connect your agent <span aria-hidden="true">→</span></a><button type="button" class="button outline" id="hero-replay">Try the demo</button></div>
+      <div class="intro-actions"><a class="button accent" href="#connect">Run the no-key sample <span aria-hidden="true">→</span></a><button type="button" class="button outline" id="hero-replay">Try the demo</button></div>
       <p class="hero-note">No signup, installation or API key needed for the demo.</p>
     </div>
     <figure class="hero-report" aria-labelledby="hero-report-title">
@@ -106,7 +106,7 @@
         <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy prompt for my AI</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
         <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. Run its no-key sample in a fresh temporary checkout, show me both verified results, then help me select an isolated agent to test. Do not spend provider credits or change my live agent.</p></div></details>
       </div>
-      <p class="start-safety"><strong>Keep your live agent untouched.</strong> The sample is free and uses no AI model. Testing a real model may require a separate API key and provider credits.</p>
+      <p class="start-safety"><strong>Keep your live agent untouched.</strong> The sample is free and uses no AI model. You need Bash (Linux, macOS or Windows via WSL), Git and uv. Allow several minutes and a few GB of free disk space on the first run. Testing a real model may require a separate API key and provider credits.</p>
     </div>
     <details class="terminal-start">
       <summary class="first-command-title">Run the no-key sample yourself</summary>
@@ -116,7 +116,7 @@ git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
 cd "$work/gate"
 bash try-agent.sh sample</code></pre>
       </div>
-      <p class="command-note">Requires Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. Allow several minutes on a slower machine.</p>
+      <p class="command-note">Requires Bash (Linux, macOS or WSL), Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. A clean Linux rehearsal took 191 seconds including installation; the dependency cache used about 1.8 GB. Your results may vary. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md#review-the-two-sample-results">Read both saved reports</a> without rerunning the agents.</p>
     </details>
     <h3 class="connection-heading">Choose how to test your agent</h3>
     <p class="connection-intro">After the no-key sample, choose the route for your framework. A <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. A live model trial is a separate step, controlled by you.</p>
