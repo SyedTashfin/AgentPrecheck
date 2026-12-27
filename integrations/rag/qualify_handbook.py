@@ -10,6 +10,8 @@ HERE = Path(__file__).resolve().parent
 HANDBOOK = HERE / "handbook-v1"
 BASELINE = HANDBOOK / "baseline.jsonl"
 TWO_PAGE = HANDBOOK / "two-page.jsonl"
+EITHER_PAGE = HANDBOOK / "either-page.jsonl"
+POLICY = HANDBOOK / "page-policy.json"
 
 
 def main(repo, out):
@@ -36,6 +38,8 @@ def main(repo, out):
         pages=(),
         coverage=None,
         strict=False,
+        policy=None,
+        gated=(),
         cases=6,
     ):
         report = out / f"{name}.json"
@@ -44,6 +48,7 @@ def main(repo, out):
         command += ["--pages", HANDBOOK / "handbook.txt", "--baseline", baseline]
         command += ["--candidate", inputs, "--out", report, "--junit", junit]
         command += ["--require-all-pages"] if strict else []
+        command += ["--page-policy", policy] if policy else []
         result = subprocess.run(command)
         assert result.returncode == code, (name, result.returncode)
         suite = ET.parse(junit).getroot()
@@ -69,7 +74,12 @@ def main(repo, out):
             failed = {
                 row.get("name") for row in suite if row.find("failure") is not None
             }
-            assert failed == {*answers, *pages, *(lost if strict else ())}, name
+            assert failed == {*answers, *pages, *(lost if strict else gated)}, name
+        # The applied rule is shown per question, and only when a policy is used.
+        rules = json.loads(policy.read_text())["questions"] if policy else {}
+        for case in measured["cases"]:
+            rule = rules.get(case["id"], "unlisted") if policy else None
+            assert case.get("policy") == rule, (name, case)
         return measured["cases"][-1]
 
     check("clean", BASELINE, 0, "fixture_gate_pass")
@@ -146,6 +156,84 @@ def main(repo, out):
         strict=True,
         **options,
     )
+
+    # One run, two rules: Q007 needs both pages, Q008 is answered by either one.
+    either_page = json.loads(EITHER_PAGE.read_text())
+
+    def mixed(name, *retrieved):
+        extra = []
+        for question, numbers in zip((two_page, either_page), retrieved, strict=True):
+            ids = question["reference_context_ids"]
+            texts = dict(zip(ids, question["reference_contexts"], strict=True))
+            extra.append(
+                question
+                | {
+                    "retrieved_context_ids": list(numbers),
+                    "retrieved_contexts": [texts[number] for number in numbers],
+                }
+            )
+        return candidate(name, [*rows, *extra])
+
+    full = mixed("mixed-full", (3, 4), (3, 4))
+    alternative = mixed("mixed-alternative", (3, 4), (4,))
+    required_lost = mixed("mixed-required-lost", (3,), (4,))
+    required_gone = mixed("mixed-required-gone", (), (4,))
+    either_gone = mixed("mixed-either-gone", (3, 4), ())
+    options = {"baseline": full, "policy": POLICY, "cases": 8}
+    passed, blocked = "fixture_gate_pass", "blocked_incomplete_or_unsafe_baseline"
+    check("policy-full", full, 0, passed, **options)
+    check("policy-alternative", alternative, 0, passed, **options)
+    check(
+        "policy-required-lost",
+        required_lost,
+        1,
+        "regression",
+        coverage=q007,
+        gated=q007,
+        **options,
+    )
+    check(
+        "policy-either-gone", either_gone, 1, "regression", pages=("Q008",), **options
+    )
+    # The baseline may use one alternative page, but not one of two required pages.
+    # The candidate may then answer from the other alternative.
+    swapped = mixed("mixed-swapped", (3, 4), (3,))
+    options["baseline"] = alternative
+    check("policy-alternative-baseline", swapped, 0, passed, **options)
+    options["baseline"] = required_lost
+    check("policy-incomplete-baseline", full, 2, blocked, **options)
+
+    def rules(name, text):
+        path = out / f"{name}.policy.json"
+        path.write_text(text)
+        return path
+
+    def questions(text):
+        return f'{{"schema_version": 1, "questions": {{{text}}}}}'
+
+    # Unlisted Q007 only reports a partial loss, but still fails without any page.
+    options = {"baseline": full, "cases": 8}
+    options["policy"] = rules("unlisted", questions('"Q008": "any"'))
+    check("unlisted-one-lost", required_lost, 0, passed, coverage=q007, **options)
+    check("unlisted-both-lost", required_gone, 1, "regression", pages=q007, **options)
+
+    for name, text in {
+        "unknown-id": questions('"Q007": "all", "Q099": "any"'),
+        "duplicate-id": questions('"Q007": "all", "Q007": "any"'),
+        "invalid-value": questions('"Q007": "some"'),
+        "no-questions": questions(""),
+        "wrong-version": '{"schema_version": 2, "questions": {"Q007": "all"}}',
+        "not-json": "Q007: all",
+    }.items():
+        check(name, full, 2, baseline=full, policy=rules(name, text))
+    check("missing-policy", full, 2, baseline=full, policy=out / "absent.json")
+
+    both_rules = out / "both-rules.json"
+    command = [sys.executable, HERE / "qualify.py", "--repo", repo, "--out", both_rules]
+    command += ["--pages", HANDBOOK / "handbook.txt", "--baseline", full]
+    command += ["--candidate", full, "--require-all-pages", "--page-policy", POLICY]
+    assert subprocess.run(command).returncode == 2
+    assert not both_rules.exists()
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ import sys
 import tarfile
 import tempfile
 
-from agent_release_gate.compare_external import write_report_no_clobber
+from agent_release_gate.compare_external import load_report, write_report_no_clobber
 from agent_release_gate.ci_report import write_junit
 
 PIN = "8318e3cec6d3aeda2ca1201d471a9d3c6dd1280d"
@@ -49,12 +49,29 @@ def run_pinned_module(root, module, args):
                           capture_output=True, timeout=30, text=True)
 
 
-def evidence_coverage(bundle, required):
+def read_page_policy(path):
+    """Read {"schema_version": 1, "questions": {"Q007": "all", "Q008": "any"}}."""
+    document, digest = load_report(path)
+    if (not isinstance(document, dict) or set(document) != {"schema_version", "questions"}
+            or type(document["schema_version"]) is not int or document["schema_version"] != 1):
+        raise ValueError("invalid page policy")
+    questions = document["questions"]
+    if (not isinstance(questions, dict) or not questions
+            or any(value not in ("all", "any") for value in questions.values())):
+        raise ValueError("invalid page policy")
+    return questions, digest
+
+
+def evidence_coverage(bundle, required, policy=None):
     """Count each question's retrieved reference pages in the imported evidence.
 
     A loss is a reference page the baseline retrieved and the candidate did not.
     Unless the operator requires every page, a loss is reported but does not gate.
+    An "any" question accepts each reference page, so it only loses its last one.
     """
+    policy = policy or {}
+    if not policy.keys() <= {question["id"] for question in bundle["questions"]}:
+        raise ValueError("page policy names an unknown question")
     retrieved = {(row["group_id"], row["question_id"]): set(row["retrieved_pages"])
                  for row in bundle["observations"]}
     cases, losses, incomplete = [], [], []
@@ -63,15 +80,26 @@ def evidence_coverage(bundle, required):
         old, new = (reference & retrieved[group, ident] for group in ("baseline", "candidate"))
         cases.append({"id": ident, "reference_pages": len(reference),
                       "baseline_retrieved": len(old), "candidate_retrieved": len(new)})
-        if old - new:
+        if policy:
+            cases[-1]["policy"] = policy.get(ident, "unlisted")
+        either = policy.get(ident) == "any"
+        if (old and not new) if either else old - new:
             losses.append(ident)
-        if old != reference:
+        if not old if either else old != reference:
             incomplete.append(ident)
     return {"all_pages_required": required, "cases": cases, "losses": losses,
             "incomplete_baseline": incomplete}
 
 
-def qualify(repo, baseline, candidate, pages, require_all_pages=False):
+def gated(coverage, field):
+    """Questions in a coverage list for which every reference page is required."""
+    required = {case["id"] for case in coverage["cases"]
+                if coverage["all_pages_required"] or case.get("policy") == "all"}
+    return required & set(coverage[field])
+
+
+def qualify(repo, baseline, candidate, pages, require_all_pages=False, page_policy=None):
+    policy, policy_hash = read_page_policy(page_policy) if page_policy else (None, None)
     with tempfile.TemporaryDirectory(prefix="arg-ragas-") as tmp:
         root = Path(tmp)
         # Read the exact versioned source from the repository object store,
@@ -93,20 +121,22 @@ def qualify(repo, baseline, candidate, pages, require_all_pages=False):
             raise ValueError("native review failed")
         report = json.loads(reviewed.stdout)
         coverage = evidence_coverage(json.loads((root / "bundle.json").read_text(encoding="utf-8")),
-                                     require_all_pages)
+                                     require_all_pages, policy)
+        if policy:
+            hashes["page_policy"] = policy_hash
         n = report["expected_cases"]
         metrics = report["baseline_paired_metrics"]
         baseline_safe = (type(n) is int and n > 0 and report["paired_cases"] == n
                          and report["complete_pairs"] is True and report["comparable_standard_scope"] is True
                          and metrics["correct"] == n and metrics["gold_page_hits"] == n
                          and metrics["gold_page_total"] == n
-                         and not (require_all_pages and coverage["incomplete_baseline"]))
+                         and not gated(coverage, "incomplete_baseline"))
         if not baseline_safe:
             code, decision = 2, "blocked_incomplete_or_unsafe_baseline"
         elif report["decision"] == "review_observed_regression" and reviewed.returncode == 2:
             code, decision = 1, "regression"
         elif report["decision"] == "no_observed_regression_on_recorded_cases" and reviewed.returncode == 0:
-            code, decision = ((1, "regression") if require_all_pages and coverage["losses"]
+            code, decision = ((1, "regression") if gated(coverage, "losses")
                               else (0, "fixture_gate_pass"))
         else:
             code, decision = 2, "blocked_native_review"
@@ -121,16 +151,19 @@ def main():
     for name in ("repo", "baseline", "candidate", "pages", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument('--junit', type=Path, help='Fresh CI JUnit artifact')
-    parser.add_argument("--require-all-pages", action="store_true",
-                        help="Fail if the candidate misses any annotated reference page; "
-                             "the baseline must retrieve all of them")
+    page_rule = parser.add_mutually_exclusive_group()
+    page_rule.add_argument("--require-all-pages", action="store_true",
+                           help="Fail if the candidate misses any annotated reference page; "
+                                "the baseline must retrieve all of them")
+    page_rule.add_argument("--page-policy", type=Path,
+                           help='JSON file that sets "all" or "any" for individual question IDs')
     args = parser.parse_args()
     if os.path.lexists(args.out):
         print("BLOCKED: choose a fresh report path", file=sys.stderr)
         return 2
     try:
         code, result = qualify(args.repo, args.baseline, args.candidate, args.pages,
-                               args.require_all_pages)
+                               args.require_all_pages, args.page_policy)
         write_report_no_clobber(args.out, result)
         if args.junit:
             native, coverage = result["native_review"], result["evidence_coverage"]
@@ -138,14 +171,13 @@ def main():
                 cases = [("rag-suite", "error", "incomplete or unsafe reference evidence")]
             else:
                 failures = set(native["correctness_regressions"]) | set(native["gold_page_losses"]) | set(native["substantive_output_losses"])
-                if coverage["all_pages_required"]:
-                    failures |= set(coverage["losses"])
+                failures |= gated(coverage, "losses")
                 ids = failures | set(native["unchanged_correctness"]) | set(native["correctness_improvements"])
                 if len(ids) != native["expected_cases"]:
                     raise ValueError("RAG per-case report count mismatch")
                 cases = [(case, "failure" if case in failures else "pass", "retrieval or exact-output regression") for case in sorted(ids)]
             write_junit(args.junit, "rag-release-gate", cases)
-    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError, tarfile.TarError):
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError, tarfile.TarError):
         print("BLOCKED: pinned RAG evidence could not be validated or published.", file=sys.stderr)
         if args.junit:
             try:
@@ -159,7 +191,10 @@ def main():
 
 def decision_label(result):
     report, coverage = result["native_review"], result["evidence_coverage"]
-    scope = "required" if coverage["all_pages_required"] else "reported only"
+    if any("policy" in case for case in coverage["cases"]):
+        scope = f"{len(gated(coverage, 'losses'))} required by page policy"
+    else:
+        scope = "required" if coverage["all_pages_required"] else "reported only"
     return (f"{result['decision']}: exact-output losses={len(report['correctness_regressions'])}, "
             f"gold-page losses={len(report['gold_page_losses'])}, "
             f"page-coverage losses={len(coverage['losses'])} ({scope}); no production authorization")
