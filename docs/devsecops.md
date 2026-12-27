@@ -30,14 +30,41 @@ agent secrets or customer data into fixtures or artifacts.
 
 The six integration checks run on every pull request and push to main:
 
-- `deterministic`: full Python test suite including the offline OpenAI Agents SDK
-  controls and cancellation test, independent replay, detection and historical
-  evidence consistency.
+- `deterministic`: required aggregate of three isolated full-suite test shards
+  and a parallel evidence-replay job. No test or replay is optional: failed,
+  cancelled or skipped dependencies cannot qualify the gate. The stable check
+  name and exact-commit Pages verification remain unchanged.
 - `scripted-access`: AgentTwin scripted access integration.
 - `onboarding`: first-run demo, candidate MCP and full suite/bridge smoke tests.
 - `workspace`: native AgentDojo workspace qualification and negative controls.
 - `rag-qualification`: pinned offline RAG evidence and multi-domain plan.
 - `staging`: real isolated Gitea application and negative controls.
+
+### CI feedback time
+
+The previous serial retail job spent 24m41s in pytest alone (445 tests)
+on [PR #45](https://github.com/SyedTashfin/AgentReleaseGate/actions/runs/52108729640).
+The dependency cache already hit; setup took under 20 seconds. The expensive
+tests launch actual MCP/SDK subprocesses repeatedly, so parallel hosted jobs
+are a better first optimization than adding retries, skipping integrations or
+reusing mutable runtime state.
+
+`scripts/run_ci_shard.py` partitions by module: SDK/bridge, MCP integration and
+all other normally discovered tests. New files automatically run in the
+remaining shard; separate runners avoid competing for ports or subprocess
+resources. Every shard uploads its own JUnit report and slow-test timings.
+The SDK shard checks successful execution of all three real offline SDK
+controls (including grouped cancellation). Evidence replay retains the same
+positive and negative controls and artifact. The final required
+`deterministic` job runs even if a prerequisite fails and accepts only success
+from the full test matrix and replay. No new runtime dependency, permission,
+credential or branch exemption is needed. A developer can still run the
+ordinary full suite locally without sharding.
+
+This trades a little extra runner startup time for lower elapsed feedback
+time. Compare the longest hosted shard plus aggregate against the serial
+baseline; do not claim a speed-up from estimates or a local machine alone.
+Review the timing distribution as the corpus grows.
 
 The required `quality` check rehearses the exact static Pages artifact without
 deployment privileges and adds reproducible Ruff correctness rules

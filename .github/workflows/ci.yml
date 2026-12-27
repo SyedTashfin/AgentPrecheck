@@ -10,9 +10,14 @@ concurrency:
   group: release-gate-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  deterministic:
+  tests:
+    name: tests (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # Recent 433-test run took 29m12s; allow bounded evidence replay
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [sdk-bridge, mcp-integration, remaining]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -22,25 +27,30 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --python 3.12
       - name: Install the isolated OpenAI Agents SDK from its lock
+        if: matrix.shard == 'sdk-bridge'
         run: uv sync --project integrations/openai_agents --locked --python 3.12 --default-index https://pypi.org/simple --no-build
-      - name: Run the full suite and require both offline SDK tests to pass
-        run: |
-          set -euo pipefail
-          uv run --locked pytest -q --durations=20 --junitxml="$RUNNER_TEMP/retail.xml"
-          .venv/bin/python -I - "$RUNNER_TEMP/retail.xml" <<'PY'
-          import sys
-          import xml.etree.ElementTree as ET
-
-          required = {
-              "test_scripted_sdk_controls_and_independent_replay",
-              "test_sdk_cleanup_cancelled_after_report",
-          }
-          for case in ET.parse(sys.argv[1]).iter("testcase"):
-              if case.get("classname") == "tests.test_openai_agents" and not len(case):
-                  required.discard(case.get("name"))
-          if required:
-              sys.exit(f"Missing or unsuccessful offline SDK tests: {sorted(required)}")
-          PY
+      - name: Run the assigned shard (SDK controls required in sdk-bridge)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: uv run --locked python scripts/run_ci_shard.py "$SHARD" --junitxml="$RUNNER_TEMP/retail-$SHARD.xml"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: retail-tests-${{ matrix.shard }}
+          path: ${{ runner.temp }}/retail-${{ matrix.shard }}.xml
+          retention-days: 7
+          if-no-files-found: error
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --python 3.12
       - name: Verify recorded paired injection studies without inference
         run: |
           mkdir -p reports
@@ -96,3 +106,20 @@ jobs:
           name: evaluation-evidence
           path: reports/
           retention-days: 7
+  deterministic:
+    # Preserve the protected check and the Pages evidence identity. A failed,
+    # cancelled or skipped prerequisite must not result in a skipped green gate.
+    if: always()
+    needs: [tests, replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Require every test shard and evidence replay
+        env:
+          TEST_RESULT: ${{ needs.tests.result }}
+          REPLAY_RESULT: ${{ needs.replay.result }}
+        run: |
+          set -euo pipefail
+          test "$TEST_RESULT" = success
+          test "$REPLAY_RESULT" = success
