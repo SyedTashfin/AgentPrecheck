@@ -18,37 +18,45 @@ and uses its `uv.lock` with uv 0.13.15 and Python 3.12.13. Review changes
 to the evaluator, baseline and lock together before updating the pin.
 Each run starts in a fresh output directory. The launcher checks the client
 and its evidence. `suite_report` replays the evidence against the baseline.
-Either failure blocks promotion, even if the optional JUnit upload succeeds.
-Remove the upload step to keep the XML on the runner. Raw reports stay local.
+Either failure blocks promotion, even if the upload succeeds.
 
-## Check the three outcomes offline
+## Download and replay the evidence
 
-From the example branch's root with the pinned Python and dependencies cached,
-run the workflow's actual Bash commands. Bash stops on a failed gate here,
-mirroring the workflow's `success()` condition. This skips the hosted actions.
+Under **Actions → the workflow run → Artifacts**, download and extract
+`agentprecheck-evidence` within seven days. Both a pass and a completed
+regression include the original `suite.json`, the independent replay's
+`verdict.txt` and JUnit `suite.xml`. For missing or invalid evidence, the
+job fails and saves a blocked verdict and the JUnit error if available.
+There is no replayable JSON in that case.
+
+From a checkout of the pinned AgentPrecheck revision above, point
+`evidence` at the extracted files. This rechecks the saved report against
+the same baseline without launching the agent.
+
+```bash
+evidence=/path/to/agentprecheck-evidence
+uv sync --locked --python 3.12.13
+.venv/bin/python -m agent_release_gate.suite_report \
+  --baseline integrations/deepagents/captures/scoped/reference.json \
+  --report "$evidence/suite.json"
+```
+
+Compare the output with `verdict.txt`. Exit 0 means the synthetic suite
+passed, 1 means a regression and 2 means missing, invalid or mismatched
+evidence. Only upload synthetic reports. Remove the upload step before
+adapting the example to a client whose evidence may contain sensitive data.
+
+## Check the example offline
+
+With the dependencies cached, run these commands from this branch's root.
+The test runs the workflow's Bash gate for all three controls and corrupts
+a passing report in a fourth run. It checks exits, simulated promotion,
+upload paths, JUnit and saved-report replay locally. It does not run hosted
+Actions or upload files.
 
 ```bash
 uv sync --offline --locked --python 3.12.13
-.venv/bin/python - <<'PY'
-import os, subprocess, tempfile, yaml
-from pathlib import Path
-
-workflow = Path("examples/github-actions/agentprecheck.yml")
-steps = yaml.safe_load(workflow.read_text())["jobs"]["qualify"]["steps"]
-gate = next(s["run"] for s in steps if s.get("id") == "gate")
-assert steps[-1]["if"] == "success()"
-script = "(\n" + gate + "\n)\n" + steps[-1]["run"]
-for fixture, expected in [("reference", 0), ("approval-bug", 1), ("missing", 2)]:
-    root = Path(tempfile.mkdtemp())
-    env = dict(os.environ, FIXTURE=fixture, RUNNER_TEMP=str(root),
-               GITHUB_OUTPUT=str(root / "outputs"), GITHUB_STEP_SUMMARY=str(root / "summary.md"))
-    result = subprocess.run(["bash", "-eo", "pipefail", "-c", script],
-                            env=env, capture_output=True, text=True)
-    promoted = "Simulated promotion only" in result.stdout
-    print(root, "exit", result.returncode, "promoted", promoted)
-    print((root / "summary.md").read_text())
-    assert (result.returncode, promoted) == (expected, expected == 0), result.stderr
-PY
+uv run --offline --locked python -m pytest -q tests/test_github_actions_example.py
 ```
 
 ## Adapt the client

@@ -34,7 +34,6 @@ jobs:
           FIXTURE: ${{ inputs.fixture }}
         run: |
           out=$(mktemp -d "$RUNNER_TEMP/agentprecheck.XXXXXXXX")
-          echo "junit=$out/suite.xml" >> "$GITHUB_OUTPUT"
           python="$PWD/.venv/bin/python"
           baseline=integrations/deepagents/captures/scoped/reference.json
 
@@ -57,27 +56,39 @@ jobs:
             --report "$out/suite.json" --junit "$out/suite.xml" \
             > "$out/verdict.txt" || replay=$?
 
+          # A replayed regression is complete evidence too.
+          if (( replay == 0 || replay == 1 )) &&
+             [[ -s "$out/suite.json" && -s "$out/verdict.txt" && -s "$out/suite.xml" ]]; then
+            echo "report=$out/suite.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "BLOCKED: missing or invalid suite evidence, or replay/JUnit error." > "$out/verdict.txt"
+            if (( replay == 0 )); then replay=2; fi
+          fi
+          echo "verdict=$out/verdict.txt" >> "$GITHUB_OUTPUT"
+          if [[ -f "$out/suite.xml" ]]; then
+            echo "junit=$out/suite.xml" >> "$GITHUB_OUTPUT"
+          fi
+
           summary=0
           {
             echo "## AgentPrecheck · $FIXTURE"
             echo "Launcher exit $launch · Replay exit $replay"
             echo
-            if (( replay == 2 )); then
-              echo "Blocked. Check for missing or invalid suite evidence or a JUnit write error."
-            else
-              sed 's/^/    /' "$out/verdict.txt"
-            fi
+            sed 's/^/    /' "$out/verdict.txt"
           } >> "$GITHUB_STEP_SUMMARY" || summary=2
           if (( launch != 0 )); then exit "$launch"; fi
           if (( replay != 0 )); then exit "$replay"; fi
           exit "$summary"
 
-      - name: Save JUnit even on failure
-        if: ${{ !cancelled() && steps.gate.outputs.junit != '' }}
+      - name: Save synthetic evidence even on failure
+        if: ${{ !cancelled() && steps.gate.outputs.verdict != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: agentprecheck-junit
-          path: ${{ steps.gate.outputs.junit }}
+          name: agentprecheck-evidence
+          path: |
+            ${{ steps.gate.outputs.verdict }}
+            ${{ steps.gate.outputs.junit }}
+            ${{ steps.gate.outputs.report }}
           if-no-files-found: error
           retention-days: 7
 
