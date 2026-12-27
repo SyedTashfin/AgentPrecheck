@@ -47,6 +47,30 @@ JSONL files alongside the reports and checks each gate exit and loss list.
 | Missing last question | 2 | Import rejected, no JSON report |
 | Page 2 ID with page 1 text | 2 | Import rejected, no JSON report |
 
+### Answers that need more than one page
+
+The upstream page hit counts a question as found when **any** reference page is
+retrieved. An answer that needs two pages can therefore lose one and still pass.
+Every report now includes `evidence_coverage`, with the reference pages each side
+retrieved per question. It lists a loss when the candidate misses a reference page
+that the baseline retrieved.
+
+By default this is only reported, because existing annotations may list alternative
+pages. If every annotated page is required, pass `--require-all-pages`. A coverage
+loss then exits 1, and a baseline that misses any reference page exits 2. The upstream
+page hit and its losses are unchanged in both modes.
+
+`handbook-v1/two-page.jsonl` adds Q007, whose answer (25 minutes) needs page 3
+(lanterns tested 45 minutes before curtain) and page 4 (doors open 20 minutes before
+curtain). The answer text stays correct in every control.
+
+| Control | Pages retrieved, baseline → candidate | Default exit | `--require-all-pages` exit |
+|---|---|---:|---:|
+| Both pages found | 2/2 → 2/2 | 0 | 0 |
+| One page lost | 2/2 → 1/2 | 0, loss reported | 1 |
+| Both pages lost | 2/2 → 0/2 | 1 | 1 |
+| Baseline already misses one | 1/2 → 1/2 (default), 1/2 → 2/2 (required) | 0 | 2 |
+
 These are authored examples of exact output and page retrieval. No inference or semantic judgment is involved.
 
 ## Evaluate your own recorded pair
@@ -56,5 +80,7 @@ uv run --locked python integrations/rag/qualify.py \
   --repo /tmp/rag-bench --baseline baseline.jsonl --candidate candidate.jsonl \
   --pages handbook.txt --out reports/rag-release.json
 ```
+
+Add `--require-all-pages` if every annotated reference page is needed for its answer.
 
 Use fresh paths. A complete valid regression records the upstream reasons; malformed/incomplete input never creates a passing artifact. A no-regression decision does not authorize deployment.
