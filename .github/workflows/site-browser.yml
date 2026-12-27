@@ -1,0 +1,30 @@
+name: Packaged site browser
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  packaged-site-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Provision isolated browser tools
+        run: |
+          set -euo pipefail
+          python3.12 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          python -m pip install --only-binary=:all: --require-hashes -r scripts/site-browser-requirements.txt
+          python -m playwright install --no-shell chromium
+      - name: Exercise packaged synthetic replay on loopback
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/browser/bin/activate"
+          timeout --kill-after=5s 120s python docs/site/verify_site.py --packaged
+          echo "Passed $GITHUB_SHA at 1440, 390 and 320px with 12 recorded cases each." >> "$GITHUB_STEP_SUMMARY"

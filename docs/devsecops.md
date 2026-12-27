@@ -26,6 +26,46 @@ references are pinned to full commit SHAs, with enforcement in repository
 settings. There are no provider credentials required for CI. Do not copy real
 agent secrets or customer data into fixtures or artifacts.
 
+## Independent packaged site browser check
+
+The [packaged-site-browser job](../.github/workflows/site-browser.yml) runs on
+pull requests, pushes to main and manual dispatch with read-only contents access.
+It has no deployment role, provider keys or artifact uploads. It leaves the
+required checks and Pages qualification unchanged.
+
+To provision once on Ubuntu 24.04 x86-64 with Python 3.12, GNU tar, GNU timeout
+and Chromium system libraries, use a separate virtual environment outside the
+checkout. From the repository root, run
+
+```bash
+python3.12 -m venv "$HOME/.venvs/agentprecheck-browser"
+source "$HOME/.venvs/agentprecheck-browser/bin/activate"
+python -m pip install --only-binary=:all: --require-hashes -r scripts/site-browser-requirements.txt
+python -m playwright install --no-shell chromium
+```
+
+With that environment active, reproduce the offline check in one command.
+
+```bash
+timeout --kill-after=5s 120s python docs/site/verify_site.py --packaged
+```
+
+The verifier runs `scripts/package_pages.sh` once and serves its extracted
+archive at `127.0.0.1` under `/AgentReleaseGate/`. Chromium checks all 12
+synthetic cases against `examples/scheduled-development-gate.json` at 1440,
+390 and 320 pixels. It exercises replay, keyboard focus, simulated clipboard
+success and denial, JSON export and the exact skill bytes. Overflow, blocked
+requests, failed assets and JavaScript errors fail the check.
+
+Omit `--packaged` for local source screenshots and animated playback checks.
+This mode defaults to the headless shell, which the setup above skips. Set
+`CHROMIUM_PATH` to an existing H.264-capable Chromium executable for the
+video metadata check.
+
+Read the [workflow result](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/site-browser.yml)
+for the tested revision. The eight-minute job logs the browser version and each
+completed width, and writes a summary only after all 36 comparisons pass.
+
 ## Required test lanes
 
 The six integration checks run on every pull request and push to main:
