@@ -14,6 +14,79 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
 @pytest.mark.parametrize(
+    "state,status,expected",
+    [
+        ("ready", 0, ["uv: found", "found in .venv", "reports/: writable"]),
+        ("no reports", 0, ["checkout permits creation"]),
+        ("no uv", 1, ["Install uv", ".venv: local interpreter"]),
+        ("fresh clone", 1, ["found on PATH", "uv sync --locked --python 3.12"]),
+        ("empty", 1, ["Install uv", "uv python install 3.12", "uv sync --locked"]),
+        ("wrong python", 1, ["uv python install 3.12", ".venv: missing or incomplete"]),
+        ("bare venv", 1, ["found in .venv", "uv sync --locked"]),
+        ("report file", 1, ["reports/: blocked"]),
+        ("report link", 1, ["reports/: blocked"]),
+    ],
+)
+def test_doctor(tmp_path, state, status, expected):
+    checkout = tmp_path / "private checkout"
+    checkout.mkdir()
+    launcher = checkout / "try-agent.sh"
+    shutil.copyfile(ROOT / "try-agent.sh", launcher)
+    tools = tmp_path / "private-path"
+    tools.mkdir()
+
+    def trap(path):
+        path.write_text('#!/bin/sh\necho invoked >> "$HOME/calls"\nexit 99\n')
+        path.chmod(0o700)
+
+    for name in ("claude", "python", "python3", "mkdir", "mktemp"):
+        trap(tools / name)
+    if state not in ("no uv", "empty"):
+        trap(tools / "uv")
+    if state == "fresh clone":
+        trap(tools / "python3.12")
+    elif state != "empty":
+        local = checkout / ".venv/bin"
+        local.mkdir(parents=True)
+        version = "3.13" if state == "wrong python" else "3.12"
+        (local.parent / "pyvenv.cfg").write_text(f"version_info = {version}\n")
+        trap(local / "python")
+        (local / f"python{version}").symlink_to("python")
+        if state != "bare venv":
+            trap(local / "agent-release-gate")
+
+    reports = checkout / "reports"
+    if state == "report file":
+        reports.write_text("keep")
+    elif state == "report link":
+        reports.symlink_to(tmp_path)
+    elif state == "ready":
+        reports.mkdir()
+        (reports / "prior.json").write_text("{}")
+
+    def snapshot():
+        return {p: p.lstat().st_ctime_ns for p in [tmp_path, *tmp_path.rglob("*")]}
+
+    before = snapshot()
+    proc = subprocess.run(
+        [shutil.which("bash"), str(launcher), "doctor"],
+        cwd=tmp_path,
+        env={"PATH": str(tools), "HOME": str(tmp_path), "ANTHROPIC_API_KEY": "canary"},
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert snapshot() == before
+    assert proc.returncode == status, proc.stderr
+    assert proc.stderr == ""
+    assert "canary" not in proc.stdout and str(tmp_path) not in proc.stdout
+    assert "release checks were not run" in proc.stdout
+    for message in expected:
+        assert message in proc.stdout
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
+@pytest.mark.parametrize(
     "args,status,tail",
     [
         (

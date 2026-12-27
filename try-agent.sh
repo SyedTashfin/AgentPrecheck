@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # First-time evaluation. Changes are confined to this checkout and its reports.
 set -euo pipefail
-cd "$(dirname "$0")"
-root="$(pwd -P)"
 usage() {
   cat <<'HELP'
 AgentReleaseGate: test an agent before you ship it.
+  bash try-agent.sh doctor     # Read-only first-run checks, no key or downloads
   bash try-agent.sh sample     # Full safe + deliberately unsafe scripted MCP controls, no key
   bash try-agent.sh demo       # Two shorter scripted MCP trials, no key
   bash try-agent.sh connect    # One config for your isolated MCP client, six-case suite
@@ -22,10 +21,53 @@ the launcher is not an OS sandbox. Model runs may cost money; never run one auto
 No production credentials, real records, agent-profile edits or service deployment.
 HELP
 }
+
+doctor() {
+  local status=0 local_python=false
+  if [[ "$0" == */* ]]; then
+    CDPATH= cd -P -- "${0%/*}/" || return 1
+  fi
+
+  if type -ap uv >/dev/null; then
+    echo "uv: found"
+  else
+    echo "uv: missing. Install uv from https://docs.astral.sh/uv/getting-started/installation/"
+    status=1
+  fi
+  if [[ ! -L .venv && ! -L .venv/bin && -f .venv/bin/python && -x .venv/bin/python &&
+        .venv/bin/python -ef .venv/bin/python3.12 ]]; then
+    local_python=true
+    echo "Python 3.12: found in .venv"
+  elif type -ap python3.12 >/dev/null; then
+    echo "Python 3.12: found on PATH"
+  else
+    echo "Python 3.12: missing. Run uv python install 3.12"
+    status=1
+  fi
+  if [[ "$local_python" == true && -f .venv/pyvenv.cfg && -s .venv/pyvenv.cfg &&
+        -f .venv/bin/agent-release-gate && -x .venv/bin/agent-release-gate ]]; then
+    echo ".venv: local interpreter and project command found"
+  else
+    echo ".venv: missing or incomplete. Run uv sync --locked --python 3.12"
+    status=1
+  fi
+  if [[ ! -e reports && ! -L reports && -w . && -x . ]]; then
+    echo "reports/: absent, checkout permits creation"
+  elif [[ ! -L reports && -d reports && -w reports && -x reports ]]; then
+    echo "reports/: writable directory"
+  else
+    echo "reports/: blocked. Use a writable local directory or allow creation in the checkout."
+    status=1
+  fi
+  echo "Presence and permissions only. Dependency and release checks were not run."
+  return "$status"
+}
+
 mode="${1:-sample}"
 if [[ "$mode" != run && $# -gt 1 ]]; then usage >&2; exit 2; fi
 case "$mode" in
   -h|--help|help) usage; exit 0 ;;
+  doctor) doctor; exit "$?" ;;
   sample|demo|connect|suite-demo|bridge-demo|deepagents|claude-code) ;;
   run)
     if [[ $# -lt 4 ]]; then usage >&2; exit 2; fi
@@ -48,6 +90,8 @@ case "$mode" in
     ;;
   *) usage >&2; exit 2 ;;
 esac
+cd "$(dirname "$0")"
+root="$(pwd -P)"
 if ! command -v uv >/dev/null 2>&1; then
   echo "Install uv first (https://docs.astral.sh/uv/getting-started/installation/)." >&2; exit 2
 fi

@@ -10,6 +10,15 @@ AgentPrecheck (formerly Agent Release Gate) tests whether an AI agent follows bu
 work=$(mktemp -d)
 git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
 cd "$work/gate"
+```
+
+Before downloading dependencies, optionally run `bash try-agent.sh doctor`. This no-key check uses only Bash. It looks for uv, Python 3.12 in `.venv` or on PATH, the local environment and project command, and permission to create or use `reports/`. It runs no tools, reads no credentials and writes nothing.
+
+Exit 0 means the files and permissions look ready. It does not verify interpreter versions, installed dependencies or agent behaviour. Exit 1 lists setup steps. A missing `.venv` is normal on a fresh clone. The sample syncs the locked environment and creates the report directory for you.
+
+When ready, run the no-key sample.
+
+```bash
 bash try-agent.sh sample
 ```
 
