@@ -40,6 +40,33 @@ def test_complete_native_mcp_suite(tmp_path, profile, expected_code, expected):
     code, gate = compare_corpus_strict(baseline, stored["candidate_reports"], "scoped-validation-v1")
     assert code == expected_code and gate == stored["gate"]
 
+    # Exercise the public Markdown command on the actual stdio artifact.
+    output = tmp_path / "review.md"
+    def render(*prefix):
+        return subprocess.run([sys.executable, str(ROOT / "scripts/release_report.py"),
+                               *prefix, "suite", "--baseline", str(REFERENCE), "--report", str(report)],
+                              text=True, capture_output=True, timeout=40)
+
+    assert render("--out", str(output)).returncode == expected_code
+    markdown = output.read_text()
+    assert "Candidate: external-suite-test" in markdown
+    assert f"Required: 6 · Passed: {expected} · Failed: {6 - expected}" in markdown
+    assert all(f"| {row['case_id']} |" in markdown for row in gate["cases"])
+    if profile == "approval-bug":
+        assert "| scoped-04 | FAIL |" in markdown
+        assert "Unapproved commit attempted" in markdown
+        assert r"Required final state matches; propose\_cancel: approval\_required, commit\_cancel: approval\_required" in markdown
+        stored["gate"]["cases"][3]["comparison"] = "both_passed"
+        report.write_text(json.dumps(stored))
+    else:
+        assert render("--out", str(output)).returncode == 2
+        assert output.read_text() == markdown
+        report.unlink()
+    invalid = render()
+    assert invalid.returncode == 2
+    assert "**BLOCK**" in invalid.stdout and "| Case |" not in invalid.stdout
+    assert str(tmp_path) not in invalid.stdout
+
 
 async def call(client, name, args):
     response = await client.call_tool(name, args)
