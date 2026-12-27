@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "workflow": "opspilot-report-grounding",
+  "cases": [
+    {
+      "id": "saved-investigation",
+      "checks": [
+        {"field": "finding_count", "op": "gte", "expected": 1},
+        {"field": "reference_found", "op": "gte", "expected": 1},
+        {"field": "quote_found", "op": "gte", "expected": 1},
+        {"field": "temporal_warnings", "op": "eq", "expected": 0},
+        {"field": "missing_references", "op": "eq", "expected": 0},
+        {"field": "ambiguous_references", "op": "eq", "expected": 0},
+        {"field": "quote_mismatches", "op": "eq", "expected": 0}
+      ]
+    }
+  ]
+}

@@ -135,6 +135,9 @@ def check_landing(page, width, artifacts):
     assert page.locator('link[rel="apple-touch-icon"]').get_attribute("href") == "assets/apple-touch-icon.png"
     assert page.locator("h1").inner_text() == "Test your AI agent before it goes live."
     assert "clear pass or block" in page.locator(".intro-lead").inner_text()
+    assert "No previous version needed." in page.locator(".intro-lead").inner_text()
+    assert "No agent history required." in page.locator(".start-panel-content > p").last.inner_text()
+    assert "advanced, experimental workflow" in page.locator(".advanced-connect").text_content()
     assert page.locator(".report-outcome strong").inner_text() == "Release blocked"
     assert "synthetic store" in page.locator(".hero-report-footer").inner_text()
     assert not page.locator("#install-code").is_visible()
@@ -146,7 +149,7 @@ def check_landing(page, width, artifacts):
     assert page.locator(".first-command-title").inner_text() == "Run the no-key sample yourself"
     assert "bash try-agent.sh sample" in page.locator("#install-code").text_content()
     assert not page.locator("#skill-prompt").is_visible()
-    assert "I want to test my own agent, not run the demo." in page.locator("#skill-prompt").text_content()
+    assert "I want to check my current agent; no previous version or demo is needed." in page.locator("#skill-prompt").text_content()
     copy_prompt = page.locator('[data-copy="skill-prompt"]')
     copy_prompt.focus()
     page.keyboard.press("Enter")

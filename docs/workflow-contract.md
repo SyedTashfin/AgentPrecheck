@@ -1,0 +1,56 @@
+# Bring your own workflow: offline contract checks (experimental)
+
+An agent update should be judged against the application's intended behavior, not a general model score or an unrelated benchmark. Existing domain suites remain separate: they own synthetic tools, state and independent validation. This narrow path lets teams reuse an existing independent observer or verifier. It does not replace those suites or automatically infer business rules.
+
+## Engineering decisions
+
+- **Task, observer, grader separation:** [Inspect AI](https://inspect.aisi.org.uk/tasks) separates datasets, solvers and scorers; [Promptfoo](https://www.promptfoo.dev/docs/providers/) supports custom providers. Here a trusted existing observer exports facts and a versioned contract defines deterministic checks. No executable expressions or runtime configuration fields are supported. Scalar strings are treated as literals; never include credentials or sensitive data.
+- **Immutable, comparable runs:** [Braintrust](https://docs.braintrust.dev/evaluate/compare-experiments) and [LangSmith](https://docs.langchain.com/langsmith/evaluation-types) compare experiments on fixed datasets. Store the contract and exact observations with each report. Recompute both versions, rather than trusting a stored score. The CLI refuses to overwrite output files; this is not tamper-proof storage.
+- **Outcome vs evidence:** [τ-bench](https://github.com/sierra-research/tau2-bench/blob/main/docs/evaluation.md) distinguishes actual state and actions. This offline path checks only the facts supplied by the observer; it does not prove a state transition or authenticate provenance. The candidate must not grade itself. The observer remains responsible for evidence acquisition, isolation and truthfulness.
+- **Lightweight default:** Python standard library only. No model key, benchmark dependency or network service needed for the contract CLI. Domain adapters can require existing application dependencies. This is separate from the heavier native suites.
+- **Fail closed:** missing, duplicate, inconsistent or invalid cases do not produce a verified report. An explicitly blocked observation produces a blocked report. A critical failure cannot be averaged away. Existing reports are never overwritten.
+- **No blanket safety assurance:** offline observed-behavior checks are not OS containment, provenance authentication or production authorization. Live execution needs a separately contained test runtime; action-state assertions need a trusted observer outside the candidate. A semantic claim may need a calibrated human/rubric grader; this path does not supply one.
+
+## Setup once, check repeatedly
+
+Define and review a versioned JSON contract with workflow identifier and case IDs; each case specifies expected assertions on scalar observation fields. See the [OpsPilot contract](../examples/contracts/opspilot/contract.json). Checks support strict typed `eq`, numeric `gte` and `lte`. No dynamic expressions or hidden execution.
+
+An operator-trusted observer produces a JSON envelope with schema_version 1, workflow, candidate_id, cases. Each complete case contains id, status "observed", evidence_sha256 (digest of the actual local evidence), and observed (exact fields named by that case's assertions). Each explicitly incomplete case contains id, status "blocked", and reason_code. The observer must retain the evidence bytes for review. The generic CLI records a digest but cannot authenticate the original evidence or the observer. Candidate version labels are operator-supplied, not code/model attestations. A missing case is invalid rather than a completed check.
+
+```bash
+# Python 3.12 recommended; no uv sync or model/provider calls for this CLI.
+python3 scripts/workflow_contract.py check --contract contract.json \
+  --observations v1.json --report v1-report.json
+python3 scripts/workflow_contract.py compare --contract contract.json \
+  --before v1.json --after v2.json --report comparison.json
+```
+
+Exit 0 = current fixture requirements pass; 1 = at least one current requirement failed; 2 = incomplete, blocked or invalid evidence. Comparison reports new and unchanged failures, recoveries and blocked cases. Neither a pass nor a recovery authorizes production rollout. No report is published for invalid input; an explicit blocked observation is recorded as such. Reports omit raw observed values, though workflow/case IDs, assertion names and digests can still be sensitive.
+
+## Optional last-known-good baseline
+
+No history is required. A current check reports its own `current_qualification` (pass/fail/blocked), `exit_code`, and comparison status `not_requested` by default.
+
+For repeatable release comparisons, first independently version the evaluation profile: fixture/input and starting-state definitions, observer and grader code/config, and any relevant evaluator version. Use the SHA-256 of that operator-reviewed profile artifact as `profile_sha256` in the contract **and** every corresponding observation. Changing the profile or contract requires a new baseline. The value is supplied by the operator; this CLI validates equality, not the contents or provenance of the external profile. Older examples without it continue to work for requirements checks and exploratory comparisons; they cannot be pinned.
+
+Keep the passing observation file unchanged. Explicitly pin one passing, profiled run to a new manifest path:
+
+```bash
+python3 scripts/workflow_contract.py pin-baseline --contract contract.json \
+  --observations v1.json --baseline known-good-v1.json
+python3 scripts/workflow_contract.py check --contract contract.json \
+  --observations v2.json --baseline known-good-v1.json \
+  --baseline-observations v1.json --report v2-report.json
+```
+
+A baseline manifest contains only workflow, candidate and profile identity plus SHA-256 digests of the exact contract/observation bytes. No raw observations are copied into it. Pinning recomputes all assertions, refuses blocked/failed/unprofiled evidence, and never overwrites a file. Checking does not promote or modify the baseline. To approve a different passing run, pin a new manifest deliberately. Preserve the underlying observations and evidence separately, with appropriate access controls.
+
+The current verdict and optional comparison are independent. If the requested baseline cannot be verified, the report preserves the current verdict but reports comparison `unavailable` and the command exits 2. A valid baseline with blocked current cases reports comparison `incomplete`. A valid comparable result reports `available` and case-level changes. `command_exit_code` is the overall CLI result for check mode; `exit_code` remains the current requirements result. The generic `compare` command still supports exploratory comparisons against failing runs (including recovery), but those are not known-good baselines. Neither comparing nor pinning authorizes a release.
+
+## Real integration: OpsPilot
+
+[OpsPilot](https://github.com/SyedTashfin/OpsPilot) already has an independent, read-only MCP evidence reviewer. The [example](../examples/contracts/opspilot/README.md) connects to it and evaluates a saved synthetic investigation, a controlled aggregate-only revision, and missing evidence. It does not duplicate the original verifier, run a model or claim a production investigation was validated.
+
+## Deliberate next steps
+
+This is the smallest portable proof of an extensible contract, not universal plug-and-play yet. Add a user-guided configuration generator and a small adapter interface for executing the user's existing isolated app, then an opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/). Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.

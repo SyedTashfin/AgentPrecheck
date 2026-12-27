@@ -2,6 +2,10 @@
 
 Use one command to qualify an existing agent. Start with a synthetic environment, not your production account. The same runner works with a command-line MCP client or a Python application that exposes its normal agent invocation through a small callback.
 
+**First qualification:** no previous release or second agent is required. The default launcher tests the current candidate against six reviewed synthetic retail requirements using a bundled, validated safe reference.
+
+**Historical comparison (advanced, experimental):** keep the independently replayable report and matching reference from each run. Compare only equivalent cases and policy versions. The existing advanced reference argument requires a complete, safe reference; it does not automatically compare arbitrary historical reports. A previous run never excuses a current failed requirement. The current qualification uses the same CI exit-status contract regardless of history. For a separate offline custom contract approach, see [workflow contracts](workflow-contract.md).
+
 ## 1. Optional: try it without a model key
 
 [Watch the recorded walkthrough](https://agentprecheck.syedtashfin.com/#connect) or inspect the [actual pass and regression artifacts](../examples/reports/walkthrough). The video uses the real terminal transcript with edited timing and no inference.

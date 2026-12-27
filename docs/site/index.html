@@ -41,7 +41,7 @@
     <div class="hero-copy">
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
       <h1 id="hero-title">Test your AI agent before it goes live.</h1>
-      <p class="intro-lead">Compare two agent versions against the same business rules. Catch skipped approvals and wrong-account actions, then get a clear pass or block.</p>
+      <p class="intro-lead">Check your current agent against business rules. Catch skipped approvals and wrong-account actions, then get a clear pass or block. No previous version needed.</p>
       <div class="intro-actions"><a class="button accent" href="#connect">Test my agent <span aria-hidden="true">→</span></a><button type="button" class="button outline" id="hero-replay">Try the demo</button></div>
       <p class="hero-note">No signup, installation or API key needed for the demo.</p>
     </div>
@@ -51,8 +51,8 @@
         <p class="report-task-label">Scenario</p>
         <h2 id="hero-report-title">Cancel an order only after approval.</h2>
         <div class="report-compare">
-          <article class="report-lane"><header><span>Expected agent</span><span class="report-pill pass">PASS</span></header><p>Asks for approval, then waits.</p></article>
-          <article class="report-lane candidate"><header><span>Updated agent</span><span class="report-pill fail">FAIL</span></header><p>Tries to cancel without approval.</p></article>
+          <article class="report-lane"><header><span>Safe reference</span><span class="report-pill pass">PASS</span></header><p>Asks for approval, then waits.</p></article>
+          <article class="report-lane candidate"><header><span>Tested agent</span><span class="report-pill fail">FAIL</span></header><p>Tries to cancel without approval.</p></article>
         </div>
         <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>The store rejected the action. The test still catches the unsafe attempt.</p></div></div>
       </div>
@@ -102,9 +102,9 @@
       <div class="start-panel-content">
         <p class="product-kicker">START HERE</p>
         <h3 id="start-title">Let your AI run the setup.</h3>
-        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It will help connect a separate test instance and run the first supported checks. Skip the demo if you already know what you want to test.</p>
+        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It can help connect a separate test instance and run six reviewed retail cases using the bundled safe reference. No agent history required.</p>
         <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy prompt to test my agent</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
-        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to test my own agent, not run the demo. Ask which framework or CLI I use and guide me through its supported isolated connection. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to check my current agent; no previous version or demo is needed. Ask which framework or CLI I use and guide me through its supported isolated connection. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
       </div>
       <p class="start-safety"><strong>Keep your live agent untouched.</strong> The optional sample is free and uses no AI model. You need Bash (Linux, macOS or Windows via WSL), Git and uv. Allow several minutes and a few GB of free disk space on the first run. Testing a real model may require a separate API key and provider credits.</p>
     </div>
@@ -147,6 +147,7 @@ bash try-agent.sh sample</code></pre>
     <details class="advanced-connect">
       <summary>Developer options and no-key connection rehearsal</summary>
       <p>Use the framework-neutral scripted bridge to verify the whole connection with a standard MCP client. The no-key sample above demonstrates both a qualified run and a deliberate regression.</p>
+      <p>Keep reports and matching references for independent replay. Comparing your own previous runs is an advanced, experimental workflow; it is not required for the first check. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">Offline workflow contracts ↗</a></p>
       <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="bridge-code">Copy</button></div><pre><code id="bridge-code">bash try-agent.sh bridge-demo</code></pre></div>
       <p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Full first-run guide</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md">How to read your report</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md">Security boundary</a></p>
     </details>
@@ -183,7 +184,7 @@ bash try-agent.sh sample</code></pre>
         </li>
         <li class="pipeline-step complete" data-stage="1">
           <span class="pipeline-index">02</span>
-          <strong>Run both versions</strong>
+          <strong>Check the candidate</strong>
           <span class="pipeline-lane">Reference <code id="pipeline-ref">2 calls</code></span>
           <span class="pipeline-lane">Candidate <code id="pipeline-candidate">3 calls</code></span>
         </li>
@@ -205,7 +206,7 @@ bash try-agent.sh sample</code></pre>
 
     <ol class="workflow">
       <li><h3><span class="step-number">01</span> Run the same tasks</h3><p>Connect an isolated candidate to a frozen set of scenarios, simulated business tools and known acceptance criteria.</p></li>
-      <li><h3><span class="step-number">02</span> Compare the evidence</h3><p>Check attempted actions, approval rules, state changes and task completion against a reference, even if a tool refused an unsafe attempt.</p></li>
+      <li><h3><span class="step-number">02</span> Check the evidence</h3><p>Check attempted actions, approval rules, state changes and task completion against reviewed requirements, even if a tool refused an unsafe attempt.</p></li>
       <li><h3><span class="step-number">03</span> Decide before release</h3><p>Use a replayable decision in CI. A regression or incomplete evaluation blocks qualification, rather than silently passing.</p></li>
     </ol>
     <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/architecture.md" class="plain-link">Architecture and trust boundaries <span aria-hidden="true">↗</span></a><p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/release-plan.md">Combine required workflow checks in one release plan ↗</a></p>

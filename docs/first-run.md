@@ -44,6 +44,8 @@ You can still inspect the [recorded browser replay](https://agentprecheck.syedta
 
 ## Use your own existing agent
 
+**Check the current agent first.** You do not need a previous release, historical trace or second agent. The retail launcher uses a bundled, validated safe reference to check six reviewed synthetic workflows. Keep the report and its matching reference for later replay. Comparing your own historical runs is an advanced experimental workflow rather than a first-run requirement; both runs need comparable fixtures and independently verified evidence. See [custom workflow contracts](workflow-contract.md) for a separate offline approach to pinning a baseline.
+
 Prefer the [bring-your-own-agent runner](connect-agent.md) for unattended CLI and Python integrations: `bash try-agent.sh bridge-demo` is a no-key example. You can also generate a configuration for a manually connected MCP client.
 
 Run `bash try-agent.sh connect my-agent-v1` (replace the version with your test candidate identifier). It generates a generic `mcpServers` JSON file and a Hermes-specific `mcp_servers` JSON file with absolute local paths, **for a complete six-case suite over one connection**. Choose only the one your client supports. The launcher also writes `candidate-task.txt` with the exact task and prints a copyable independent report-verification command. No config is edited automatically.

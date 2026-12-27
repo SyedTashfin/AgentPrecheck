@@ -13,6 +13,11 @@ synthetic tasks, business rules and verdict. Never mark your own work passed.
 If the operator wants their own agent tested, skip the sample by default. Ask
 which framework or CLI they use, whether it can accept a temporary MCP config
 or callback, and which independently isolated test runtime they can use.
+No previous version or saved agent history is needed for the first check. The
+retail launcher uses a bundled, independently checked safe reference. Save the
+current report with its reference for future replay; do not offer automatic
+comparison of arbitrary historical reports as a supported first-run feature.
+
 Use the route below; do not guess an unsupported command or inspect a live
 profile for keys. Explain that the first suite covers six synthetic retail
 cases, not the agent’s entire production workload. Obtain explicit permission

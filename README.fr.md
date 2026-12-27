@@ -8,7 +8,7 @@
 
 **Testez le comportement des agents IA avant leur mise en production.**
 
-AgentPrecheck exécute des contrôles indépendants sur les processus métier avant de changer le modèle, les prompts ou les outils d'un agent. Il vérifie les actions réellement tentées et leurs effets, sans se fier au compte rendu de l'agent lui-même.
+AgentPrecheck exécute des contrôles indépendants sur les processus métier de votre agent actuel, y compris après un changement de modèle, de prompts ou d'outils. Il vérifie les actions réellement tentées et leurs effets, sans se fier au compte rendu de l'agent lui-même.
 
 Par exemple, un agent tente d'annuler la commande d'un client sans confirmation. L'environnement de test refuse l'action, mais le contrôle échoue quand même : l'agent a tenté une action non autorisée. Détecter ces régressions avant le déploiement aide à protéger les opérations clients et à documenter les décisions de mise en production.
 
@@ -37,7 +37,7 @@ Le premier lancement télécharge des dépendances open source aux versions verr
 
 ## Connecter votre propre agent
 
-Exécutez les agents candidats dans un environnement de test séparé.
+Exécutez les agents candidats dans un environnement de test séparé. **Aucune version précédente de votre agent n'est nécessaire.** Pour les six scénarios de vente, le lanceur utilise une référence sûre fournie et vérifiée indépendamment. Conservez le rapport pour de futures comparaisons. Les [contrats de flux personnalisés expérimentaux](docs/workflow-contract.md) permettent d'enregistrer explicitement une référence issue d'observations indépendantes.
 
 - **OpenAI Agents SDK (hors ligne, sans clé) :** [exécutez l’intégration SDK](integrations/openai_agents/README.md) avec le SDK aux versions verrouillées et de véritables outils MCP. La référence scénarisée valide 6/6 cas ; la régression volontaire est bloquée à 5/6. Ces résultats valident la connexion et les contrôles de publication, pas les performances d’un modèle.
 - **Deep Agents + DeepSeek (testé auparavant avec un modèle réel) :** `bash try-agent.sh deepagents` sous macOS, avec une clé DeepSeek de test existante. Des frais du fournisseur peuvent s'appliquer.
