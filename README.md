@@ -41,6 +41,7 @@ If the first install is blocked by an offline or managed network, use the [insta
 
 Run actual candidates in a separate test environment. **No previous agent version is needed.** The current retail launcher uses a bundled, independently checked safe reference for its six synthetic cases. Save the report for future comparisons. [Experimental custom workflow contracts](docs/workflow-contract.md) support explicit baseline pinning for independently observed facts.
 
+- **Custom workflows in popular SDKs:** [Try the framework compatibility example](examples/contracts/frameworks/README.md) with OpenAI Agents SDK, LangGraph or Pydantic AI. It shows how to check the actual SDK result using a reviewed contract, with no live model.
 - **OpenAI Agents SDK (offline, no key):** [Run the SDK integration](integrations/openai_agents/README.md) with the pinned SDK and real MCP tools. A scripted reference passes 6/6; a scripted approval regression is blocked at 5/6. This is connection and release-check evidence, not a model score.
 - **Deep Agents + DeepSeek (previously tested with a real model):** `bash try-agent.sh deepagents` on macOS, with an existing DeepSeek test key. Provider charges may apply.
 - **Claude Code (experimental):** `bash try-agent.sh claude-code` with your installed CLI and a dedicated Anthropic test key. Tools are invocation-local MCP tools; only the transport has been tested with a scripted control, not a Claude model.

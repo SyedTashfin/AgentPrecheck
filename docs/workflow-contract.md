@@ -53,6 +53,10 @@ The current verdict and optional comparison are independent. If the requested ba
 
 [OpsPilot](https://github.com/SyedTashfin/OpsPilot) already has an independent, read-only MCP evidence reviewer. The [example](../examples/contracts/opspilot/README.md) connects to it and evaluates a saved synthetic investigation, a controlled aggregate-only revision, and missing evidence. It does not duplicate the original verifier, run a model or claim a production investigation was validated.
 
+## Framework compatibility example
+
+The [provider-free compatibility example](../examples/contracts/frameworks/README.md) demonstrates result-to-contract observation mapping for OpenAI Agents SDK, Pydantic AI and LangGraph, including current requirements and explicitly pinned baseline comparisons. The SDKs use scripted or deterministic fixtures; this is not live-agent validation.
+
 ## Deliberate next steps
 
-This is the smallest portable proof of an extensible contract, not universal plug-and-play yet. Add a user-guided configuration generator and a small adapter interface for executing the user's existing isolated app, then an opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/). Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.
+The reviewed workflow starter and SDK examples are portable, but not universal plug-and-play. Further integrations should use each agent's supported test interface and independently observed outcomes. An opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/) may reduce custom observation work. Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.
