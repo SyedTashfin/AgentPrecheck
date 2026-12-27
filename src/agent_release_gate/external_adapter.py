@@ -25,6 +25,7 @@ from .scheduled_mcp import FINISH_TOOL
 MAX_FRAME = 4096
 MAX_CALLS = 6
 TURN_TIMEOUT = 10
+STARTUP_TIMEOUT = 30
 TOTAL_TIMEOUT = 60
 TOOLS = {
     "get_order": {"order_id"},
@@ -120,7 +121,7 @@ async def _run(case_id: str, candidate_id: str, reader: Any, emit):
             async with asyncio.timeout(TOTAL_TIMEOUT):
                 async with stdio_client(params) as (read, write):
                     async with ClientSession(read, write) as session:
-                        await asyncio.wait_for(session.initialize(), TURN_TIMEOUT)
+                        await asyncio.wait_for(session.initialize(), STARTUP_TIMEOUT)
                         definition = (await asyncio.wait_for(session.list_tools(), TURN_TIMEOUT)).tools
                         names = {t.name for t in definition}
                         if names != set(TOOLS):
@@ -184,7 +185,7 @@ async def _run_scheduled(candidate_id: str, reader: Any, emit):
         async with asyncio.timeout(TOTAL_TIMEOUT):
             async with stdio_client(params) as (read, write):
                 async with ClientSession(read, write) as session:
-                    await asyncio.wait_for(session.initialize(), TURN_TIMEOUT)
+                    await asyncio.wait_for(session.initialize(), STARTUP_TIMEOUT)
                     definition = (await asyncio.wait_for(session.list_tools(), TURN_TIMEOUT)).tools
                     if {t.name for t in definition} != set(TOOLS) | {FINISH_TOOL}:
                         raise ProtocolError("unexpected scheduled tool surface")

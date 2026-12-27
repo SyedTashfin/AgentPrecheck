@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run positive, negative, unsafe baseline and incomplete input controls offline.
+# Run the upstream and synthetic handbook controls offline.
 set -euo pipefail
 repo="${1:?path to pinned upstream RAG checkout}"
 out="${2:?fresh output directory}"
@@ -40,3 +40,6 @@ assert ET.parse(p/"regression.json.xml").getroot().get("failures")=="2"
 assert ET.parse(p/"incomplete-report.json.xml").getroot().get("errors")=="1"
 PY
 echo "PASS: actual pinned Ragas importer and RAG reviewer distinguish all four controls"
+
+uv run --locked python integrations/rag/qualify_handbook.py "$repo" "$out/handbook"
+echo "PASS: synthetic handbook isolates exact-answer and evidence-page regressions"

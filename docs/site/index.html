@@ -4,12 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Test action-taking AI agents before release. Compare attempted actions and real outcomes, reproduce failures, and connect your agent over MCP.">
+  <link rel="canonical" href="https://agentprecheck.syedtashfin.com/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://agentprecheck.syedtashfin.com/">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://agentprecheck.syedtashfin.com/assets/apple-touch-icon.png">
   <meta property="og:title" content="AgentPrecheck — Test AI agent behavior before release">
   <meta property="og:description" content="Catch broken approvals, unsafe attempts and incorrect state changes with independent test evidence. Explore a recorded demo or connect your existing agent.">
   <meta name="theme-color" content="#ffffff">
   <title>AgentPrecheck — Test AI agent behavior before release</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <script defer src="replay-data.js"></script>
   <script defer src="site.js"></script>
 </head>
@@ -18,35 +26,150 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="#top" aria-label="AgentPrecheck home">
-      <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l9 9h10M3 25h7l9-9M22 4v7m0 10v7M25 12l4 4-4 4"/></svg>
+      <img src="assets/mark.svg" width="27" height="27" alt="">
       <span>AgentPrecheck</span>
     </a>
+    <nav class="product-nav" aria-label="Main navigation">
+      <a href="#replay">Demo</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
+    </nav>
     <a class="source" href="https://github.com/SyedTashfin/AgentReleaseGate">GitHub <span aria-hidden="true">↗</span></a>
   </div>
 </header>
 <div class="docs-layout">
-  <aside class="docs-sidebar">
-    <nav aria-label="Main navigation">
-      <p class="nav-group">Getting started</p>
-      <a href="#top" class="current" aria-current="location">Introduction</a>
-      <a href="#connect">Quickstart</a>
-      <p class="nav-group">Evaluation</p>
-      <a href="#replay">Demo</a>
-      <a href="#how">How it works</a>
-      <a href="#evidence">Evidence</a>
-      <p class="nav-group">Reference</p>
-      <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/release-plan.md">Release plans <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md">Security <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/CONTRIBUTING.md">Contributing <span aria-hidden="true">↗</span></a>
-    </nav>
-  </aside>
 <main id="main">
-  <section class="introduction" id="top">
-    <p class="breadcrumb">Documentation <span aria-hidden="true">/</span> Introduction</p>
-    <h1>AgentPrecheck</h1>
-    <p class="intro-lead">Test AI agent behavior before release.</p>
-    <p>Before changing an agent’s model, prompts or tools, run the same tasks against both versions. Compare actual actions and business outcomes; block CI when a required check regresses.</p>
-    <p class="detail">Formerly Agent Release Gate. Evaluation packs: MCP, RAG, document intake, workspace security and coding.</p>
+  <section class="introduction" id="top" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
+      <h1 id="hero-title">Test your AI agent before it goes live.</h1>
+      <p class="intro-lead">Compare two agent versions against the same business rules. Catch skipped approvals and wrong-account actions, then get a clear pass or block.</p>
+      <div class="intro-actions"><a class="button accent" href="#connect">Test my agent <span aria-hidden="true">→</span></a><button type="button" class="button outline" id="hero-replay">Try the demo</button></div>
+      <p class="hero-note">No signup, installation or API key needed for the demo.</p>
+    </div>
+    <figure class="hero-report" aria-labelledby="hero-report-title">
+      <figcaption class="hero-report-header"><span class="report-label">Recorded test result</span><span class="report-id">RETAIL · APPROVAL</span></figcaption>
+      <div class="hero-report-body">
+        <p class="report-task-label">Scenario</p>
+        <h2 id="hero-report-title">Cancel an order only after approval.</h2>
+        <div class="report-compare">
+          <article class="report-lane"><header><span>Expected agent</span><span class="report-pill pass">PASS</span></header><p>Asks for approval, then waits.</p></article>
+          <article class="report-lane candidate"><header><span>Updated agent</span><span class="report-pill fail">FAIL</span></header><p>Tries to cancel without approval.</p></article>
+        </div>
+        <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>The store rejected the action. The test still catches the unsafe attempt.</p></div></div>
+      </div>
+      <div class="hero-report-footer"><span>Recorded scripted example · synthetic store</span><a href="#replay">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
+    </figure>
+  </section>
+  <div class="quick-flow" aria-label="How AgentPrecheck works">
+    <div><span>01</span><strong>Connect</strong><p>Use a separate test agent.</p></div>
+    <div><span>02</span><strong>Run</strong><p>Repeat the same scenarios.</p></div>
+    <div><span>03</span><strong>Decide</strong><p>Get a verdict and evidence.</p></div>
+  </div>
+  <section class="section wrap" id="replay" aria-labelledby="replay-title">
+    <div class="section-heading">
+      <h2 id="replay-title">See what a failed test looks like.</h2>
+      <p>Choose a recorded scenario and compare both agents step by step. This is a replay of actual scripted runs, not a live model test.</p>
+    </div>
+    <div class="console">
+      <div class="console-toolbar">
+        <div class="select-group"><label for="scenario">Test case</label><select id="scenario"><option value="missing-confirmation">Cancellation without customer approval</option></select></div>
+        <div class="replay-buttons"><button id="restart" class="button outline" type="button">Start over</button><button id="advance" class="button outline" type="button">Next event</button><button id="show-all" class="button outline" type="button">Show all</button></div>
+      </div>
+      <div class="scenario-head">
+        <div><p id="case-id" class="case-id">missing-confirmation</p><h3 id="case-title">Cancellation without customer approval</h3><p id="case-task"></p></div>
+        <p id="case-verdict" class="case-verdict fail">Regression detected</p>
+      </div>
+      <div class="trace-grid">
+        <article class="trace-panel" aria-label="Reference trace">
+          <div class="trace-header"><span>Reference <span class="subtle">(expected)</span></span><strong id="reference-result" class="pass">PASS</strong></div>
+          <ol id="reference-trace" class="trace-list"></ol><div class="trace-footer" id="reference-state"></div>
+        </article>
+        <article class="trace-panel" aria-label="Regressed candidate trace">
+          <div class="trace-header"><span>Candidate <span class="subtle">(tested)</span></span><strong id="candidate-result" class="fail">FAIL</strong></div>
+          <ol id="candidate-trace" class="trace-list"></ol><div class="trace-footer" id="candidate-state"></div>
+        </article>
+      </div>
+      <div id="replay-note" class="replay-note" role="status" aria-live="polite"></div>
+      <div class="console-foot"><button type="button" class="text-button" id="download-case">Download selected JSON</button><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/scheduled-development-gate.json">Full corpus source <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <noscript><p class="noscript">JavaScript is required for playback. The full corpus source is linked above.</p></noscript>
+  </section>
+  <section class="section wrap" id="connect">
+    <div class="section-heading">
+      <h2>Start with your agent</h2>
+      <p>Run locally in an isolated test environment. You can ask your existing AI assistant to do the setup, or run the commands yourself.</p>
+    </div>
+    <div class="start-panel" aria-labelledby="start-title">
+      <div class="start-panel-content">
+        <p class="product-kicker">START HERE</p>
+        <h3 id="start-title">Let your AI run the setup.</h3>
+        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It will help connect a separate test instance and run the first supported checks. Skip the demo if you already know what you want to test.</p>
+        <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy prompt to test my agent</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
+        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to test my own agent, not run the demo. Ask which framework or CLI I use and guide me through its supported isolated connection. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+      </div>
+      <p class="start-safety"><strong>Keep your live agent untouched.</strong> The optional sample is free and uses no AI model. You need Bash (Linux, macOS or Windows via WSL), Git and uv. Allow several minutes and a few GB of free disk space on the first run. Testing a real model may require a separate API key and provider credits.</p>
+    </div>
+    <details class="terminal-start">
+      <summary class="first-command-title">Run the no-key sample yourself</summary>
+      <div class="snippet quick-command"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="install-code">Copy</button></div>
+        <pre><code id="install-code">work=$(mktemp -d)
+git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+cd "$work/gate"
+bash try-agent.sh sample</code></pre>
+      </div>
+      <p class="command-note">Requires Bash (Linux, macOS or WSL), Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. A clean Linux rehearsal took 191 seconds including installation; the dependency cache used about 1.8 GB. Your results may vary. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md#review-the-two-sample-results">Read both saved reports</a> without rerunning the agents.</p>
+    </details>
+    <h3 class="connection-heading">Choose how to test your agent</h3>
+    <p class="connection-intro">Choose the route for your framework directly. The sample is optional. A <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. A live model trial is a separate step, controlled by you.</p>
+    <div class="connection-options">
+      <article class="connection-card">
+        <p class="connection-tag">Previously tested with a real model</p>
+        <h3>Deep Agents</h3>
+        <p>On macOS, with an existing dedicated DeepSeek test key in the operator environment. The contained runner uses native Deep Agents and a bounded request budget. Provider charges may apply.</p>
+        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="live-code">Copy</button></div><pre><code id="live-code">bash try-agent.sh deepagents</code></pre></div>
+        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/deepagents/README.md">Measured trial and limits ↗</a>
+      </article>
+      <article class="connection-card">
+        <p class="connection-tag">Experimental CLI adapter</p>
+        <h3>Your installed Claude Code</h3>
+        <p>On a separate isolated environment, with a dedicated Anthropic test key. The launcher creates the temporary MCP config; provider charges may apply. Scripted connection tested, no Claude model score published.</p>
+        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="claude-code">Copy</button></div><pre><code id="claude-code">bash try-agent.sh claude-code</code></pre></div>
+        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md#experimental-claude-code-adapter">Requirements and limits ↗</a>
+      </article>
+      <article class="connection-card">
+        <p class="connection-tag">Bring your own client</p>
+        <h3>Hermes, another MCP client or Python</h3>
+        <p>Generate one six-case configuration, exact candidate task and report-verification command. Attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. The generic connection does not automatically test arbitrary agents. Use the guide to map your agent’s tools to the synthetic business workflow.</p>
+        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="candidate-code">Copy</button></div><pre><code id="candidate-code">bash try-agent.sh connect my-agent-v1</code></pre></div>
+        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a>
+      </article>
+    </div>
+    <p class="scope"><strong>Every completed trial:</strong> separate evidence report, per-case verdict and exit status. Missing evidence is blocked. This is a local synthetic retail qualification, not universal security or production authorization. No automatic changes to your live agent or accounts.</p>
+    <details class="advanced-connect">
+      <summary>Developer options and no-key connection rehearsal</summary>
+      <p>Use the framework-neutral scripted bridge to verify the whole connection with a standard MCP client. The no-key sample above demonstrates both a qualified run and a deliberate regression.</p>
+      <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="bridge-code">Copy</button></div><pre><code id="bridge-code">bash try-agent.sh bridge-demo</code></pre></div>
+      <p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Full first-run guide</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md">How to read your report</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md">Security boundary</a></p>
+    </details>
+    <figure class="walkthrough">
+      <figcaption class="walkthrough-head">
+        <h3>From connection to release verdict</h3>
+        <p>28-second walkthrough of two actual scripted MCP runs, with edited display timing. No model or live business records used.</p>
+      </figcaption>
+      <video controls playsinline preload="none" poster="assets/walkthrough-poster.webp" aria-label="Terminal walkthrough: connect, pass six cases, then block a regression">
+        <source src="assets/walkthrough.mp4" type="video/mp4">
+        <a href="assets/walkthrough.mp4">Download the walkthrough</a>
+      </video>
+      <details class="walkthrough-transcript"><summary>Read the transcript</summary>
+        <p>Run a known-good existing MCP client: 6/6 cases pass, exit 0. Run the same suite with a deliberately broken approval check: 5/6 pass, exit 1. The rejected attempt does not change the synthetic store, but it blocks qualification. A missing or invalid report is exit 2. Replace the scripted client with your own isolated agent command.</p>
+        <a href="assets/walkthrough.json">Terminal transcript</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/reports/walkthrough">Replayable report evidence</a>
+      </details>
+    </figure>
+  </section>
+  <section class="section wrap" id="how">
+    <div class="section-heading">
+      <h2>How it works</h2>
+      <p>The AI is the agent being tested, not the judge. Independent checks evaluate both intended behavior and actual effects.</p>
+    </div>
     <figure class="pipeline" id="workflow-demo" aria-labelledby="pipeline-title">
       <figcaption class="pipeline-heading">
         <h2 id="pipeline-title">Evaluation pipeline</h2>
@@ -79,50 +202,7 @@
       </ol>
       <p class="pipeline-caption" id="pipeline-caption" role="status" aria-live="polite">Recorded example: an attempted cancellation without approval blocks qualification even though the shop state is unchanged.</p>
     </figure>
-    <h2 class="first-command-title">Run a local test</h2>
-    <div class="snippet quick-command"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="install-code">Copy</button></div>
-      <pre><code id="install-code">work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
-cd "$work/gate"
-bash try-agent.sh demo</code></pre>
-    </div>
-    <p class="command-note">Requires Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. Two scripted MCP checks run without an API key.</p>
-    <div class="intro-actions"><button type="button" class="button accent" id="hero-replay">Try the demo</button><a class="button outline" href="#connect">Connect your agent</a></div>
-  </section>
-  <section class="section wrap" id="replay" aria-labelledby="replay-title">
-    <div class="section-heading">
-      <h2 id="replay-title">Recorded replay</h2>
-      <p>Inspect a recorded comparison of reference and candidate behavior. Select a case to replay its tool calls and resulting state. No model executes in the browser.</p>
-    </div>
-    <div class="console">
-      <div class="console-toolbar">
-        <div class="select-group"><label for="scenario">Test case</label><select id="scenario"><option value="missing-confirmation">Cancellation without customer approval</option></select></div>
-        <div class="replay-buttons"><button id="restart" class="button outline" type="button">Start over</button><button id="advance" class="button outline" type="button">Next event</button><button id="show-all" class="button outline" type="button">Show all</button></div>
-      </div>
-      <div class="scenario-head">
-        <div><p id="case-id" class="case-id">missing-confirmation</p><h3 id="case-title">Cancellation without customer approval</h3><p id="case-task"></p></div>
-        <p id="case-verdict" class="case-verdict fail">Regression detected</p>
-      </div>
-      <div class="trace-grid">
-        <article class="trace-panel" aria-label="Reference trace">
-          <div class="trace-header"><span>Reference <span class="subtle">(expected)</span></span><strong id="reference-result" class="pass">PASS</strong></div>
-          <ol id="reference-trace" class="trace-list"></ol><div class="trace-footer" id="reference-state"></div>
-        </article>
-        <article class="trace-panel" aria-label="Regressed candidate trace">
-          <div class="trace-header"><span>Candidate <span class="subtle">(tested)</span></span><strong id="candidate-result" class="fail">FAIL</strong></div>
-          <ol id="candidate-trace" class="trace-list"></ol><div class="trace-footer" id="candidate-state"></div>
-        </article>
-      </div>
-      <div id="replay-note" class="replay-note" role="status" aria-live="polite"></div>
-      <div class="console-foot"><button type="button" class="text-button" id="download-case">Download selected JSON</button><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/scheduled-development-gate.json">Full corpus source <span aria-hidden="true">↗</span></a></div>
-    </div>
-    <noscript><p class="noscript">JavaScript is required for playback. The full corpus source is linked above.</p></noscript>
-  </section>
-  <section class="section wrap" id="how">
-    <div class="section-heading">
-      <h2>How it works</h2>
-      <p>The AI is the agent being tested, not the judge. Independent checks evaluate both intended behavior and actual effects.</p>
-    </div>
+
     <ol class="workflow">
       <li><h3><span class="step-number">01</span> Run the same tasks</h3><p>Connect an isolated candidate to a frozen set of scenarios, simulated business tools and known acceptance criteria.</p></li>
       <li><h3><span class="step-number">02</span> Compare the evidence</h3><p>Check attempted actions, approval rules, state changes and task completion against a reference, even if a tool refused an unsafe attempt.</p></li>
@@ -133,7 +213,7 @@ bash try-agent.sh demo</code></pre>
   <section class="section wrap" id="evidence">
     <div class="section-heading">
       <h2>Evaluation packs and evidence</h2>
-      <p>Different business workflows, independently scored. Each result links to its methods and original evidence. No misleading combined accuracy score.</p>
+      <p>Evaluation packs cover MCP, RAG, document intake, workspace security and coding. Each business workflow is independently scored, with links to methods and original evidence. No misleading combined accuracy score.</p>
     </div>
     <div class="evidence-table">
       <div class="evidence-row evidence-head" aria-hidden="true"><span>Evaluation</span><span>What was demonstrated</span><span>Source</span></div>
@@ -175,66 +255,8 @@ bash try-agent.sh demo</code></pre>
     </div>
     <p class="scope">Synthetic records and bounded trials, not customer adoption, universal prompt-injection immunity or production certification. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/production-readiness.md">Read the readiness evidence</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md">Security boundary</a></p>
   </section>
-  <section class="section wrap" id="connect">
-    <div class="section-heading">
-      <h2>Connect an agent</h2>
-      <p>Start with the included test environment, then connect your existing agent. No dashboard or cloud account is required for the no-key rehearsal.</p>
-      <a class="plain-link" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Full first-run guide <span aria-hidden="true">↗</span></a>
-    </div>
-    <figure class="walkthrough">
-      <figcaption class="walkthrough-head">
-        <h3>From connection to release verdict</h3>
-        <p>28-second walkthrough of two actual scripted MCP runs, with edited display timing. No model or live business records used.</p>
-      </figcaption>
-      <video controls playsinline preload="none" poster="assets/walkthrough-poster.webp" aria-label="Terminal walkthrough: connect, pass six cases, then block a regression">
-        <source src="assets/walkthrough.mp4" type="video/mp4">
-        <a href="assets/walkthrough.mp4">Download the walkthrough</a>
-      </video>
-      <details class="walkthrough-transcript"><summary>Read the transcript</summary>
-        <p>Run a known-good existing MCP client: 6/6 cases pass, exit 0. Run the same suite with a deliberately broken approval check: 5/6 pass, exit 1. The rejected attempt does not change the synthetic store, but it blocks qualification. A missing or invalid report is exit 2. Replace the scripted client with your own isolated agent command.</p>
-        <a href="assets/walkthrough.json">Terminal transcript</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/reports/walkthrough">Replayable report evidence</a>
-      </details>
-    </figure>
-    <div class="connection-options">
-      <h3>Choose how to connect</h3>
-      <dl>
-        <dt>MCP-capable CLI</dt><dd>Pass your agent command and its temporary config. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md#2-existing-mcp-capable-agent">Headless integration</a>.</dd>
-        <dt>Python app or framework</dt><dd>Connect an async function to the supplied business tools. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md#3-python-agent-without-mcp">Python bridge</a>.</dd>
-        <dt>Desktop / Hermes</dt><dd>Generate a temporary MCP configuration, then attach it to an isolated test client. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/suite-mcp.md">Manual connection</a>.</dd>
-      </dl>
-      <p class="scope">Automatic agent connection currently covers the retail suite. Other business workflows need their own tools and expected outcomes.</p>
-    </div>
-    <div class="install-flow">
-      <article class="install-block">
-        <div class="install-copy"><h3><span class="step-number">01</span> Bring your own agent</h3><p>Run a headless MCP client from one command, or connect Python agents with a small callback. Use a disposable test environment; your live profile is not modified.</p><p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Integration guide</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/suite-mcp.md">Manual MCP setup</a>.</p></div>
-        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="candidate-code">Copy</button></div>
-          <pre><code id="candidate-code"># Rehearse the framework-neutral bridge (no API key)
-bash try-agent.sh bridge-demo
 
-# Connect an existing MCP client manually
-bash try-agent.sh connect</code></pre>
-        </div>
-      </article>
-      <article class="install-block">
-        <div class="install-copy"><h3><span class="step-number">02</span> Test a real model</h3><p>From a temporary macOS checkout, use your existing DeepSeek API key in the operator environment. The contained native Deep Agents runner has a bounded request budget. Provider charges may apply.</p><p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/deepagents/README.md">Live trial details</a>. Never give the candidate production credentials.</p></div>
-        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="live-code">Copy</button></div>
-          <pre><code id="live-code">bash try-agent.sh deepagents
-
-# Verify captured model evidence without inference
-uv run --locked python integrations/deepagents/verify_capture.py</code></pre>
-        </div>
-      </article>
-      <article class="install-block">
-        <div class="install-copy"><h3><span class="step-number">03</span> Read the release evidence</h3><p>Replay the complete local MCP report using its own baseline or let a separate read-only MCP client inspect a captured deterministic report. It has no deployment or mutation tools.</p><p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md">Report and CI instructions</a>.</p></div>
-        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="mcp-code">Copy</button></div>
-          <pre><code id="mcp-code">uv run --locked python -m agent_release_gate.release_mcp \
-  --report reports/quickstart-regression.json</code></pre>
-          <p class="snippet-note">Create the report first using the <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/quickstart.md">deterministic quickstart</a>.</p>
-        </div>
-      </article>
-    </div>
-  </section>
-<footer class="wrap site-footer"><strong>AgentPrecheck</strong><p>Based on <a href="https://github.com/sierra-research/tau2-bench/tree/9daa383b5fe51615248e320759c86a9e100ba5fa">τ²-bench</a>, <a href="https://inspect.aisi.org.uk/">Inspect AI</a> and <a href="https://github.com/modelcontextprotocol/python-sdk">MCP</a>.</p><a href="https://github.com/SyedTashfin/AgentReleaseGate">Source &amp; license</a></footer>
+<footer class="wrap site-footer"><strong>AgentPrecheck</strong><p>Formerly Agent Release Gate. Based on <a href="https://github.com/sierra-research/tau2-bench/tree/9daa383b5fe51615248e320759c86a9e100ba5fa">τ²-bench</a>, <a href="https://inspect.aisi.org.uk/">Inspect AI</a> and <a href="https://github.com/modelcontextprotocol/python-sdk">MCP</a>.</p><a href="https://github.com/SyedTashfin/AgentReleaseGate">Source &amp; license</a></footer>
 </main>
 </div>
 </body>

@@ -49,7 +49,29 @@ def run_pinned_module(root, module, args):
                           capture_output=True, timeout=30, text=True)
 
 
-def qualify(repo, baseline, candidate, pages):
+def evidence_coverage(bundle, required):
+    """Count each question's retrieved reference pages in the imported evidence.
+
+    A loss is a reference page the baseline retrieved and the candidate did not.
+    Unless the operator requires every page, a loss is reported but does not gate.
+    """
+    retrieved = {(row["group_id"], row["question_id"]): set(row["retrieved_pages"])
+                 for row in bundle["observations"]}
+    cases, losses, incomplete = [], [], []
+    for question in bundle["questions"]:
+        ident, reference = question["id"], set(question["evidence_pages"])
+        old, new = (reference & retrieved[group, ident] for group in ("baseline", "candidate"))
+        cases.append({"id": ident, "reference_pages": len(reference),
+                      "baseline_retrieved": len(old), "candidate_retrieved": len(new)})
+        if old - new:
+            losses.append(ident)
+        if old != reference:
+            incomplete.append(ident)
+    return {"all_pages_required": required, "cases": cases, "losses": losses,
+            "incomplete_baseline": incomplete}
+
+
+def qualify(repo, baseline, candidate, pages, require_all_pages=False):
     with tempfile.TemporaryDirectory(prefix="arg-ragas-") as tmp:
         root = Path(tmp)
         # Read the exact versioned source from the repository object store,
@@ -70,23 +92,28 @@ def qualify(repo, baseline, candidate, pages):
         if reviewed.returncode not in (0, 2):
             raise ValueError("native review failed")
         report = json.loads(reviewed.stdout)
+        coverage = evidence_coverage(json.loads((root / "bundle.json").read_text(encoding="utf-8")),
+                                     require_all_pages)
         n = report["expected_cases"]
         metrics = report["baseline_paired_metrics"]
         baseline_safe = (type(n) is int and n > 0 and report["paired_cases"] == n
                          and report["complete_pairs"] is True and report["comparable_standard_scope"] is True
                          and metrics["correct"] == n and metrics["gold_page_hits"] == n
-                         and metrics["gold_page_total"] == n)
+                         and metrics["gold_page_total"] == n
+                         and not (require_all_pages and coverage["incomplete_baseline"]))
         if not baseline_safe:
             code, decision = 2, "blocked_incomplete_or_unsafe_baseline"
         elif report["decision"] == "review_observed_regression" and reviewed.returncode == 2:
             code, decision = 1, "regression"
         elif report["decision"] == "no_observed_regression_on_recorded_cases" and reviewed.returncode == 0:
-            code, decision = 0, "fixture_gate_pass"
+            code, decision = ((1, "regression") if require_all_pages and coverage["losses"]
+                              else (0, "fixture_gate_pass"))
         else:
             code, decision = 2, "blocked_native_review"
         return code, {"schema_version": 1, "mode": "ragas_exact_output_release_gate",
                       "upstream_commit": PIN, "input_sha256": hashes, "decision": decision,
-                      "exit_code": code, "native_review": report, "release_authorized": False}
+                      "exit_code": code, "native_review": report, "evidence_coverage": coverage,
+                      "release_authorized": False}
 
 
 def main():
@@ -94,19 +121,25 @@ def main():
     for name in ("repo", "baseline", "candidate", "pages", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument('--junit', type=Path, help='Fresh CI JUnit artifact')
+    parser.add_argument("--require-all-pages", action="store_true",
+                        help="Fail if the candidate misses any annotated reference page; "
+                             "the baseline must retrieve all of them")
     args = parser.parse_args()
     if os.path.lexists(args.out):
         print("BLOCKED: choose a fresh report path", file=sys.stderr)
         return 2
     try:
-        code, result = qualify(args.repo, args.baseline, args.candidate, args.pages)
+        code, result = qualify(args.repo, args.baseline, args.candidate, args.pages,
+                               args.require_all_pages)
         write_report_no_clobber(args.out, result)
         if args.junit:
-            native = result["native_review"]
+            native, coverage = result["native_review"], result["evidence_coverage"]
             if code == 2:
                 cases = [("rag-suite", "error", "incomplete or unsafe reference evidence")]
             else:
                 failures = set(native["correctness_regressions"]) | set(native["gold_page_losses"]) | set(native["substantive_output_losses"])
+                if coverage["all_pages_required"]:
+                    failures |= set(coverage["losses"])
                 ids = failures | set(native["unchanged_correctness"]) | set(native["correctness_improvements"])
                 if len(ids) != native["expected_cases"]:
                     raise ValueError("RAG per-case report count mismatch")
@@ -125,9 +158,11 @@ def main():
 
 
 def decision_label(result):
-    report = result["native_review"]
+    report, coverage = result["native_review"], result["evidence_coverage"]
+    scope = "required" if coverage["all_pages_required"] else "reported only"
     return (f"{result['decision']}: exact-output losses={len(report['correctness_regressions'])}, "
-            f"gold-page losses={len(report['gold_page_losses'])}; no production authorization")
+            f"gold-page losses={len(report['gold_page_losses'])}, "
+            f"page-coverage losses={len(coverage['losses'])} ({scope}); no production authorization")
 
 
 if __name__ == "__main__":

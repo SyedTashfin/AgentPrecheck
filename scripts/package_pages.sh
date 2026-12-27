@@ -12,7 +12,7 @@ source_dir="$repo/docs/site"
 test -z "$(find "$source_dir" -type l -print -quit)"
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
-cp "$source_dir"/*.html "$source_dir"/*.css "$source_dir"/*.js "$stage/"
+cp "$source_dir"/*.html "$source_dir"/*.css "$source_dir"/*.js "$source_dir/robots.txt" "$source_dir/sitemap.xml" "$stage/"
 if [[ -d "$source_dir/assets" ]]; then
   cp -R "$source_dir/assets" "$stage/"
 fi

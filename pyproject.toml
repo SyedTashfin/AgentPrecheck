@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.14"
 dependencies = [
     "tau2 @ git+https://github.com/sierra-research/tau2-bench.git@9daa383b5fe51615248e320759c86a9e100ba5fa",
     "mcp==1.30.0",
+    "httpx[socks]==0.29.0",  # Preserve operator SOCKS proxy support for the generic runner.
     "inspect-ai==0.3.298",
     "opentelemetry-sdk==1.46.2",
 ]

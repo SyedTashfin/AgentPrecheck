@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -18,6 +20,48 @@ from gate import read_report
 
 CLIENT=ROOT/"external_client"
 CAPABILITIES=["call","finish","complete_suite"]
+
+@pytest.fixture
+def discovery():
+    tools = [
+        SimpleNamespace(
+            name=name,
+            input_schema={"type": "object", "required": ["id"],
+                          "properties": {"id": {"type": "string"}}},
+            meta={"side_effect": effect},
+        )
+        for name, effect in (("get_entitlement", "read"), ("activate", "reversible"),
+                             ("revoke", "reversible"))
+    ]
+    return SimpleNamespace(list_tools=AsyncMock(return_value=SimpleNamespace(tools=tools)))
+
+
+def test_discovery_accepts_native_tools(discovery):
+    assert asyncio.run(x.check_surface(discovery)) == ["activate", "get_entitlement", "revoke"]
+
+
+@pytest.mark.parametrize("change", ["duplicate", "missing", "replacement"])
+def test_discovery_requires_each_tool_once(discovery, change):
+    tools = discovery.list_tools.return_value.tools
+    if change == "duplicate":
+        tools.append(copy.deepcopy(tools[1]))
+    elif change == "missing":
+        tools.pop()
+    else:
+        tools[2].name = "activate"
+    with pytest.raises(x.ProtocolError, match="tool surface"):
+        asyncio.run(x.check_surface(discovery))
+
+
+@pytest.mark.parametrize("change", ["required", "side_effect"])
+def test_discovery_rejects_changed_contract(discovery, change):
+    tool = discovery.list_tools.return_value.tools[1]
+    if change == "required":
+        tool.input_schema["required"] = []
+    else:
+        tool.meta["side_effect"] = "read"
+    with pytest.raises(x.ProtocolError, match="tool schema"):
+        asyncio.run(x.check_surface(discovery))
 
 def captured(mode):
     return read_report(CLIENT/"captures"/(mode+".json")),x.config(CLIENT/(mode+".json"))

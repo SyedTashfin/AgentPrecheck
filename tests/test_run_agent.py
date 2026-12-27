@@ -1,9 +1,11 @@
 """Fresh-launcher integration: no API keys or production agents."""
 import json
 import os
+import signal
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -70,3 +72,72 @@ def test_timeout_and_existing_report(tmp_path):
     report.write_text("untouched")
     proc, _ = launch(tmp_path, [sys.executable, "-c", "raise SystemExit(0)"])
     assert proc.returncode == 2 and report.read_text() == "untouched"
+
+
+def _running_in_group(pid, group):
+    # kill(pid, 0) is also successful for zombies. A dead child awaiting
+    # reaping is not a running candidate. ps works on Linux and macOS.
+    proc = subprocess.run(
+        ["ps", "-p", str(pid), "-o", "pgid=", "-o", "stat="],
+        capture_output=True, text=True, timeout=5,
+    )
+    fields = proc.stdout.split()
+    if proc.returncode == 1 and not fields:
+        return False
+    assert proc.returncode == 0 and len(fields) == 2, proc.stderr
+    pgid, state = fields
+    return int(pgid) == group and not state.startswith("Z")
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
+def test_timeout_stops_candidate_and_same_group_child(tmp_path):
+    candidate_marker = tmp_path / "candidate.pid"
+    ready = tmp_path / "child-ready.json"
+    # The candidate records its group leader before spawning. The child
+    # independently signals that it is running in the inherited group.
+    child = (
+        "import json, os, sys, time; from pathlib import Path; "
+        "path = Path(sys.argv[1]); pending = path.with_suffix('.tmp'); "
+        "pending.write_text(json.dumps([os.getpid(), os.getppid(), os.getpgrp()])); "
+        "pending.replace(path); time.sleep(120)"
+    )
+    candidate = (
+        "import os, subprocess, sys, time; from pathlib import Path; "
+        "path = Path(sys.argv[1]); pending = path.with_suffix('.tmp'); "
+        "pending.write_text(str(os.getpid())); pending.replace(path); "
+        "subprocess.Popen([sys.executable, '-c', sys.argv[2], sys.argv[3]]); "
+        "time.sleep(120)"
+    )
+    try:
+        proc, report = launch(
+            tmp_path, [sys.executable, "-c", candidate, str(candidate_marker), child, str(ready)],
+            "--timeout", "3",
+        )
+        assert proc.returncode == 2, proc.stderr
+        assert "candidate timed out" in proc.stderr
+        assert not report.exists()
+        assert candidate_marker.exists() and ready.exists(), "both processes must start before timeout"
+        parent_pid = int(candidate_marker.read_text())
+        child_pid, child_parent, group = json.loads(ready.read_text())
+        assert parent_pid == child_parent == group
+        assert child_pid != parent_pid
+        # The launcher waits for the parent; an orphaned zombie may remain
+        # visible briefly, so poll for cessation of actual running processes.
+        deadline = time.monotonic() + 3
+        while True:
+            running = [pid for pid in (parent_pid, child_pid) if _running_in_group(pid, group)]
+            if not running:
+                break
+            assert time.monotonic() < deadline, f"still running in candidate group: {running}"
+            time.sleep(0.05)
+    finally:
+        # If a regression or assertion leaves the candidate's process group
+        # alive, terminate only that synthetic group. Its leader is recorded
+        # before spawning any child, even if the ready signal never arrives.
+        if candidate_marker.exists():
+            group = int(candidate_marker.read_text())
+            assert group > 1 and group != os.getpgrp()
+            try:
+                os.killpg(group, signal.SIGKILL)
+            except ProcessLookupError:
+                pass

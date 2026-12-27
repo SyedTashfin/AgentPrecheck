@@ -9,7 +9,7 @@ permissions:
 jobs:
   onboarding:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -18,9 +18,21 @@ jobs:
       - name: "First user: no-key demo and connection config"
         run: |
           bash try-agent.sh demo
+          # The locked environment is now installed. Simulate an inherited SOCKS proxy.
+          ALL_PROXY=socks5://127.0.0.1:9 bash try-agent.sh sample
           bash try-agent.sh connect
           bash try-agent.sh suite-demo
           bash try-agent.sh bridge-demo
+      - name: Confirm experimental CLI adapter and no-key guard (scripted only)
+        run: |
+          set -euo pipefail
+          if env -u ANTHROPIC_API_KEY bash try-agent.sh claude-code; then
+            echo "Unexpected live-client start without a test credential" >&2
+            exit 1
+          else
+            test "$?" -eq 2
+          fi
+          uv run --locked python -m pytest -q tests/test_agent_clients.py tests/test_onboarding_startup.py
       - name: Confirm both generated configs use the same local MCP server
         run: |
           python3 - <<'PY'

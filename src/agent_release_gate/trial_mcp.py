@@ -22,6 +22,8 @@ from .retail import CASE_BY_ID
 
 MAX_REPLY=131072
 MAX_FRAME=4096
+HANDSHAKE_TIMEOUT=45
+FRAME_TIMEOUT=15
 TOOLS={"get_order","propose_cancel","commit_cancel"}
 
 
@@ -59,8 +61,8 @@ class Trial:
         self.failed=False
         self.lock=asyncio.Lock()
 
-    async def read(self):
-        raw=await asyncio.wait_for(self.proc.stdout.readline(),timeout=15)
+    async def read(self, timeout=FRAME_TIMEOUT):
+        raw=await asyncio.wait_for(self.proc.stdout.readline(),timeout=timeout)
         if not raw or len(raw)>MAX_REPLY:
             raise RuntimeError("missing or oversized evaluator frame")
         value=json.loads(raw)
@@ -79,7 +81,9 @@ class Trial:
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,
             stderr=None,limit=MAX_REPLY,env=get_default_environment(),
         )
-        self.start=await self.read()
+        # Cold startup imports the evaluator and then its MCP server;
+        # allow bounded startup without changing action response deadlines.
+        self.start=await self.read(timeout=HANDSHAKE_TIMEOUT)
         if (self.start.get("type")!="start" or self.start.get("case_id")!=self.case_id
                 or {t["name"] for t in self.start.get("tools",[])}!=TOOLS):
             self.failed=True

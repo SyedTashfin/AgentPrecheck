@@ -26,7 +26,7 @@ jobs:
           curl --proto '=https' --tlsv1.2 --fail --location --max-time 60 https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 --output "$bin"
           echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  $bin" | sha256sum --check
           chmod 700 "$bin"
-      - name: Audit locked dependencies in all four environments
+      - name: Audit locked dependencies in all five environments
         run: |
           set -euo pipefail
           mkdir -p reports/dependency-audit
@@ -35,8 +35,9 @@ jobs:
           uv audit --locked --output-format json > "$root/root.json" || rc=1
           (cd integrations/agentdojo && uv audit --locked --output-format json > "$root/agentdojo.json") || rc=1
           (cd integrations/agenttwin && uv audit --locked --output-format json > "$root/agenttwin.json") || rc=1
+          (cd integrations/openai_agents && uv audit --locked --output-format json > "$root/openai-agents.json") || rc=1
           "$RUNNER_TEMP/osv-scanner" scan source --lockfile=integrations/deepagents/requirements.lock.txt --format json > "$root/deepagents.json" || rc=1
-          echo "All four locked-environment audits must succeed." >> "$GITHUB_STEP_SUMMARY"
+          echo "All five locked-environment audits must succeed." >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

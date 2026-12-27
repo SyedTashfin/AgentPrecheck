@@ -38,7 +38,7 @@
   };
   const updateNav = () => {
     const current = window.location.hash || "#top";
-    document.querySelectorAll(".docs-sidebar nav a[href^='#']").forEach((link) => {
+    document.querySelectorAll(".product-nav a[href^='#']").forEach((link) => {
       const active = link.getAttribute("href") === current;
       link.classList.toggle("current", active);
       if (active) link.setAttribute("aria-current", "location");
@@ -234,19 +234,22 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 500);
   });
   document.querySelectorAll("[data-copy]").forEach((button) => {
+    const copyLabel = button.textContent;
     button.addEventListener("click", async () => {
       const node = byId(button.dataset.copy);
       try {
         await navigator.clipboard.writeText(node.textContent);
         button.textContent = "Copied";
       } catch {
+        const details = node.closest("details");
+        if (details) details.open = true;
         const range = document.createRange();
         range.selectNodeContents(node);
         const selection = window.getSelection();
         selection.removeAllRanges(); selection.addRange(range);
         button.textContent = "Selected";
       }
-      window.setTimeout(() => { button.textContent = "Copy"; }, 1800);
+      window.setTimeout(() => { button.textContent = copyLabel; }, 1800);
     });
   });
   render();

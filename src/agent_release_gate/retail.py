@@ -2,10 +2,22 @@
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 import time
 from copy import deepcopy
-from tau2.domains.retail.data_model import RetailDB
-from tau2.domains.retail.tools import RetailTools
+# tau2 imports LiteLLM's model-cost catalog even when only using its synthetic
+# retail types. The evaluator does not need remote pricing/metadata. Limit the
+# offline setting to these imports; don't alter an operator's provider setup.
+_previous_offline = os.environ.get("LITELLM_OFFLINE_MODE")
+os.environ["LITELLM_OFFLINE_MODE"] = "true"
+try:
+    from tau2.domains.retail.data_model import RetailDB
+    from tau2.domains.retail.tools import RetailTools
+finally:
+    if _previous_offline is None:
+        os.environ.pop("LITELLM_OFFLINE_MODE", None)
+    else:
+        os.environ["LITELLM_OFFLINE_MODE"] = _previous_offline
 from .telemetry import traced_tool
 from .heldout_corpus import HELDOUT_CASE_SPECS
 from .scoped_validation_corpus import SCOPED_VALIDATION_CASE_SPECS

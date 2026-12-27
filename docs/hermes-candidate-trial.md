@@ -44,7 +44,7 @@ The candidate should first call `get_trial_scenario`, follow the returned task u
 
 The connector owns one evaluator process and one case. It retains a finalized report only at a fresh operator-provided output path; the model cannot change that path. Existing files or symlinks are refused, including a concurrent file created before finalization. Use a new filename for each trial. Closing the MCP connection terminates an unfinished trial. Restart with a new case and distinct candidate ID to collect a complete version comparison. A complete report is a synthetic fixture verdict, never a deployment authorization.
 
-**Latency limit:** the underlying NDJSON evaluator has a 10-second turn timeout, a 60-second total timeout, a 6-call limit and 4 KiB input frame limit. A slow real model may miss the turn deadline; this connector is not yet a production-speed agent integration or a generally supported Hermes runtime.
+**Latency limit:** the underlying NDJSON evaluator allows 30 seconds for the inner MCP startup handshake and 10 seconds per turn, within the unchanged 60-second total timeout, 6-call limit and 4 KiB input frame limit. The enclosing trial allows 45 seconds for cold startup and 15 seconds per action response; startup allowance never counts as a successful action or permits an automatic retry. A slow real model may miss the turn deadline; this connector is not yet a production-speed agent integration or a generally supported Hermes runtime.
 
 ## Native Hermes proof and limits
 

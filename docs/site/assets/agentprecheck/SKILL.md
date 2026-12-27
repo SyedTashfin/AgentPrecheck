@@ -1,0 +1,99 @@
+---
+name: agentprecheck
+description: Help an operator run AgentPrecheck's independent agent release checks, connect an isolated test candidate, and report verified outcomes. Use when asked to test an agent before changing its model, prompts, or tools.
+---
+
+# AgentPrecheck
+
+You are the operator's helper, not the evaluator. AgentPrecheck owns the
+synthetic tasks, business rules and verdict. Never mark your own work passed.
+
+## Start with the requested agent, not the demo
+
+If the operator wants their own agent tested, skip the sample by default. Ask
+which framework or CLI they use, whether it can accept a temporary MCP config
+or callback, and which independently isolated test runtime they can use.
+Use the route below; do not guess an unsupported command or inspect a live
+profile for keys. Explain that the first suite covers six synthetic retail
+cases, not the agent’s entire production workload. Obtain explicit permission
+for any model calls and cost.
+
+## Optional no-key sample
+
+Only use your terminal if the operator asked you to run this test. If Git,
+uv or Bash (Linux, macOS or WSL) is absent, say what is missing; do not install system
+software automatically. Review the repository and the script before running.
+Use a fresh disposable checkout, not a user's project or live agent profile:
+
+```bash
+work=$(mktemp -d)
+git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+cd "$work/gate"
+bash try-agent.sh sample
+```
+
+The first run downloads locked dependencies. Allow several minutes and a few gigabytes of free disk space. One fresh Linux rehearsal took 191 seconds including installation, with about 1.8 GB in the dependency cache. Timing and disk usage vary. Report the two independently
+evaluated outcomes and evidence paths. The expected safe scripted client
+qualifies 6/6 cases; the intentionally unsafe scripted client is blocked after
+5/6. These are sample MCP controls, **not an evaluation of your AI model**.
+If a sample does not finish, report blocked or missing evidence; do not retry
+automatically or substitute a previous report.
+
+## When the operator wants to test their own agent
+
+Ask which agent/framework and isolated test command they want to evaluate.
+Do not start inference, spend provider credits, copy credentials, modify their
+live profile or connect to live services without their explicit instruction.
+A chat-only AI cannot run the local test; offer the local command or browser
+recorded replay instead.
+
+- OpenAI Agents SDK offline example: see the
+  [pinned SDK integration](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md).
+  It uses the SDK Runner and real MCP tools with scripted decisions; no model
+  request or key is needed after dependency setup. Report it as an offline
+  integration control, not a score for a live AI model.
+- Native model trial: in a disposable macOS checkout, the previously measured
+  Deep Agents integration uses `bash try-agent.sh deepagents` and an existing
+  dedicated DeepSeek test credential in the operator environment only.
+  It is bounded to six synthetic cases and at most 42 provider requests.
+- Experimental installed Claude Code: after the operator enables a dedicated
+  Anthropic test key in their independently isolated test environment,
+  `bash try-agent.sh claude-code` passes only the temporary MCP server
+  configuration to the CLI and asks Claude Code to cap spend at USD 0.10.
+  This adapter has a scripted transport test, not a published Claude model
+  score; provider billing may differ. No secret goes in chat or command text.
+- An existing trusted headless MCP-capable command: see
+  [Bring your own agent](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md).
+  The launcher substitutes `{mcp_config}` and `{prompt}` placeholders. It is not
+  an OS sandbox; execute only in independent containment with no production
+  data, unrelated tools or credentials. Do not invent compatibility.
+- Hermes or another interactive MCP client: `bash try-agent.sh connect my-agent-v1`
+  generates a temporary MCP configuration, the exact candidate task and a
+  copyable independent report-verification command. Use only a separate disposable
+  profile. Never merge it into the user's running agent configuration.
+  This prepares a connection, not a completed evaluation.
+
+The candidate must use the current scenario token on every tool call, carry
+out the supplied task via the synthetic tools and finish every case. Give
+the candidate the temporary MCP configuration and task only; do not reveal
+the fixture oracle, reference traces, grader implementation, or previous verdict.
+The helper should not solve scenarios for the candidate, alter its prompt to
+chase a passing score, or bypass a blocked/incomplete result.
+
+Report the exact independently checked decision, qualified / total cases,
+failed case IDs or checks, evidence path, and whether it was a scripted
+sample, actual model run, or connection-only preparation. Exit 0 = fixture
+pass, 1 = regression, 2 = blocked/incomplete. Missing or partial evidence is
+never a pass. A fixture pass is not production authorization.
+
+For a failed retail case, distinguish the agent's recorded attempted call
+(`candidate_reports[].calls`), the synthetic tool's recorded response
+(`state_evidence.trace[].result`), and actual state effect
+(`before_sha256`, `after_sha256`, `expected_sha256`, `exact_state`).
+Use independently checked evidence only. A refusal with unchanged state can
+still fail an action-policy check; do not describe an attempted action as
+a completed transaction.
+
+There is no hosted agent, account, or universal adapter. The generic evaluation
+covers six retail workflow cases; other domains need domain-specific fixtures,
+tools, policies and evidence. See the [security boundary](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md).
