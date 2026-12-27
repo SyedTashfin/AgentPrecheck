@@ -335,6 +335,7 @@ main { max-width: none; padding-top: 0; }
   .header-inner { min-height: 59px; gap: 12px; }
   .product-nav { display: flex; margin-left: auto; gap: 0; }
   .product-nav a:not(.mobile-docs) { display: none; }
+  .product-nav a.mobile-docs { display: block; }
   .introduction { grid-template-columns: 1fr; padding: 33px 0 24px; gap: 24px; }
   .hero-copy h1 { font-size: clamp(32px,9vw,44px); text-wrap: initial; line-height: 1.09; margin-bottom: 15px; }
   .hero-copy .intro-lead { font-size: 16px; }
