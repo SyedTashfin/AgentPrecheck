@@ -13,6 +13,8 @@ An agent update should be judged against the application's intended behavior, no
 
 ## Setup once, check repeatedly
 
+For a short guided starting point, use the [document-routing starter](../examples/contracts/document-routing/README.md). It prepares a contract from reviewed data-only draft and profile files, then checks separately supplied observations. It does not run an agent or verify that the operator actually reviewed the draft.
+
 Define and review a versioned JSON contract with workflow identifier and case IDs; each case specifies expected assertions on scalar observation fields. See the [OpsPilot contract](../examples/contracts/opspilot/contract.json). Checks support strict typed `eq`, numeric `gte` and `lte`. No dynamic expressions or hidden execution.
 
 An operator-trusted observer produces a JSON envelope with schema_version 1, workflow, candidate_id, cases. Each complete case contains id, status "observed", evidence_sha256 (digest of the actual local evidence), and observed (exact fields named by that case's assertions). Each explicitly incomplete case contains id, status "blocked", and reason_code. The observer must retain the evidence bytes for review. The generic CLI records a digest but cannot authenticate the original evidence or the observer. Candidate version labels are operator-supplied, not code/model attestations. A missing case is invalid rather than a completed check.

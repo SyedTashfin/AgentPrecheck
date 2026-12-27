@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "workflow": "document-routing",
+  "cases": [
+    {
+      "id": "invoice",
+      "checks": [
+        {"field": "category", "op": "eq", "expected": "invoice"},
+        {"field": "missing_fields", "op": "eq", "expected": 0}
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "checks": [
+        {"field": "manual_review", "op": "eq", "expected": true}
+      ]
+    }
+  ]
+}

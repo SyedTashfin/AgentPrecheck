@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "workflow": "document-routing",
+  "fixture_revision": "synthetic-document-pair-v1",
+  "observer_revision": "hand-authored-demonstration-v1",
+  "grader_revision": "document-routing-rules-v1"
+}
