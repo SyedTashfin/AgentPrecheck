@@ -39,6 +39,7 @@ bash try-agent.sh sample
 
 请在独立测试环境中运行真实候选智能体。
 
+- **OpenAI Agents SDK（离线、无需密钥）：** [运行 SDK 集成示例](integrations/openai_agents/README.md)，使用锁定版本的 SDK 和真实 MCP 工具。脚本参考客户端通过 6/6 个案例，故意引入审批回归的客户端通过 5/6 个案例并被阻止发布。这验证的是连接与发布检查，不是模型性能评分。
 - **Deep Agents + DeepSeek（此前已使用真实模型测试）：** 在 macOS 上使用现有 DeepSeek 测试密钥运行 `bash try-agent.sh deepagents`。模型服务商可能收取费用。
 - **Claude Code（实验性）：** 使用已安装的命令行工具和专用 Anthropic 测试密钥运行 `bash try-agent.sh claude-code`。MCP 工具仅在本次调用期间启用；目前只通过脚本对照验证了传输连接，尚未测试 Claude 模型。
 - **Hermes 和其他客户端：** 使用生成的配置或现有的无界面命令；不会自动修改日常使用的智能体配置。由模型驱动的 Hermes 完整评估尚未验证。

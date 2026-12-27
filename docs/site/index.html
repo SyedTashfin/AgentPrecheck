@@ -118,8 +118,8 @@ bash try-agent.sh sample</code></pre>
       </div>
       <p class="command-note">Requires Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. Allow several minutes on a slower machine.</p>
     </details>
-    <h3 class="connection-heading">Choose an agent to test</h3>
-    <p class="connection-intro">After the sample, select an adapter from the temporary checkout. Each route identifies what is tested and what still requires setup.</p>
+    <h3 class="connection-heading">Choose how to test your agent</h3>
+    <p class="connection-intro">After the no-key sample, choose the route for your framework. A <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. A live model trial is a separate step, controlled by you.</p>
     <div class="connection-options">
       <article class="connection-card">
         <p class="connection-tag">Previously tested with a real model</p>
@@ -138,7 +138,7 @@ bash try-agent.sh sample</code></pre>
       <article class="connection-card">
         <p class="connection-tag">Bring your own client</p>
         <h3>Hermes, another MCP client or Python</h3>
-        <p>Generate one six-case configuration, then attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. The generic connection does not automatically test arbitrary agents.</p>
+        <p>Generate one six-case configuration, then attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. The generic connection does not automatically test arbitrary agents. Use the guide to map your agent’s tools to the synthetic business workflow.</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="candidate-code">Copy</button></div><pre><code id="candidate-code">bash try-agent.sh connect</code></pre></div>
         <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a>
       </article>

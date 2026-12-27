@@ -12,6 +12,22 @@ dependencies with `uv sync --locked` (or
 `--no-sync` to the following commands if you want to require an already-installed
 environment; the examples do that to avoid an implicit dependency installation.
 
+## Review a completed MCP suite
+
+Run `bash try-agent.sh suite-demo` and set `REPORT` to the printed path ending
+in `suite-report.json`. Use the baseline that was used to run the suite.
+
+```sh
+uv run --locked --no-sync python scripts/release_report.py suite \
+  --report "$REPORT" --baseline integrations/deepagents/captures/scoped/reference.json
+```
+
+The command replays the evidence offline. Exit 0 means every case passed.
+Exit 1 means a case failed, even if the store refused an unapproved action
+and the final state matched. Exit 2 means the evidence could not be verified
+or the output file could not be created. To save a new file, put
+`--out review.md` before `suite`.
+
 ## Retail: review a complete external-agent corpus
 
 This example independently replays the baseline and candidate's 12 saved case

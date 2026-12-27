@@ -15,6 +15,14 @@ bash try-agent.sh sample
 
 This runs two complete six-case scripted controls over real MCP connections and checks the independent synthetic state. Expect the safe client to qualify 6/6 and an intentional approval regression to block at 5/6; two fresh reports are written. A successful sample means both expected verdicts were observed. On a slow clean environment the full sample can take several minutes; use the browser replay for an immediate look. The local sample does not need network model catalogs after dependency installation. Its child shell ignores inherited web-proxy settings only for local MCP runtime, leaving your actual environment untouched. The shorter `bash try-agent.sh demo` still runs two individual cases. No API key, production service, or real transaction. This is connection/fixture smoke, not model reasoning.
 
+On one fresh Apple Silicon macOS checkout (Git and uv already installed, an empty dependency cache and temporary HOME), cloning took 2 seconds and the full no-key sample took 84 seconds including dependency setup. Both independent reports were generated. This is a measured developer rehearsal, not a guarantee of cold-network speed or an external-user adoption claim.
+
+## Choose the next step
+
+- **Inspect a result now:** the [browser replay](https://agentprecheck.syedtashfin.com/#replay) needs no installation. It replays recorded evidence.
+- **Run a real connection without using a model:** run the sample above or the [OpenAI Agents SDK offline integration](../integrations/openai_agents/README.md). The latter uses the native SDK and real MCP tools; the decisions are scripted.
+- **Test your own agent:** use an isolated runtime and one of the connection routes below. Choose a real model only if you explicitly control its credentials and spending.
+
 ## Use your own existing agent
 
 Prefer the [bring-your-own-agent runner](connect-agent.md) for unattended CLI and Python integrations: `bash try-agent.sh bridge-demo` is a no-key example. You can also generate a configuration for a manually connected MCP client.

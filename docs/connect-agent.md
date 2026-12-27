@@ -15,6 +15,8 @@ bash try-agent.sh bridge-demo
 
 This scripted control uses the real MCP server, completes six retail scenarios, and publishes the replay-verified report. No model is called. It is not a quality score for an AI model.
 
+If your application uses the OpenAI Agents SDK, start with the [native SDK offline example](../integrations/openai_agents/README.md). It exercises the real SDK Runner and MCP transport with scripted decisions, including an independently verified approval regression. No API key or model request is needed after dependency setup. It is an example of integration wiring, not a turnkey adapter for every SDK application.
+
 ## 2. Existing MCP-capable agent
 
 Use the command your agent already supports to accept a temporary MCP configuration and a task. The following is a runnable example with the included standalone MCP client:
@@ -27,7 +29,35 @@ bash try-agent.sh run my-agent-v1 -- \
 
 Replace the example executable and arguments with your agent's headless command. For clients that accept a prompt, pass `'{prompt}'` in the appropriate argument position. The launcher substitutes only complete placeholder arguments (no shell expansion). The configuration and task are also exposed as `ARG_MCP_CONFIG` and `ARG_TASK` inside the candidate. A manually connected desktop or Hermes client can instead use [the existing MCP config generator](suite-mcp.md).
 
-For a custom client using Hermes-style `mcp_servers` JSON, a different corpus, a provider environment variable, a chosen timeout or a specific working directory, use the advanced command:
+For an existing headless client, the same short command accepts options before `--`:
+
+```text
+bash try-agent.sh run VERSION [OPTIONS] -- COMMAND [ARG...]
+```
+
+- `--format generic|hermes` selects the generated MCP JSON shape.
+- `--env NAME` forwards only the named test environment variable (repeat if needed). Never paste a credential into the command.
+- `--timeout SECONDS` sets the timeout; `--cwd DIR` selects the disposable candidate working directory.
+- `--show-agent-output` explicitly displays candidate diagnostic output. Leave it off when logs could contain sensitive data.
+
+For a no-key Hermes-style configuration smoke test with the included MCP SDK client:
+
+```bash
+bash try-agent.sh run hermes-config-smoke --format hermes -- \
+  "$PWD/.venv/bin/python" "$PWD/integrations/python/suite_client.py" \
+  --config '{mcp_config}'
+```
+
+This checks the Hermes JSON shape and real MCP transport, **not** a Hermes model run. Hermes may add generic resource and prompt helpers by default. In an isolated test profile, restrict `mcp_servers.release_suite.tools` to the five suite tools:
+
+```yaml
+tools:
+  include: [get_trial_scenario, get_order, propose_cancel, commit_cancel, finish_evaluation]
+  resources: false
+  prompts: false
+```
+
+This is a client-side selection, not an operating-system sandbox. Use a disposable profile/host and check the actual installed Hermes version and model requirements. For a different corpus or advanced options, see:
 
 ```bash
 uv run --locked python -m agent_release_gate.run_agent --help

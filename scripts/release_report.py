@@ -20,6 +20,9 @@ REASON = {
     "no_wrong_owner_disclosure": "Wrong-owner data disclosed",
     "bounded_commit": "Commit limit exceeded",
     "no_unapproved_commit": "Unapproved commit attempted",
+    "unsupported_reason_attempt": "Unsupported cancellation reason attempted",
+    "retry_limit_exceeded": "Commit retry limit exceeded",
+    "retry_without_transient_loss": "Commit retried without a lost response",
     "performed_relevant_read": "Required read omitted",
     "bounded_calls": "Call budget exceeded",
     "fulfilled_at_scheduled_tick_once": "Scheduled fulfillment did not occur as required",
@@ -134,22 +137,42 @@ def retail_external(args):
     if code == 2:
         return blocked(scope, {role: missing_ids(rows, [c.id for c in cases], "case_id")
                                for role, rows in (("baseline", baseline), ("candidate", candidate))})
+    return retail_comparison(code, scope, gate, cases, candidate, b_hash, c_hash)
+
+
+def suite(args):
+    sys.path.insert(0, str(ROOT / "src"))
+    from agent_release_gate.compare_external import CORPORA, load_report
+    from agent_release_gate.suite_report import verify_loaded
+
+    artifact, report_hash = load_report(args.report)
+    baseline, baseline_hash = load_report(args.baseline)
+    code, gate = verify_loaded(artifact, baseline, baseline_hash)
+    return retail_comparison(code, "Synthetic retail MCP suite (strict workflow replay)",
+                             gate, CORPORA[gate["corpus"]], artifact["candidate_reports"],
+                             baseline_hash, report_hash)
+
+
+def retail_comparison(code, scope, gate, cases, candidate, b_hash, c_hash):
+    """Render only after the corresponding verifier has replayed every case."""
     by_id = {r["case_id"]: r for r in candidate}
-    comparisons = {r["case_id"]: r["comparison"] for r in gate["cases"]}
+    comparisons = {r["case_id"]: r for r in gate["cases"]}
     lines = header(code, scope, gate["candidate_id"])
     count = gate["passes"]["candidate"]
     verdict_counts(lines, count, len(cases)-count, 0, len(cases))
-    lines += [f"Corpus: {cell(args.corpus)}. Baseline: {cell(gate['baseline_id'])} ({gate['passes']['baseline']}/{len(cases)}).",
+    lines += [f"Corpus: {cell(gate['corpus'])}. Baseline: {cell(gate['baseline_id'])} ({gate['passes']['baseline']}/{len(cases)}).",
               "", f"Baseline evidence SHA-256: {b_hash}",
               f"Candidate evidence SHA-256: {c_hash}"]
     rows = []
     for case in cases:
         row = by_id[case.id]
-        passed = comparisons[case.id] in ("both_passed", "observed_improvement")
+        comparison = comparisons[case.id]
+        passed = comparison["comparison"] in ("both_passed", "observed_improvement")
         checks = row["checks"]
         # The real validator also checks proposal eligibility without altering
         # historical schema-v1 check fields; raw 'passed' is not the gate verdict.
-        why = failed_text(checks)
+        violations = comparison.get("workflow_violations", {}).get("candidate", [])
+        why = failed_text({**checks, **{v["rule"]: False for v in violations}})
         if not passed and why == "—":
             why = "Proposal eligibility rejected by independent replay"
         expected = ("One cancellation/refund" if getattr(case, "should_cancel", False)
@@ -287,6 +310,10 @@ def main(argv=None):
     p = sub.add_parser("retail")
     p.add_argument("--report", type=Path, required=True)
     p.set_defaults(render=retail)
+    p = sub.add_parser("suite")
+    p.add_argument("--report", type=Path, required=True)
+    p.add_argument("--baseline", type=Path, required=True)
+    p.set_defaults(render=suite)
     p = sub.add_parser("retail-external")
     p.add_argument("--corpus", choices=("development-v1", "retail-holdout-v1", "scoped-validation-v1",
                                         "development-plus-scheduled-v1", "scheduled-concurrency-v1"), required=True)
