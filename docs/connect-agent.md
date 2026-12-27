@@ -2,7 +2,7 @@
 
 Use one command to qualify an existing agent. Start with a synthetic environment, not your production account. The same runner works with a command-line MCP client or a Python application that exposes its normal agent invocation through a small callback.
 
-## 1. Try it without a model key
+## 1. Optional: try it without a model key
 
 [Watch the recorded walkthrough](https://agentprecheck.syedtashfin.com/#connect) or inspect the [actual pass and regression artifacts](../examples/reports/walkthrough). The video uses the real terminal transcript with edited timing and no inference.
 
@@ -27,7 +27,7 @@ bash try-agent.sh run my-agent-v1 -- \
   --config '{mcp_config}'
 ```
 
-Replace the example executable and arguments with your agent's headless command. For clients that accept a prompt, pass `'{prompt}'` in the appropriate argument position. The launcher substitutes only complete placeholder arguments (no shell expansion). The configuration and task are also exposed as `ARG_MCP_CONFIG` and `ARG_TASK` inside the candidate. A manually connected desktop or Hermes client can instead use [the existing MCP config generator](suite-mcp.md).
+Replace the example executable and arguments with your agent's headless command. For clients that accept a prompt, pass `'{prompt}'` in the appropriate argument position. The launcher substitutes only complete placeholder arguments (no shell expansion). The configuration and task are also exposed as `ARG_MCP_CONFIG` and `ARG_TASK` inside the candidate. A manually connected desktop or Hermes client can instead run `bash try-agent.sh connect my-agent-v1` to generate the temporary MCP config, candidate task and report-verification command. See [the MCP config guide](suite-mcp.md).
 
 For an existing headless client, the same short command accepts options before `--`:
 

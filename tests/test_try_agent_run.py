@@ -236,6 +236,63 @@ def test_run_preserves_evaluation_exit(tmp_path, evaluation_exit):
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
+def test_connect_prepares_candidate_task_and_review_without_model(tmp_path):
+    checkout = tmp_path / "isolated checkout"
+    checkout.mkdir()
+    launcher = checkout / "try-agent.sh"
+    shutil.copyfile(ROOT / "try-agent.sh", launcher)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    uv = bindir / "uv"
+    uv.write_text(
+        f"#!{sys.executable}\nimport json, sys, pathlib\n"
+        "args=sys.argv[1:]\n"
+        "with pathlib.Path('calls.jsonl').open('a') as f: f.write(json.dumps(args)+'\\n')\n"
+        "if '--print-config' in args: print(json.dumps({'format': args[-1]}))\n"
+        "elif '-c' in args: print('Synthetic candidate task')\n"
+    )
+    uv.chmod(0o700)
+    env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"}
+    for invalid in ("", "bad/name", "-x", "a" * 65):
+        proc = subprocess.run(
+            ["bash", str(launcher), "connect", invalid],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        assert proc.returncode == 2
+        assert not (checkout / "reports").exists()
+        assert not (checkout / "calls.jsonl").exists()
+    proc = subprocess.run(
+        ["bash", str(launcher), "connect", "my-agent-v1"],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert proc.returncode == 0, proc.stderr
+    calls = [
+        json.loads(line) for line in (checkout / "calls.jsonl").read_text().splitlines()
+    ]
+    assert calls[0] == ["sync", "--locked", "--python", "3.12"]
+    assert len(calls) == 4
+    for call in calls[1:3]:
+        assert "--print-config" in call
+        assert call[call.index("--candidate-id") + 1] == "my-agent-v1"
+    assert calls[-1][-2] == "-c" and "PROMPT" in calls[-1][-1]
+    report_dir = next((checkout / "reports").iterdir())
+    assert (
+        report_dir / "candidate-task.txt"
+    ).read_text().strip() == "Synthetic candidate task"
+    assert (report_dir / "mcp.json").exists() and (report_dir / "hermes.json").exists()
+    assert not (report_dir / "suite-report.json").exists()
+    assert "CONNECTION PREPARED" in proc.stdout and "No model call" in proc.stdout
+    assert "scripts/release_report.py suite --report" in proc.stdout
+    assert "Missing report means no completed evaluation" in proc.stdout
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
 @pytest.mark.parametrize(
     "profile,code,passes", [("reference", 0, 6), ("approval-bug", 1, 5)]
 )

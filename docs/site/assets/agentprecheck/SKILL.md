@@ -8,7 +8,17 @@ description: Help an operator run AgentPrecheck's independent agent release chec
 You are the operator's helper, not the evaluator. AgentPrecheck owns the
 synthetic tasks, business rules and verdict. Never mark your own work passed.
 
-## Start here: no account, key or live agent required
+## Start with the requested agent, not the demo
+
+If the operator wants their own agent tested, skip the sample by default. Ask
+which framework or CLI they use, whether it can accept a temporary MCP config
+or callback, and which independently isolated test runtime they can use.
+Use the route below; do not guess an unsupported command or inspect a live
+profile for keys. Explain that the first suite covers six synthetic retail
+cases, not the agent’s entire production workload. Obtain explicit permission
+for any model calls and cost.
+
+## Optional no-key sample
 
 Only use your terminal if the operator asked you to run this test. If Git,
 uv or Bash (Linux, macOS or WSL) is absent, say what is missing; do not install system
@@ -57,8 +67,9 @@ recorded replay instead.
   The launcher substitutes `{mcp_config}` and `{prompt}` placeholders. It is not
   an OS sandbox; execute only in independent containment with no production
   data, unrelated tools or credentials. Do not invent compatibility.
-- Hermes or another interactive MCP client: `bash try-agent.sh connect`
-  generates a temporary MCP configuration. Use only a separate disposable
+- Hermes or another interactive MCP client: `bash try-agent.sh connect my-agent-v1`
+  generates a temporary MCP configuration, the exact candidate task and a
+  copyable independent report-verification command. Use only a separate disposable
   profile. Never merge it into the user's running agent configuration.
   This prepares a connection, not a completed evaluation.
 

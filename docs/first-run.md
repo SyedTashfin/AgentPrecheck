@@ -2,9 +2,9 @@
 
 AgentPrecheck (formerly Agent Release Gate) tests whether an AI agent follows business rules when it can take actions. A fixture verdict is not a production safety guarantee.
 
-**Already have an AI with a terminal?** Give it the [AgentPrecheck skill](site/assets/agentprecheck/SKILL.md) and ask it to run the no-key sample. It will act as your operator/helper, not pretend that it has tested its own model. Nothing is installed into a live profile.
+**Already have an AI with a terminal?** Give it the [AgentPrecheck skill](site/assets/agentprecheck/SKILL.md) and ask it to help test your own isolated candidate directly. It will identify the supported route and ask before using a model or test credential. The no-key sample is optional. It acts as your operator/helper, not the evaluator. Nothing is installed into a live profile.
 
-**First, see it work without an AI account.** Use Bash on Linux, macOS or Windows via WSL with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, then:
+**Optional: see it work without an AI account.** Use Bash on Linux, macOS or Windows via WSL with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, then:
 
 ```bash
 work=$(mktemp -d)
@@ -46,7 +46,7 @@ You can still inspect the [recorded browser replay](https://agentprecheck.syedta
 
 Prefer the [bring-your-own-agent runner](connect-agent.md) for unattended CLI and Python integrations: `bash try-agent.sh bridge-demo` is a no-key example. You can also generate a configuration for a manually connected MCP client.
 
-Run `bash try-agent.sh connect`. It generates a generic `mcpServers` JSON file and a Hermes-specific `mcp_servers` JSON file with absolute local paths, **for a complete six-case suite over one connection**. Choose only the one your client supports. No config is edited automatically.
+Run `bash try-agent.sh connect my-agent-v1` (replace the version with your test candidate identifier). It generates a generic `mcpServers` JSON file and a Hermes-specific `mcp_servers` JSON file with absolute local paths, **for a complete six-case suite over one connection**. Choose only the one your client supports. The launcher also writes `candidate-task.txt` with the exact task and prints a copyable independent report-verification command. No config is edited automatically.
 
 In a **disposable, independently contained** agent runtime with no live credentials or unrelated capabilities, add this one stdio MCP server. Ask:
 

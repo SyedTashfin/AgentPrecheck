@@ -21,7 +21,7 @@ Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI and in
 Choose the path that fits how you work:
 
 - **Browser demo:** replay 12 recorded cases without installation or an API key.
-- **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can run the scripted sample and guide you through testing a separate candidate without touching your live profile.
+- **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can guide you directly through testing a supported separate candidate without touching your live profile. The scripted sample is optional.
 - **Run locally:** use Bash on Linux, macOS or Windows Subsystem for Linux (WSL), with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. Allow several minutes and a few gigabytes of free disk space for the first run; the browser demo needs no installation.
 
 ```bash

@@ -146,7 +146,7 @@ def check_landing(page, width, artifacts):
     assert page.locator(".first-command-title").inner_text() == "Run the no-key sample yourself"
     assert "bash try-agent.sh sample" in page.locator("#install-code").text_content()
     assert not page.locator("#skill-prompt").is_visible()
-    assert "Run its no-key sample in a fresh temporary checkout" in page.locator("#skill-prompt").text_content()
+    assert "I want to test my own agent, not run the demo." in page.locator("#skill-prompt").text_content()
     copy_prompt = page.locator('[data-copy="skill-prompt"]')
     copy_prompt.focus()
     page.keyboard.press("Enter")
@@ -218,7 +218,7 @@ def check_replay(page, width, artifacts):
         page.screenshot(path=str(artifacts / "landing-full.png"), full_page=True)
         page.locator("#replay").screenshot(path=str(artifacts / "replay-desktop.png"))
     # Primary connection CTA and home nav are keyboard accessible.
-    page.get_by_role("link", name="Run the no-key sample").focus()
+    page.get_by_role("link", name="Test my agent").focus()
     page.keyboard.press("Enter")
     assert page.evaluate("location.hash") == "#connect"
     page.locator(".brand").click()

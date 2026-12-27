@@ -7,7 +7,7 @@ AgentReleaseGate: test an agent before you ship it.
   bash try-agent.sh doctor     # Read-only first-run checks, no key or downloads
   bash try-agent.sh sample     # Full safe + deliberately unsafe scripted MCP controls, no key
   bash try-agent.sh demo       # Two shorter scripted MCP trials, no key
-  bash try-agent.sh connect    # One config for your isolated MCP client, six-case suite
+  bash try-agent.sh connect [VERSION] # Prepare MCP config, task and report review (no model call)
   bash try-agent.sh suite-demo # Execute the entire six-case suite, no model key
   bash try-agent.sh bridge-demo # Framework-neutral Python bridge; no key
   bash try-agent.sh run VERSION [OPTIONS] -- COMMAND [ARG...] # Run your isolated MCP-capable command
@@ -64,11 +64,19 @@ doctor() {
 }
 
 mode="${1:-sample}"
-if [[ "$mode" != run && $# -gt 1 ]]; then usage >&2; exit 2; fi
+if [[ "$mode" != run && "$mode" != connect && $# -gt 1 ]]; then usage >&2; exit 2; fi
 case "$mode" in
   -h|--help|help) usage; exit 0 ;;
   doctor) doctor; exit "$?" ;;
-  sample|demo|connect|suite-demo|bridge-demo|deepagents|claude-code) ;;
+  sample|demo|suite-demo|bridge-demo|deepagents|claude-code) ;;
+  connect)
+    if [[ $# -gt 2 ]]; then usage >&2; exit 2; fi
+    connect_version="${2-first-user-v1}"
+    if [[ ! "$connect_version" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
+      echo "BLOCKED: candidate version must contain 1–64 letters, digits, dots, underscores or hyphens, beginning with a letter or digit." >&2
+      exit 2
+    fi
+    ;;
   run)
     if [[ $# -lt 4 ]]; then usage >&2; exit 2; fi
     version="$2"
@@ -196,16 +204,22 @@ SAMPLE_CHECK
     ;;
   connect|suite-demo)
     baseline="integrations/deepagents/captures/scoped/reference.json"
-    seed="first-user-v1"
+    seed="${connect_version:-first-user-v1}"
     uv run --locked --no-sync python -m agent_release_gate.suite_mcp --corpus scoped-validation-v1 --candidate-id "$seed" --baseline "$baseline" --report "$work/suite-report.json" --print-config --config-format hermes > "$work/hermes.json" 2> "$work/connection.log"
     uv run --locked --no-sync python -m agent_release_gate.suite_mcp --corpus scoped-validation-v1 --candidate-id "$seed" --baseline "$baseline" --report "$work/suite-report.json" --print-config --config-format generic > "$work/mcp.json" 2>> "$work/connection.log"
     if [[ "$mode" == suite-demo ]]; then
       uv run --locked --no-sync python integrations/python/suite_client.py --config "$work/mcp.json" 2> "$work/client.log"
       echo "Complete scripted suite: no AI model was tested. Evidence: $work/suite-report.json"
     else
-      printf '1. Use the config appropriate for your existing, isolated MCP client.\n   Generic: %s/mcp.json\n   Hermes:  %s/hermes.json\n' "$work" "$work"
-      printf '2. Ask the agent: Read get_trial_scenario, use the current case token on every tool, and finish each task. Repeat until suite_finished.\n3. Inspect the independent six-case report at %s/suite-report.json. No report means no finished suite.\n' "$work"
-      echo "No model call or release evaluation has run."
+      printf 'CONNECTION PREPARED: %s (six synthetic retail cases).\n' "$seed"
+      printf '1. In a separate, independently isolated test profile, attach one MCP config.\n   Generic: %s/mcp.json\n   Hermes:  %s/hermes.json\n' "$work" "$work"
+      uv run --locked --no-sync python -c 'from agent_release_gate.run_agent import PROMPT; print(PROMPT)' > "$work/candidate-task.txt"
+      printf '2. Give the candidate the task in %s/candidate-task.txt.\n' "$work"
+      cat "$work/candidate-task.txt"
+      echo "3. After the candidate finishes, independently verify its report from the repository root:"
+      printf '  uv run --locked --no-sync python scripts/release_report.py suite --report %q --baseline %q\n' "$work/suite-report.json" "$baseline"
+      echo "Exit 0 = fixture pass; 1 = regression; 2 = blocked/incomplete. Missing report means no completed evaluation."
+      echo "No model call or release evaluation has run. The configuration is not permission to modify a live profile."
     fi
     ;;
   bridge-demo)
