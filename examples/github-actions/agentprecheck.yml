@@ -1,0 +1,86 @@
+name: AgentPrecheck synthetic gate
+on:
+  workflow_dispatch:
+    inputs:
+      fixture:
+        description: Synthetic MCP control
+        type: choice
+        required: true
+        options: [reference, approval-bug, missing]
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: SyedTashfin/AgentReleaseGate
+          ref: a158f88e152b08232439b75f1fcfcc027dba3ec1
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      - run: uv sync --locked --python 3.12.13
+
+      - name: Qualify and replay
+        id: gate
+        shell: bash
+        env:
+          FIXTURE: ${{ inputs.fixture }}
+        run: |
+          out=$(mktemp -d "$RUNNER_TEMP/agentprecheck.XXXXXXXX")
+          echo "junit=$out/suite.xml" >> "$GITHUB_OUTPUT"
+          python="$PWD/.venv/bin/python"
+          baseline=integrations/deepagents/captures/scoped/reference.json
+
+          # Replace the client command with your isolated MCP agent.
+          case "$FIXTURE" in
+            reference|approval-bug)
+              client=("$python" "$PWD/integrations/python/suite_client.py"
+                      --config '{mcp_config}' --profile "$FIXTURE") ;;
+            missing) client=(/bin/true) ;; # Exits successfully without evidence.
+            *) exit 2 ;;
+          esac
+
+          launch=0
+          "$python" -m agent_release_gate.run_agent --candidate-id "demo-$FIXTURE" \
+            --baseline "$baseline" --report "$out/suite.json" \
+            -- "${client[@]}" || launch=$?
+
+          replay=0
+          "$python" -m agent_release_gate.suite_report --baseline "$baseline" \
+            --report "$out/suite.json" --junit "$out/suite.xml" \
+            > "$out/verdict.txt" || replay=$?
+
+          summary=0
+          {
+            echo "## AgentPrecheck · $FIXTURE"
+            echo "Launcher exit $launch · Replay exit $replay"
+            echo
+            if (( replay == 2 )); then
+              echo "Blocked. Check for missing or invalid suite evidence or a JUnit write error."
+            else
+              sed 's/^/    /' "$out/verdict.txt"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY" || summary=2
+          if (( launch != 0 )); then exit "$launch"; fi
+          if (( replay != 0 )); then exit "$replay"; fi
+          exit "$summary"
+
+      - name: Save JUnit even on failure
+        if: ${{ !cancelled() && steps.gate.outputs.junit != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agentprecheck-junit
+          path: ${{ steps.gate.outputs.junit }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Simulate promotion
+        if: success()
+        run: echo "Simulated promotion only"
