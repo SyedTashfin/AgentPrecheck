@@ -37,6 +37,11 @@ live profile or connect to live services without their explicit instruction.
 A chat-only AI cannot run the local test; offer the local command or browser
 recorded replay instead.
 
+- OpenAI Agents SDK offline example: see the
+  [pinned SDK integration](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md).
+  It uses the SDK Runner and real MCP tools with scripted decisions; no model
+  request or key is needed after dependency setup. Report it as an offline
+  integration control, not a score for a live AI model.
 - Native model trial: in a disposable macOS checkout, the previously measured
   Deep Agents integration uses `bash try-agent.sh deepagents` and an existing
   dedicated DeepSeek test credential in the operator environment only.

@@ -39,6 +39,7 @@ The first run downloads locked open-source packages. No API key, production serv
 
 Run actual candidates in a separate test environment.
 
+- **OpenAI Agents SDK (offline, no key):** [Run the SDK integration](integrations/openai_agents/README.md) with the pinned SDK and real MCP tools. A scripted reference passes 6/6; a scripted approval regression is blocked at 5/6. This is connection and release-check evidence, not a model score.
 - **Deep Agents + DeepSeek (previously tested with a real model):** `bash try-agent.sh deepagents` on macOS, with an existing DeepSeek test key. Provider charges may apply.
 - **Claude Code (experimental):** `bash try-agent.sh claude-code` with your installed CLI and a dedicated Anthropic test key. Tools are invocation-local MCP tools; only the transport has been tested with a scripted control, not a Claude model.
 - **Hermes and other clients:** use the generated configuration or an existing headless command; no automatic edits to a live agent profile. Full model-driven Hermes evaluation remains unverified.

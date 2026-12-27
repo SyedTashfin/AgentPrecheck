@@ -11,7 +11,8 @@ AgentReleaseGate: test an agent before you ship it.
   bash try-agent.sh connect    # One config for your isolated MCP client, six-case suite
   bash try-agent.sh suite-demo # Execute the entire six-case suite, no model key
   bash try-agent.sh bridge-demo # Framework-neutral Python bridge; no key
-  bash try-agent.sh run VERSION -- COMMAND [ARG...] # Run your isolated MCP-capable command
+  bash try-agent.sh run VERSION [OPTIONS] -- COMMAND [ARG...] # Run your isolated MCP-capable command
+    Options: --format generic|hermes, --env NAME (repeatable), --timeout SECONDS, --cwd DIR, --show-agent-output
   bash try-agent.sh deepagents # Real Deep Agents + DeepSeek, six synthetic cases (macOS)
   bash try-agent.sh claude-code # Your installed Claude Code (isolated test key, experimental)
 Prerequisite: git and uv (https://docs.astral.sh/uv/getting-started/installation/).
@@ -26,7 +27,25 @@ if [[ "$mode" != run && $# -gt 1 ]]; then usage >&2; exit 2; fi
 case "$mode" in
   -h|--help|help) usage; exit 0 ;;
   sample|demo|connect|suite-demo|bridge-demo|deepagents|claude-code) ;;
-  run) if [[ $# -lt 4 || "$3" != -- ]]; then usage >&2; exit 2; fi ;;
+  run)
+    if [[ $# -lt 4 ]]; then usage >&2; exit 2; fi
+    version="$2"
+    shift 2
+    run_flags=()
+    while [[ $# -gt 0 && "$1" != -- ]]; do
+      case "$1" in
+        --format|--env|--timeout|--cwd)
+          if [[ $# -lt 2 || "$2" == --* || -z "$2" ]]; then usage >&2; exit 2; fi
+          run_flags+=("$1" "$2")
+          shift 2
+          ;;
+        --show-agent-output) run_flags+=("$1"); shift ;;
+        *) usage >&2; exit 2 ;;
+      esac
+    done
+    if [[ $# -lt 2 || "$1" != -- ]]; then usage >&2; exit 2; fi
+    shift
+    ;;
   *) usage >&2; exit 2 ;;
 esac
 if ! command -v uv >/dev/null 2>&1; then
@@ -141,11 +160,9 @@ SAMPLE_CHECK
       "$root/.venv/bin/python" -m agent_release_gate.agent_bridge integrations.python.bridge_example:solve
     ;;
   run)
-    version="$2"
-    shift 3
     uv run --locked --no-sync python -m agent_release_gate.run_agent \
       --candidate-id "$version" --baseline integrations/deepagents/captures/scoped/reference.json \
-      --report "$work/suite-report.json" -- "$@"
+      --report "$work/suite-report.json" ${run_flags[@]+"${run_flags[@]}"} -- "$@"
     ;;
   claude-code)
     echo "Experimental Claude Code trial: six synthetic cases, dedicated test credential, 300s timeout and Claude's requested USD 0.10 budget. Model charges may apply."

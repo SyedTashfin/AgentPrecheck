@@ -39,6 +39,7 @@ Le premier lancement télécharge des dépendances open source aux versions verr
 
 Exécutez les agents candidats dans un environnement de test séparé.
 
+- **OpenAI Agents SDK (hors ligne, sans clé) :** [exécutez l’intégration SDK](integrations/openai_agents/README.md) avec le SDK aux versions verrouillées et de véritables outils MCP. La référence scénarisée valide 6/6 cas ; la régression volontaire est bloquée à 5/6. Ces résultats valident la connexion et les contrôles de publication, pas les performances d’un modèle.
 - **Deep Agents + DeepSeek (testé auparavant avec un modèle réel) :** `bash try-agent.sh deepagents` sous macOS, avec une clé DeepSeek de test existante. Des frais du fournisseur peuvent s'appliquer.
 - **Claude Code (expérimental) :** `bash try-agent.sh claude-code` avec la CLI installée et une clé de test Anthropic dédiée. Les outils MCP sont limités à cette invocation ; seul le transport a été testé avec un client scénarisé, pas un modèle Claude.
 - **Hermes et autres clients :** utilisez la configuration générée ou une commande existante sans interface graphique ; aucune modification automatique du profil courant de l'agent. L'évaluation complète de Hermes avec un modèle n'a pas été vérifiée.
