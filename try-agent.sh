@@ -109,7 +109,12 @@ if [[ "$mode" == claude-code ]]; then
   fi
 fi
 echo "Preparing locked local environment. A cold installation downloads the pinned benchmark and may take several minutes."
-uv sync --locked --python 3.12
+if ! uv sync --locked --python 3.12; then
+  echo "SETUP BLOCKED (exit 2): locked dependencies could not be installed. No evaluation ran and no new report exists." >&2
+  echo "Check the dependency error above; on a managed network, ask your IT team about approved package access. Do not bypass network or TLS policy." >&2
+  echo "View the recorded no-install demo at https://agentprecheck.syedtashfin.com/#replay or read examples/reports/retail-scheduled-regression.md in this checkout." >&2
+  exit 2
+fi
 echo "Local environment ready."
 # Dependency installation may need the operator's proxy. The no-key runtime
 # uses only local MCP pipes and synthetic state, not HTTP. Keep that runtime

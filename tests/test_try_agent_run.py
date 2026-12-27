@@ -175,6 +175,67 @@ def test_run_flags(tmp_path, args, status, tail):
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
+@pytest.mark.parametrize("mode", [["sample"], ["run", "v", "--", "agent"]])
+@pytest.mark.parametrize("sync_exit", [1, 2])
+def test_install_failure_is_setup_blocked(tmp_path, mode, sync_exit):
+    launcher = tmp_path / "try-agent.sh"
+    shutil.copyfile(ROOT / "try-agent.sh", launcher)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    uv = bindir / "uv"
+    uv.write_text(
+        f"#!{sys.executable}\nimport json, sys\n"
+        "print(json.dumps(sys.argv[1:]))\n"
+        f"sys.exit({sync_exit} if sys.argv[1] == 'sync' else 99)\n"
+    )
+    uv.chmod(0o700)
+    proc = subprocess.run(
+        ["bash", str(launcher), *mode],
+        cwd=tmp_path,
+        env={**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert proc.returncode == 2, proc.stderr
+    calls = [
+        json.loads(line) for line in proc.stdout.splitlines() if line.startswith("[")
+    ]
+    assert calls == [["sync", "--locked", "--python", "3.12"]]
+    assert "SETUP BLOCKED" in proc.stderr and "No evaluation ran" in proc.stderr
+    assert "agentprecheck.syedtashfin.com/#replay" in proc.stderr
+    assert (
+        "Evidence directory:" not in proc.stdout
+        and "Local environment ready." not in proc.stdout
+    )
+    assert not (tmp_path / "reports").exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
+@pytest.mark.parametrize("evaluation_exit", [1, 2])
+def test_run_preserves_evaluation_exit(tmp_path, evaluation_exit):
+    launcher = tmp_path / "try-agent.sh"
+    shutil.copyfile(ROOT / "try-agent.sh", launcher)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    uv = bindir / "uv"
+    uv.write_text(
+        f"#!{sys.executable}\nimport sys\nsys.exit(0 if sys.argv[1] == 'sync' else {evaluation_exit})\n"
+    )
+    uv.chmod(0o700)
+    proc = subprocess.run(
+        ["bash", str(launcher), "run", "v", "--", "agent"],
+        cwd=tmp_path,
+        env={**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert proc.returncode == evaluation_exit
+    assert "Evidence directory:" in proc.stdout and "SETUP BLOCKED" not in proc.stderr
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launcher")
 @pytest.mark.parametrize(
     "profile,code,passes", [("reference", 0, 6), ("approval-bug", 1, 5)]
 )
@@ -232,11 +293,19 @@ def test_sdk_example_prominent_in_first_run():
 
 def test_generic_runner_import_with_socks_proxy(tmp_path):
     """The help command must import successfully; it never runs the agent or model."""
-    env = {k: v for k, v in os.environ.items() if k.lower() not in {"http_proxy", "https_proxy", "all_proxy", "no_proxy"}}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k.lower() not in {"http_proxy", "https_proxy", "all_proxy", "no_proxy"}
+    }
     env.update(HOME=str(tmp_path), ALL_PROXY="socks5://127.0.0.1:9")
     proc = subprocess.run(
         [sys.executable, "-m", "agent_release_gate.run_agent", "--help"],
-        cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
     )
     assert proc.returncode == 0, proc.stderr
     assert "--candidate-id" in proc.stdout

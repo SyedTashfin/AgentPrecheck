@@ -11,6 +11,7 @@ dependencies with `uv sync --locked` (or
 `uv sync --project integrations/agenttwin --locked` for access). Add
 `--no-sync` to the following commands if you want to require an already-installed
 environment; the examples do that to avoid an implicit dependency installation.
+For an already installed environment, set `UV_OFFLINE=1` to prohibit dependency network access when replaying local evidence. This does not install missing packages. If installation is not possible on your network, the [recorded Markdown report](../examples/reports/retail-scheduled-regression.md) is readable directly from the checkout, but reading it is not an independent replay.
 
 ## Review the two sample results
 

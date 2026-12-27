@@ -35,6 +35,8 @@ The known-good scripted client qualifies 6/6 cases; an intentionally regressed c
 
 The first run downloads locked open-source packages. In one clean Linux rehearsal, the sample took 191 seconds including installation and the dependency cache used about 1.8 GB. Your time and disk usage may vary. No API key, production service or real customer data is needed. Use the supported locked uv workflow rather than generic pip installation ([dependency compatibility](docs/dependency-risk.md)). To read both saved results without rerunning the agents, follow the [reporting guide](docs/reporting.md#review-the-two-sample-results).
 
+If the first install is blocked by an offline or managed network, use the [installation troubleshooting guide](docs/first-run.md#if-installation-is-blocked). You can inspect the browser replay or the [recorded Markdown report](examples/reports/retail-scheduled-regression.md) without installing dependencies; neither is a local evaluation.
+
 ## Connect your own agent
 
 Run actual candidates in a separate test environment.

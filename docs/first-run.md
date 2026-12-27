@@ -4,7 +4,7 @@ AgentPrecheck (formerly Agent Release Gate) tests whether an AI agent follows bu
 
 **Already have an AI with a terminal?** Give it the [AgentPrecheck skill](site/assets/agentprecheck/SKILL.md) and ask it to run the no-key sample. It will act as your operator/helper, not pretend that it has tested its own model. Nothing is installed into a live profile.
 
-**First, see it work without an AI account.** Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+**First, see it work without an AI account.** Use Bash on Linux, macOS or Windows via WSL with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, then:
 
 ```bash
 work=$(mktemp -d)
@@ -27,6 +27,14 @@ This runs two complete six-case scripted controls over real MCP connections and 
 A cold install includes the pinned upstream benchmark. Allow several minutes and a few gigabytes of free disk space. On one fresh Linux x86-64 checkout with an empty dependency cache, cloning took about 11 seconds, and `sample` took 191 seconds including installation; the cache occupied about 1.8 GB. A warm cache avoids downloading it again. The launcher shows dependency setup and the current scripted control.
 
 On one fresh Apple Silicon macOS checkout (Git and uv already installed, an empty dependency cache and temporary HOME), cloning took 2 seconds and the full no-key sample took 84 seconds including dependency setup. Both independent reports were generated. This is a measured developer rehearsal, not a guarantee of cold-network speed or an external-user adoption claim.
+
+## If installation is blocked
+
+The cold setup needs access to GitHub (the repository and pinned upstream benchmark), Python packages and possibly a supported Python interpreter download. `doctor` checks local files and permissions only; it does not test network connectivity. On a company network, ask your IT team about approved package sources and proxy or certificate configuration. Do not disable TLS verification or bypass network policy.
+
+If dependency installation fails, the launcher exits 2 with `SETUP BLOCKED`. No agent evaluation ran, and a new evidence directory does not exist. Diagnostic output may contain internal package URLs; redact sensitive details before sharing it. A cold offline cache is not sufficient to run the sample.
+
+You can still inspect the [recorded browser replay](https://agentprecheck.syedtashfin.com/#replay) without installing anything, if your network permits access. If the repository is already available locally, read the [example Markdown report](../examples/reports/retail-scheduled-regression.md) without a browser or dependency installation. These are previous scripted results, not a local evaluation. Independent offline replay requires the matching dependencies to have been installed and the report and baseline to be available locally; see [reporting](reporting.md).
 
 ## Choose the next step
 
@@ -70,7 +78,7 @@ bash try-agent.sh deepagents
 
 It installs the pinned native Deep Agents integration into a checkout-local environment, performs the containment canary, runs the six reviewed synthetic cases through the single MCP suite connection and independently compares the results. Only the operator's bounded broker sees the key. It reports per-case decisions and the final pass/block verdict. Exit 0 = fixture pass, 1 = regression, 2 = blocked/incomplete. Maximum 42 provider requests, no automatic rerun. Charges depend on your provider. This mode is currently macOS-only; offline replay is portable.
 
-If a provider request stalls or an installation fails, inspect the unique evidence directory; do not treat missing evidence as a pass. No production rollout or account configuration changes are made.
+If a provider request stalls after setup, inspect the printed unique evidence directory. If the initial locked dependency setup fails, there is no new evidence directory; follow the installation guidance above. Do not treat missing evidence as a pass. No production rollout or account configuration changes are made.
 
 For implementation details, see the [real Deep Agents study](../integrations/deepagents/README.md), [MCP connector](hermes-candidate-trial.md), and [readiness evidence](production-readiness.md).
 
