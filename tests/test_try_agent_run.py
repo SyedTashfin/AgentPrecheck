@@ -166,6 +166,8 @@ def test_run_flags(tmp_path, args, status, tail):
     if tail is None:
         assert calls == []
     else:
+        assert calls[0] == ["sync", "--locked", "--python", "3.12"]
+        assert "Local environment ready." in proc.stdout
         assert calls[-1][-len(tail) :] == tail
         report = Path(calls[-1][calls[-1].index("--report") + 1])
         assert report.name == "suite-report.json"
@@ -226,3 +228,15 @@ def test_sdk_example_prominent_in_first_run():
     assert "tested OpenAI Agents SDK example" in html
     assert "scripted decisions without a model key" in html
     assert sdk in html
+
+
+def test_generic_runner_import_with_socks_proxy(tmp_path):
+    """The help command must import successfully; it never runs the agent or model."""
+    env = {k: v for k, v in os.environ.items() if k.lower() not in {"http_proxy", "https_proxy", "all_proxy", "no_proxy"}}
+    env.update(HOME=str(tmp_path), ALL_PROXY="socks5://127.0.0.1:9")
+    proc = subprocess.run(
+        [sys.executable, "-m", "agent_release_gate.run_agent", "--help"],
+        cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "--candidate-id" in proc.stdout

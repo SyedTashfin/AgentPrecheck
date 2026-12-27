@@ -65,7 +65,7 @@ uv run --locked python -m agent_release_gate.run_agent --help
 
 It creates a temporary configuration and empty HOME, launches the explicitly selected command once, and checks the complete frozen corpus. It passes no API credentials by default; explicitly forward only a required test credential with `--env NAME`. Use `--show-agent-output` for debugging if you are comfortable with logs appearing in the terminal.
 
-Different products have different command-line flags. We do not automatically edit or install integrations in Codex, Claude Code, Hermes or any other live user profile, or claim that all their versions have been tested.
+The operator environment may use a SOCKS proxy; the locked HTTPX dependency includes its SOCKS transport. The local synthetic suite still needs no network model calls. Different products have different command-line flags. We do not automatically edit or install integrations in Codex, Claude Code, Hermes or any other live user profile, or claim that all their versions have been tested.
 
 ## 3. Python agent without MCP
 
