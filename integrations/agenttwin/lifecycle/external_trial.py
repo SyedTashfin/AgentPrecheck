@@ -68,7 +68,10 @@ def read_report(path):
         return result
     def invalid(_):
         raise ProtocolError("nonfinite JSON")
-    return json.loads(path.read_text(),object_pairs_hook=unique,parse_constant=invalid,parse_float=finite_float)
+    try:
+        return json.loads(path.read_text(),object_pairs_hook=unique,parse_constant=invalid,parse_float=finite_float)
+    except (UnicodeError,ValueError,RecursionError) as exc:
+        raise ProtocolError("invalid JSON report") from exc
 
 def config(path):
     c=read_report(path)
@@ -286,7 +289,7 @@ def summary(rows,rules):
 
 async def verify(report,c):
     p=study.plan()
-    if set(report)!={"schema","plan_sha256","candidate_id","config_sha256","planned","rows","summary"}:
+    if not isinstance(report,dict) or set(report)!={"schema","plan_sha256","candidate_id","config_sha256","planned","rows","summary"}:
         return 2
     if (report["schema"]!=VERSION or report["plan_sha256"]!=digest(p)
         or report["candidate_id"]!=c["candidate_id"] or report["config_sha256"]!=digest(c)
@@ -420,7 +423,7 @@ def main():
                     f.write("\n")
         print(json.dumps({"candidate_id":c["candidate_id"],"exit":verdict}),flush=True)
         return verdict
-    except (ValueError,TypeError,KeyError,OSError,AttributeError,TimeoutError,RuntimeError) as exc:
+    except (ProtocolError,ValueError,TypeError,KeyError,OSError,AttributeError,TimeoutError,RuntimeError) as exc:
         print(f"blocked: {type(exc).__name__}: {exc}")
         return 2
 
