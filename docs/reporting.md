@@ -51,6 +51,28 @@ and the final state matched. Exit 2 means the evidence could not be verified
 or the output file could not be created. To save a new file, put
 `--out review.md` before `suite`.
 
+## Compare two saved MCP suites
+
+Use the same baseline file for both suites. Try the checked-in walkthrough
+reports to see the approval regression without running a candidate or model.
+
+```sh
+uv run --locked --no-sync python scripts/release_report.py suite-diff \
+  --before examples/reports/walkthrough/reference.json \
+  --after examples/reports/walkthrough/approval-bug.json \
+  --baseline integrations/deepagents/captures/scoped/reference.json
+```
+
+The command replays each suite independently and compares the strict result
+for each case ID. Here `scoped-04` is newly failing and five cases are unchanged.
+Swap the two reports to see one recovery. Unchanged means the case kept its
+pass or fail status, even if other details changed.
+
+The decision and exit code apply to `--after` (0 for all passing, 1 for any
+failure, including an unchanged failure). Invalid or incomplete evidence,
+different corpora or a baseline mismatch block the comparison with exit 2
+and no case table. Put `--out changes.md` before `suite-diff` to save a fresh file.
+
 ## Retail: review a complete external-agent corpus
 
 This example independently replays the baseline and candidate's 12 saved case
