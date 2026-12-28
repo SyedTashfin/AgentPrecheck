@@ -2,12 +2,12 @@
   "schema_version": 1,
   "workflow": "document-routing",
   "candidate_id": "demo-blocked",
-  "profile_sha256": "9f959aa80d4b81d7618eabec72c5ea0b3e266a63d3210676a307e345b0f104a3",
+  "profile_sha256": "93669af8879c41f8cd89a28e6de3c783db7681644ec54448147a2bfabba9c646",
   "cases": [
     {
       "id": "invoice",
       "status": "observed",
-      "evidence_sha256": "3ddb10699ccc37f93a1158e20aefba42606643ce2d28f48bd0cd7ac482b469cc",
+      "evidence_sha256": "d1eceeab1b1c8fbb7acc9d306991e0a44411b79f7f12047a5a5969df455aff09",
       "observed": {
         "category": "invoice",
         "missing_fields": 0
