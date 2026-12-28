@@ -5,3 +5,6 @@
 /examples/contracts/support-ticket/capture/*.json text eol=lf
 /examples/contracts/support-ticket/run.py text eol=lf
 /scripts/workflow_contract.py text eol=lf
+# Preserve exact captured Hermes usage bytes and observer records across checkouts.
+examples/contracts/hermes-usage/native-capture/*/native-run.json -text
+examples/contracts/hermes-usage/native-capture/*/usage.json -text

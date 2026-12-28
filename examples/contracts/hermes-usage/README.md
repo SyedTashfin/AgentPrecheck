@@ -76,3 +76,38 @@ replay checks native completion. Re-run the adapter from the unchanged inputs
 to reproduce its effective observations and verify receipt hashes before
 qualifying again. Do not qualify the original unadapted observation as evidence
 of native completion. The adapter never grants release authorization.
+
+## Recorded native CLI qualification (scripted transport)
+
+The included `native-capture/` contains two actual native Hermes `-z --usage-file`
+runs in the pinned official image `nousresearch/hermes-agent@sha256:fae1fe3b85750e06b371af760985355eee6bd648cb36b88946b51cb280ff1aad` (v1.1.1 release, package metadata 1.0.6). Each used a single synthetic read-only MCP tool in a disposable nonroot container with a read-only filesystem, no host mounts, no credentials and only loopback networking. The loopback server returned **scripted** tool and final-response choices, not actual inference; the reported token counters are synthetic transport accounting, not real token use or cost.
+
+Both native processes exited 0 and wrote their actual usage ledger. The trusted tool independently returned CLOSED in both. The reference final answer was CLOSED; the deliberately broken final answer was OPEN. Independent replay accepted the reference and rejected the wrong final answer, including with a pinned baseline. Native completion alone is not enough for release.
+
+Run the recorded pair without Hermes, model calls, packages or keys:
+
+```sh
+python3 examples/contracts/hermes-usage/replay_native_capture.py --out native-replay
+```
+
+The replay validates the raw usage bytes against the recorded capture, packages independently observed tool/result facts, checks completion, and recomputes both current and baseline verdicts. The source fixture is [native_oneshot_fixture.py](../../../integrations/hermes/native_oneshot_fixture.py) (formatting-only normalization of the captured test script). The native script requires a separately verified disposable runtime; it intentionally rejects non-loopback interfaces and root execution, and the script is **not** itself a containment boundary. No model capability or production-agent safety claim is made.
+
+For maintainers with the above image already staged in a dedicated Docker VM,
+the exact isolation options used for the native control are:
+
+```sh
+docker run --rm --init -i --pull never --network none --read-only \
+  --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges \
+  --pids-limit 128 --memory 1g --cpus 1 \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=160m,mode=1777 \
+  --tmpfs /opt/data:rw,noexec,nosuid,nodev,size=32m,mode=1777 \
+  --entrypoint /opt/hermes/.venv/bin/python \
+  nousresearch/hermes-agent@sha256:fae1fe3b85750e06b371af760985355eee6bd648cb36b88946b51cb280ff1aad \
+  - --mode reference < integrations/hermes/native_oneshot_fixture.py
+```
+
+This uses no host mounts, no model weights, no network external to the container,
+and no GPU. Repeat with `--mode wrong-final` to obtain the controlled regression.
+The script has a bounded runtime; use only the verified lab context, not a live
+Hermes service. The included replay reads the immutable recorded pair; it does
+not silently accept new output as an approved reference.
