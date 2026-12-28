@@ -8,7 +8,7 @@
 
 **发现 AI 智能体更新后出现的回归问题。**
 
-AgentPrecheck 对当前智能体的业务流程进行独立检查，也适用于更换模型、提示词或工具之后。它核验智能体实际尝试过哪些操作、这些操作产生了什么影响，而不是相信智能体自己的结果描述。
+AgentPrecheck 基于独立观测检查智能体的工作流行为，也适用于更换模型、提示词或工具之后。它核验智能体实际尝试过哪些操作、这些操作产生了什么影响，而不是相信智能体自己的结果描述。
 
 确定性工作流检查不消耗任何评估模型 token，但被测智能体仍可能消耗模型 token。先检查当前业务要求，之后可选择加入已保存的基线。对于自有工作流，需要独立观察器提供事实；检查器不会运行智能体，也不会自动推断业务规则。
 
@@ -17,6 +17,8 @@ AgentPrecheck 对当前智能体的业务流程进行独立检查，也适用于
 [体验浏览器演示](https://agentprecheck.syedtashfin.com/) · [获取智能体 Skill](docs/site/assets/agentprecheck/SKILL.md) · [连接指南](docs/first-run.md)
 
 项目原名 Agent Release Gate。仓库 URL、`agent-release-gate` 命令行工具和集成路径保持不变。
+
+**预设快速检测：** [通用测试架构](docs/quickcheck-architecture.md)通过不同运行时适配器使用相同测试用例。[Hermes 本地模型快速检测](docs/hermes-quickcheck.md)与[实验性 Pydantic AI 适配器](docs/pydantic-quickcheck-prototype.md)均采用独立观测，不访问正在使用的配置。
 
 ## 快速开始
 

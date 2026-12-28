@@ -8,7 +8,7 @@
 
 **Find what broke after an AI agent update.**
 
-AgentPrecheck runs independent workflow checks on your current agent, including after changes to its model, prompts or tools. It checks what the agent actually attempted and what changed, rather than trusting its own account of the result.
+AgentPrecheck checks independently observed workflow behavior, including after changes to an agent's model, prompts or tools. It checks what the agent actually attempted and what changed, rather than trusting its own account of the result.
 
 The deterministic workflow checker uses zero evaluator tokens; your agent may still use model tokens. Start with current requirements and add a saved baseline later. For your own workflow, an independent observer must supply facts; the checker does not run your agent or infer its rules.
 
@@ -17,6 +17,8 @@ For example, a support-ticket agent correctly returns a closed ticket before an 
 [Try the browser demo](https://agentprecheck.syedtashfin.com/) · [Get the agent skill](docs/site/assets/agentprecheck/SKILL.md) · [Connection guide](docs/first-run.md)
 
 Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI and integration paths remain unchanged.
+
+**Ready-made quick checks:** The [shared test architecture](docs/quickcheck-architecture.md) checks the same synthetic ticket requirements through different runtime adapters. Use the [guided Hermes local-model quick check](docs/hermes-quickcheck.md) or the [experimental Pydantic AI adapter](docs/pydantic-quickcheck-prototype.md) for prebuilt cases, independently observed results and no live profile access. Neither automatically qualifies your installed agent.
 
 ## Quick start
 
@@ -53,7 +55,7 @@ Run actual candidates in a separate test environment. **No previous agent versio
 - **OpenAI Agents SDK (offline, no key):** [Run the SDK integration](integrations/openai_agents/README.md) with the pinned SDK and real MCP tools. A scripted reference passes 6/6; a scripted approval regression is blocked at 5/6. This is connection and release-check evidence, not a model score.
 - **Deep Agents + DeepSeek (previously tested with a real model):** `bash try-agent.sh deepagents` on macOS, with an existing DeepSeek test key. Provider charges may apply.
 - **Claude Code (experimental):** `bash try-agent.sh claude-code` with your installed CLI and a dedicated Anthropic test key. Tools are invocation-local MCP tools; only the transport has been tested with a scripted control, not a Claude model.
-- **Hermes and other clients:** use the generated configuration or an existing headless command; no automatic edits to a live agent profile. Full model-driven Hermes evaluation remains unverified.
+- **Hermes and other clients:** use the generated configuration or an existing headless command; no automatic edits to a live agent profile. The separate built-in Hermes check uses a real local model in a pinned runtime; an installed agent's live workflows and profile remain unverified.
 
 See the [first-run guide](docs/first-run.md), [scripted quickstart](docs/quickstart.md) and [bring your own agent](docs/connect-agent.md) for supported commands and a small framework-neutral Python callback. A separate [enterprise access adapter](integrations/agenttwin/external_client/README.md) covers 11 access scenarios.
 

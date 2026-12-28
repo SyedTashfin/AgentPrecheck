@@ -8,7 +8,7 @@
 
 **Identifiez les régressions après une mise à jour de votre agent IA.**
 
-AgentPrecheck exécute des contrôles indépendants sur les processus métier de votre agent actuel, y compris après un changement de modèle, de prompts ou d'outils. Il vérifie les actions réellement tentées et leurs effets, sans se fier au compte rendu de l'agent lui-même.
+AgentPrecheck vérifie les processus métier d’un agent à partir d’observations indépendantes, y compris après un changement de modèle, de prompts ou d’outils. Il vérifie les actions réellement tentées et leurs effets, sans se fier au compte rendu de l'agent lui-même.
 
 Le contrôle déterministe des exigences n'utilise aucun token d'évaluation ; votre agent peut toujours consommer des tokens de modèle. Vérifiez d'abord les exigences actuelles, puis ajoutez une référence enregistrée si vous en disposez. Pour votre propre processus, un observateur indépendant doit fournir les faits : le vérificateur n'exécute pas votre agent et ne déduit pas ses règles.
 
@@ -17,6 +17,8 @@ Par exemple, un agent tente d'annuler la commande d'un client sans confirmation.
 [Essayer la démo dans le navigateur](https://agentprecheck.syedtashfin.com/) · [Récupérer le skill de l'agent](docs/site/assets/agentprecheck/SKILL.md) · [Guide de connexion](docs/first-run.md)
 
 Anciennement Agent Release Gate. L'URL du dépôt, la CLI `agent-release-gate` et les chemins des intégrations restent inchangés.
+
+**Tests prêts à l’emploi :** L’[architecture de test commune](docs/quickcheck-architecture.md) utilise les mêmes scénarios pour plusieurs adaptateurs. Le [test Hermes avec un modèle local](docs/hermes-quickcheck.md) et l’[adaptateur Pydantic AI expérimental](docs/pydantic-quickcheck-prototype.md) s’appuient sur des observations indépendantes, sans accès au profil actif.
 
 ## Démarrage rapide
 

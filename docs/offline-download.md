@@ -5,6 +5,16 @@ with a saved passing reference. This bundle contains only the Python standard
 library checker, observer packager, starter, offline Hermes usage-ledger adapter
 and small synthetic examples. It requires Python 3.12+, not Git, uv, an API key, or a model download.
 
+## Test a real Hermes candidate with your local model
+
+The optional Hermes quick check is the first runtime adapter for the independent quick-check engine. It handles two read-only test cases, observation and reporting. It requires local Docker, a staged pinned Hermes image, and a local compatible model server; no live profile is read or changed.
+
+```sh
+python3.12 scripts/quickcheck.py --adapter hermes --plan
+```
+
+The plan starts a tiny isolated readiness container, without inference. Use `--run` rather than `--plan` to explicitly authorize limited local inference. See [HERMES-QUICKCHECK.md](HERMES-QUICKCHECK.md) in this ZIP for exact prerequisites and scope; the same guide is [online](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md). This tests an isolated pinned Hermes runtime and the selected local model, not your installed agent’s real settings, memories or tools. See [QUICKCHECK-ARCHITECTURE.md](QUICKCHECK-ARCHITECTURE.md) for how adapters and the shared checker fit together. The [experimental Pydantic AI adapter](PYDANTIC-QUICKCHECK.md) is also included as lightweight source, with separate hashed build recipes; no SDK or image is automatically downloaded.
+
 ## Start from a complete, adaptable example
 
 Extract the ZIP into a new directory. Using Python 3.12+, run:

@@ -1,0 +1,14 @@
+# Only the explicit staging build uses the public Python package registry.
+FROM python@sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170 AS wheels
+COPY requirements-arm64.txt /requirements.txt
+RUN python -m pip download --only-binary=:all: --no-deps --require-hashes --disable-pip-version-check --no-cache-dir --retries 0 --timeout 30 --index-url https://pypi.org/simple --dest /wheels -r /requirements.txt
+
+FROM python@sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+COPY --from=wheels /wheels /wheels
+COPY --from=wheels /requirements.txt /requirements.txt
+RUN --network=none python -m pip install --no-index --no-deps --require-hashes --disable-pip-version-check --no-cache-dir --find-links=/wheels -r /requirements.txt \
+    && python -m pip check \
+    && python -c "import importlib.metadata as m; assert m.version('pydantic-ai-slim') == '2.84.0'; assert m.version('openai') == '3.76.1'; assert m.version('httpx2') == '2.18.2'; from pydantic_ai.models.openai import OpenAIChatModel; from pydantic_ai.providers.openai_compatible import OpenAICompatibleProvider;" \
+    && rm -rf /wheels /requirements.txt
+USER 65534:65534

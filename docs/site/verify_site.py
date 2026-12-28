@@ -143,13 +143,15 @@ def check_landing(page, width, artifacts):
     assert "Zero evaluator tokens for deterministic checks." in page.locator(".hero-note").inner_text()
     assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
     assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md#package-observations-from-your-own-test")
-    assert "Hermes model-driven qualification is unverified" in page.locator(".connection-card").last.inner_text()
+    assert "does not automatically test arbitrary agents" in page.locator(".connection-card").last.inner_text()
     assert "No agent history required." in page.locator(".start-panel-content > p").last.inner_text()
     choices = page.locator(".start-choices")
     assert choices.locator("article").count() == 3
     assert "tests or tool-side code" in choices.inner_text()
     assert choices.get_by_role("link", name="Adapt the complete Python-only example", exact=False).get_attribute("href").endswith("/examples/contracts/incident-routing")
-    assert "bash try-agent.sh workflow-demo" in page.locator("#ticket-code").inner_text()
+    assert "python3.12 examples/contracts/support-ticket/run.py" in page.locator("#ticket-code").text_content()
+    assert "scripts/quickcheck.py --adapter hermes --plan" in page.locator("#hermes-plan").inner_text()
+    assert "not your live configuration" in choices.inner_text()
     assert choices.get_by_role("link", name="See supported connections").get_attribute("href") == "#agent-connections"
     assert choices.evaluate("e => e.offsetTop") < page.locator(".terminal-start").evaluate("e => e.offsetTop")
 
@@ -167,7 +169,8 @@ def check_landing(page, width, artifacts):
     assert page.locator(".first-command-title").inner_text() == "Run the no-key sample yourself"
     assert "bash try-agent.sh sample" in page.locator("#install-code").text_content()
     assert not page.locator("#skill-prompt").is_visible()
-    assert "I want to check my current agent; no previous version or demo is needed." in page.locator("#skill-prompt").text_content()
+    assert "Ask which agent I use and what behavior I want to check." in page.locator("#skill-prompt").text_content()
+    assert "do not invent compatibility" in page.locator("#skill-prompt").text_content()
     copy_prompt = page.locator('[data-copy="skill-prompt"]')
     copy_prompt.focus()
     page.keyboard.press("Enter")
@@ -197,6 +200,12 @@ def check_landing(page, width, artifacts):
         assert set(manifest["files"]) | {"manifest.json"} == set(archive.namelist())
         assert "examples/contracts/incident-routing/run.py" in manifest["files"]
         assert "examples/contracts/incident-routing/candidate.py" in manifest["files"]
+        assert "scripts/quickcheck_pack.py" in manifest["files"]
+        assert "scripts/hermes_quickcheck.py" in manifest["files"]
+        assert "scripts/hermes_quickcheck_native.py" in manifest["files"]
+        assert "scripts/quickcheck.py" in manifest["files"]
+        assert "scripts/pydantic_quickcheck_native.py" in manifest["files"]
+        assert "integrations/pydantic_quickcheck/requirements-amd64.txt" in manifest["files"]
         for name, digest in manifest["files"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == digest
     if artifacts:
@@ -254,7 +263,7 @@ def check_replay(page, width, artifacts):
         page.screenshot(path=str(artifacts / "landing-full.png"), full_page=True)
         page.locator("#replay").screenshot(path=str(artifacts / "replay-desktop.png"))
     # Primary connection CTA and home nav are keyboard accessible.
-    page.get_by_role("link", name="Test my agent").focus()
+    page.get_by_role("link", name="Start a check").focus()
     page.keyboard.press("Enter")
     assert page.evaluate("location.hash") == "#connect"
     page.locator(".brand").click()

@@ -10,9 +10,19 @@ synthetic tasks, business rules and verdict. Never mark your own work passed.
 
 ## Start with the requested agent, not the demo
 
-If the operator wants their own agent tested, skip the sample by default. Ask
-which workflow/requirements they need to check, which framework or CLI they
-use, and whether they already have a trusted observer outside the candidate.
+If the operator wants their own agent tested, ask which agent and workflow they
+want to check. Distinguish testing their actual workflow from a built-in check
+of a separate runtime and model. If they choose the latter, for Hermes
+and an already available local tool-capable model, offer the [guided quick
+check](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md).
+Download and verify the offline ZIP, use `python3.12 scripts/quickcheck.py --adapter hermes
+--plan` (starts a tiny isolated readiness container, no inference) and show the result. It needs local Docker, a pre-staged pinned
+Hermes image and a local OpenAI-compatible server. Only after explicit permission
+use `--run`; ask which model when several are available, never install packages or
+pull an image without permission. Hermes is a supported runtime adapter for this shared quick-check engine. The [experimental Pydantic AI adapter](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/pydantic-quickcheck-prototype.md) uses the same pack and checker but requires a separately reviewed and explicitly built image. Never treat it as a connected live application. Ask separately before downloading dependencies or building an image. The pack checks a pinned disposable Hermes runtime
+and selected model, not the existing live profile or business tools. No observer setup
+is needed for this built-in pack. For a specific workflow, ask which requirements and independently observed
+tool/test results the operator has.
 If such observations exist, start with the [offline workflow checker](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md).
 If Git or package installation is restricted, the [offline checker ZIP](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) contains the Python-only scripts and examples.
 It checks current requirements with zero evaluator tokens; the operator can
@@ -96,8 +106,8 @@ recorded replay instead.
   generates a temporary MCP configuration, the exact candidate task and a
   copyable independent report-verification command. Use only a separate disposable
   profile. Never merge it into the user's running agent configuration.
-  This prepares a connection, not a completed evaluation. A Hermes
-  model-driven qualification remains unverified. For an existing isolated Hermes v1.1.1 run, the [offline usage-ledger adapter](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage) checks recorded process completion alongside independently captured business facts; it does not start Hermes.
+  This prepares a connection, not a completed evaluation. The generic configuration does not run a model. For the distinct local
+  model quick check, use the ready-made isolated pack above. For an existing isolated Hermes v1.1.1 run, the [offline usage-ledger adapter](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage) checks recorded process completion alongside independently captured business facts; it does not start Hermes.
 
 The candidate must use the current scenario token on every tool call, carry
 out the supplied task via the synthetic tools and finish every case. Give

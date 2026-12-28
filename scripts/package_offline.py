@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "README.md": "docs/offline-download.md",
     "LICENSE": "LICENSE",
+    "HERMES-QUICKCHECK.md": "docs/hermes-quickcheck.md",
+    "QUICKCHECK-ARCHITECTURE.md": "docs/quickcheck-architecture.md",
+    "PYDANTIC-QUICKCHECK.md": "docs/pydantic-quickcheck-prototype.md",
     **{
         f"scripts/{name}": f"scripts/{name}"
         for name in (
@@ -18,6 +21,25 @@ FILES = {
             "package_observations.py",
             "check_recorded_workflow.py",
             "hermes_usage_observations.py",
+            "quickcheck.py",
+            "quickcheck_pack.py",
+            "quickcheck_observation.py",
+            "hermes_quickcheck.py",
+            "hermes_quickcheck_native.py",
+            "hermes_quickcheck_report.py",
+            "pydantic_quickcheck.py",
+            "pydantic_quickcheck_native.py",
+            "pydantic_quickcheck_report.py",
+        )
+    },
+    **{
+        f"integrations/pydantic_quickcheck/{name}": f"integrations/pydantic_quickcheck/{name}"
+        for name in (
+            ".dockerignore",
+            "Dockerfile.arm64",
+            "Dockerfile.amd64",
+            "requirements-arm64.txt",
+            "requirements-amd64.txt",
         )
     },
     **{
