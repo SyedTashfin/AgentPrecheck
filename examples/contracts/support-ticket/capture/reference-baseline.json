@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "kind": "operator-pinned-passing-baseline",
+  "workflow": "synthetic-ticket-status",
+  "candidate_id": "reference",
+  "profile_sha256": "ac853b55bb19b8d164e376246f3c8ee901be24ac684cb1fa71662eacae390f24",
+  "contract_sha256": "04e9f9f87317436a8ecef957f768b92ead0b1f617534d3151338db2d190c073a",
+  "observations_sha256": "81da68f16047ebca9eb6cae40c9727580feaa2a72c7e52fbca0a02efce6fb0a9"
+}

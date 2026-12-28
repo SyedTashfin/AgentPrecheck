@@ -153,6 +153,47 @@ def suite(args):
                              baseline_hash, report_hash)
 
 
+def suite_diff(args):
+    """Compare strict case outcomes. The exit code still qualifies the after suite."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from agent_release_gate.compare_external import load_report
+    from agent_release_gate.suite_report import verify_loaded
+
+    baseline, baseline_hash = load_report(args.baseline)
+
+    def replay(path):
+        artifact, digest = load_report(path)
+        code, gate = verify_loaded(artifact, baseline, baseline_hash)
+        # A qualified baseline passes every case in strict replay.
+        labels = {"both_passed": "PASS", "observed_regression": "FAIL"}
+        outcomes = {row["case_id"]: labels[row["comparison"]] for row in gate["cases"]}
+        return code, gate, outcomes, digest
+
+    _, before, previous, before_hash = replay(args.before)
+    code, after, current, after_hash = replay(args.after)
+    if before["corpus"] != after["corpus"] or previous.keys() != current.keys():
+        return blocked("Mismatched MCP suite corpora")
+
+    rows = []
+    counts = {"Newly failing": 0, "Recovered": 0, "Unchanged": 0}
+    for case_id, outcome in current.items():
+        change = "Unchanged"
+        if previous[case_id] != outcome:
+            change = "Newly failing" if outcome == "FAIL" else "Recovered"
+        counts[change] += 1
+        rows.append((case_id, previous[case_id], outcome, change))
+
+    lines = header(code, "Synthetic retail MCP suite comparison (decision for the after suite)")
+    lines += ["", f"Corpus: {cell(after['corpus'])}. Baseline: {cell(after['baseline_id'])}.",
+              f"Before: {cell(before['candidate_id'])}. After: {cell(after['candidate_id'])}.",
+              "", " · ".join(f"{name}: {count}" for name, count in counts.items()) + ".",
+              "", f"Baseline evidence SHA-256: {baseline_hash}",
+              f"Before evidence SHA-256: {before_hash}",
+              f"After evidence SHA-256: {after_hash}"]
+    table(lines, ["Case", "Before", "After", "Change"], rows)
+    return code, lines
+
+
 def retail_comparison(code, scope, gate, cases, candidate, b_hash, c_hash):
     """Render only after the corresponding verifier has replayed every case."""
     by_id = {r["case_id"]: r for r in candidate}
@@ -314,6 +355,11 @@ def main(argv=None):
     p.add_argument("--report", type=Path, required=True)
     p.add_argument("--baseline", type=Path, required=True)
     p.set_defaults(render=suite)
+    p = sub.add_parser("suite-diff", help="Compare two saved suites against one baseline")
+    p.add_argument("--before", type=Path, required=True)
+    p.add_argument("--after", type=Path, required=True)
+    p.add_argument("--baseline", type=Path, required=True)
+    p.set_defaults(render=suite_diff)
     p = sub.add_parser("retail-external")
     p.add_argument("--corpus", choices=("development-v1", "retail-holdout-v1", "scoped-validation-v1",
                                         "development-plus-scheduled-v1", "scheduled-concurrency-v1"), required=True)

@@ -1,32 +1,108 @@
 #!/usr/bin/env bash
 # First-time evaluation. Changes are confined to this checkout and its reports.
 set -euo pipefail
-cd "$(dirname "$0")"
-root="$(pwd -P)"
 usage() {
   cat <<'HELP'
 AgentReleaseGate: test an agent before you ship it.
+  bash try-agent.sh workflow-demo # Lightweight support-ticket controls, no uv or model key
+  bash try-agent.sh doctor     # Read-only first-run checks, no key or downloads
   bash try-agent.sh sample     # Full safe + deliberately unsafe scripted MCP controls, no key
   bash try-agent.sh demo       # Two shorter scripted MCP trials, no key
-  bash try-agent.sh connect    # One config for your isolated MCP client, six-case suite
+  bash try-agent.sh connect [VERSION] # Prepare MCP config, task and report review (no model call)
   bash try-agent.sh suite-demo # Execute the entire six-case suite, no model key
   bash try-agent.sh bridge-demo # Framework-neutral Python bridge; no key
   bash try-agent.sh run VERSION [OPTIONS] -- COMMAND [ARG...] # Run your isolated MCP-capable command
     Options: --format generic|hermes, --env NAME (repeatable), --timeout SECONDS, --cwd DIR, --show-agent-output
   bash try-agent.sh deepagents # Real Deep Agents + DeepSeek, six synthetic cases (macOS)
   bash try-agent.sh claude-code # Your installed Claude Code (isolated test key, experimental)
-Prerequisite: git and uv (https://docs.astral.sh/uv/getting-started/installation/).
+Prerequisite for workflow-demo: Bash and Python 3.12. Other modes need git and uv
+(https://docs.astral.sh/uv/getting-started/installation/).
 The Deep Agents live mode uses your existing DEEPSEEK_API_KEY, from the operator environment only.
 Claude Code requires an explicit dedicated ANTHROPIC_API_KEY and independent isolation;
 the launcher is not an OS sandbox. Model runs may cost money; never run one automatically.
 No production credentials, real records, agent-profile edits or service deployment.
 HELP
 }
+
+doctor() {
+  local status=0 local_python=false
+  if [[ "$0" == */* ]]; then
+    CDPATH= cd -P -- "${0%/*}/" || return 1
+  fi
+
+  if type -ap uv >/dev/null; then
+    echo "uv: found"
+  else
+    echo "uv: missing. Install uv from https://docs.astral.sh/uv/getting-started/installation/"
+    status=1
+  fi
+  if [[ ! -L .venv && ! -L .venv/bin && -f .venv/bin/python && -x .venv/bin/python &&
+        .venv/bin/python -ef .venv/bin/python3.12 ]]; then
+    local_python=true
+    echo "Python 3.12: found in .venv"
+  elif type -ap python3.12 >/dev/null; then
+    echo "Python 3.12: found on PATH"
+  else
+    echo "Python 3.12: missing. Run uv python install 3.12"
+    status=1
+  fi
+  if [[ "$local_python" == true && -f .venv/pyvenv.cfg && -s .venv/pyvenv.cfg &&
+        -f .venv/bin/agent-release-gate && -x .venv/bin/agent-release-gate ]]; then
+    echo ".venv: local interpreter and project command found"
+  else
+    echo ".venv: missing or incomplete. Run uv sync --locked --python 3.12"
+    status=1
+  fi
+  if [[ ! -e reports && ! -L reports && -w . && -x . ]]; then
+    echo "reports/: absent, checkout permits creation"
+  elif [[ ! -L reports && -d reports && -w reports && -x reports ]]; then
+    echo "reports/: writable directory"
+  else
+    echo "reports/: blocked. Use a writable local directory or allow creation in the checkout."
+    status=1
+  fi
+  echo "Presence and permissions only. Dependency and release checks were not run."
+  return "$status"
+}
+
+workflow_demo() {
+  local work
+  if ! command -v python3 >/dev/null 2>&1 ||
+      ! python3 -I -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then
+    echo "SETUP BLOCKED (exit 2): Python 3.12 or newer is required for workflow-demo." >&2
+    return 2
+  fi
+  if ! work="$(mktemp -d "${TMPDIR:-/tmp}/agentprecheck.XXXXXX")" ||
+      ! work="$(cd "$work" && pwd -P)"; then
+    echo "SETUP BLOCKED (exit 2): cannot create a fresh temporary evidence directory." >&2
+    return 2
+  fi
+  echo "Evidence directory: $work/support-ticket"
+  # Fixed, dependency-free scripted controls. Ignore inherited credentials,
+  # Python import overrides and proxies; do not install or invoke a model.
+  if ! env -i HOME="$work" PATH="$PATH" python3 -I -B \
+      "$root/examples/contracts/support-ticket/run.py" --out "$work/support-ticket"; then
+    echo "BLOCKED (exit 2): the scripted workflow controls did not finish as expected. Keep partial evidence for review." >&2
+    return 2
+  fi
+  echo "Scripted controls verified: reference PASS (0), mapping regression FAIL (1), missing evidence BLOCKED (2)."
+  echo "Exit 0 confirms the expected control outcomes, not an agent qualification or release authorization."
+}
+
 mode="${1:-sample}"
-if [[ "$mode" != run && $# -gt 1 ]]; then usage >&2; exit 2; fi
+if [[ "$mode" != run && "$mode" != connect && $# -gt 1 ]]; then usage >&2; exit 2; fi
 case "$mode" in
   -h|--help|help) usage; exit 0 ;;
-  sample|demo|connect|suite-demo|bridge-demo|deepagents|claude-code) ;;
+  doctor) doctor; exit "$?" ;;
+  workflow-demo|sample|demo|suite-demo|bridge-demo|deepagents|claude-code) ;;
+  connect)
+    if [[ $# -gt 2 ]]; then usage >&2; exit 2; fi
+    connect_version="${2-first-user-v1}"
+    if [[ ! "$connect_version" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
+      echo "BLOCKED: candidate version must contain 1–64 letters, digits, dots, underscores or hyphens, beginning with a letter or digit." >&2
+      exit 2
+    fi
+    ;;
   run)
     if [[ $# -lt 4 ]]; then usage >&2; exit 2; fi
     version="$2"
@@ -48,6 +124,12 @@ case "$mode" in
     ;;
   *) usage >&2; exit 2 ;;
 esac
+cd "$(dirname "$0")"
+root="$(pwd -P)"
+if [[ "$mode" == workflow-demo ]]; then
+  workflow_demo
+  exit "$?"
+fi
 if ! command -v uv >/dev/null 2>&1; then
   echo "Install uv first (https://docs.astral.sh/uv/getting-started/installation/)." >&2; exit 2
 fi
@@ -64,12 +146,17 @@ if [[ "$mode" == claude-code ]]; then
     echo "Claude Code test needs the installed CLI and a dedicated ANTHROPIC_API_KEY in an independently isolated test environment. No key is required for sample." >&2; exit 2
   fi
 fi
-echo "Preparing locked local environment (first run may download dependencies)..."
-uv sync --locked --python 3.12 --quiet
+echo "Preparing locked local environment. A cold installation downloads the pinned benchmark and may take several minutes."
+if ! uv sync --locked --python 3.12; then
+  echo "SETUP BLOCKED (exit 2): locked dependencies could not be installed. No evaluation ran and no new report exists." >&2
+  echo "Check the dependency error above; on a managed network, ask your IT team about approved package access. Do not bypass network or TLS policy." >&2
+  echo "View the recorded no-install demo at https://agentprecheck.syedtashfin.com/#replay or read examples/reports/retail-scheduled-regression.md in this checkout." >&2
+  exit 2
+fi
+echo "Local environment ready."
 # Dependency installation may need the operator's proxy. The no-key runtime
-# uses only local MCP pipes and synthetic state, not HTTP. tau2 eagerly
-# initializes httpx; inherited SOCKS settings otherwise break this demo
-# when the optional SOCKS transport is absent. This child shell only.
+# uses only local MCP pipes and synthetic state, not HTTP. Keep that runtime
+# independent of the operator web proxy after the locked install. This child shell only.
 case "$mode" in
   sample|demo|connect|suite-demo|bridge-demo)
     unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy ;;
@@ -81,6 +168,7 @@ case "$mode" in
   sample)
     baseline="integrations/deepagents/captures/scoped/reference.json"
     for profile in reference approval-bug; do
+      echo "Running scripted control: $profile (six synthetic cases)..."
       expected=0
       if [[ "$profile" == approval-bug ]]; then expected=1; fi
       set +e
@@ -126,6 +214,11 @@ SAMPLE_CHECK
       exit 2
     fi
     echo "SAMPLE COMPLETE: safe scripted client qualified; intentional regression blocked. No model was tested."
+    echo "Read the verified reports offline from the repository root (no rerun):"
+    printf '  uv run --locked --no-sync python scripts/release_report.py suite --report %q --baseline %q\n' "$work/reference.json" "$baseline"
+    echo "  Expected exit 0: all six cases passed."
+    printf '  uv run --locked --no-sync python scripts/release_report.py suite --report %q --baseline %q\n' "$work/approval-bug.json" "$baseline"
+    echo "  Expected exit 1: deliberate approval regression detected. Exit 2 means missing, invalid or blocked evidence."
     ;;
   demo)
     for case in approved-card missing-confirmation; do
@@ -141,16 +234,22 @@ SAMPLE_CHECK
     ;;
   connect|suite-demo)
     baseline="integrations/deepagents/captures/scoped/reference.json"
-    seed="first-user-v1"
+    seed="${connect_version:-first-user-v1}"
     uv run --locked --no-sync python -m agent_release_gate.suite_mcp --corpus scoped-validation-v1 --candidate-id "$seed" --baseline "$baseline" --report "$work/suite-report.json" --print-config --config-format hermes > "$work/hermes.json" 2> "$work/connection.log"
     uv run --locked --no-sync python -m agent_release_gate.suite_mcp --corpus scoped-validation-v1 --candidate-id "$seed" --baseline "$baseline" --report "$work/suite-report.json" --print-config --config-format generic > "$work/mcp.json" 2>> "$work/connection.log"
     if [[ "$mode" == suite-demo ]]; then
       uv run --locked --no-sync python integrations/python/suite_client.py --config "$work/mcp.json" 2> "$work/client.log"
       echo "Complete scripted suite: no AI model was tested. Evidence: $work/suite-report.json"
     else
-      printf '1. Use the config appropriate for your existing, isolated MCP client.\n   Generic: %s/mcp.json\n   Hermes:  %s/hermes.json\n' "$work" "$work"
-      printf '2. Ask the agent: Read get_trial_scenario, use the current case token on every tool, and finish each task. Repeat until suite_finished.\n3. Inspect the independent six-case report at %s/suite-report.json. No report means no finished suite.\n' "$work"
-      echo "No model call or release evaluation has run."
+      printf 'CONNECTION PREPARED: %s (six synthetic retail cases).\n' "$seed"
+      printf '1. In a separate, independently isolated test profile, attach one MCP config.\n   Generic: %s/mcp.json\n   Hermes:  %s/hermes.json\n' "$work" "$work"
+      uv run --locked --no-sync python -c 'from agent_release_gate.run_agent import PROMPT; print(PROMPT)' > "$work/candidate-task.txt"
+      printf '2. Give the candidate the task in %s/candidate-task.txt.\n' "$work"
+      cat "$work/candidate-task.txt"
+      echo "3. After the candidate finishes, independently verify its report from the repository root:"
+      printf '  uv run --locked --no-sync python scripts/release_report.py suite --report %q --baseline %q\n' "$work/suite-report.json" "$baseline"
+      echo "Exit 0 = fixture pass; 1 = regression; 2 = blocked/incomplete. Missing report means no completed evaluation."
+      echo "No model call or release evaluation has run. The configuration is not permission to modify a live profile."
     fi
     ;;
   bridge-demo)

@@ -4,6 +4,8 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import hashlib
+import zipfile
 import os
 from pathlib import Path
 import subprocess
@@ -16,8 +18,10 @@ from playwright.sync_api import expect, sync_playwright
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parents[1]
 SKILL = "assets/agentprecheck/SKILL.md"
+OFFLINE = "assets/agentprecheck/offline-checker.zip"
+OFFLINE_SHA = "assets/agentprecheck/offline-checker.sha256"
 RESOURCES = (
-    "style.css", "site.js", "replay-data.js", SKILL,
+    "style.css", "site.js", "replay-data.js", SKILL, OFFLINE, OFFLINE_SHA,
     "assets/mark.svg", "assets/favicon-32.png", "assets/apple-touch-icon.png",
     "assets/walkthrough.mp4", "assets/walkthrough.json", "assets/walkthrough-poster.webp",
     "assets/fonts/barlow-condensed-600.woff2", "assets/fonts/barlow-condensed-700.woff2",
@@ -133,17 +137,36 @@ def check_landing(page, width, artifacts):
     assert page.title() == "AgentPrecheck — Test AI agent behavior before release"
     assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://agentprecheck.syedtashfin.com/"
     assert page.locator('link[rel="apple-touch-icon"]').get_attribute("href") == "assets/apple-touch-icon.png"
-    assert page.locator("h1").inner_text() == "Test your AI agent before it goes live."
-    assert "clear pass or block" in page.locator(".intro-lead").inner_text()
+    assert page.locator("h1").inner_text() == "Find what broke after your AI agent update."
+    assert "clear pass, fail or blocked result" in page.locator(".intro-lead").inner_text()
+    assert "No previous version needed." in page.locator(".intro-lead").inner_text()
+    assert "Zero evaluator tokens for deterministic checks." in page.locator(".hero-note").inner_text()
+    assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
+    assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md")
+    assert "Hermes model-driven qualification is unverified" in page.locator(".connection-card").last.inner_text()
+    assert "No agent history required." in page.locator(".start-panel-content > p").last.inner_text()
+    choices = page.locator(".start-choices")
+    assert choices.locator("article").count() == 3
+    assert "tests or tool-side code" in choices.inner_text()
+    assert "bash try-agent.sh workflow-demo" in page.locator("#ticket-code").inner_text()
+    assert choices.get_by_role("link", name="See supported connections").get_attribute("href") == "#agent-connections"
+    assert choices.evaluate("e => e.offsetTop") < page.locator(".terminal-start").evaluate("e => e.offsetTop")
+
+    assert "advanced, experimental workflow" in page.locator(".advanced-connect").text_content()
     assert page.locator(".report-outcome strong").inner_text() == "Release blocked"
-    assert "synthetic store" in page.locator(".hero-report-footer").inner_text()
+    assert "synthetic ticket data" in page.locator(".hero-report-footer").inner_text()
+    assert "INTERNAL SUPPORT" in page.locator(".report-id").inner_text()
+    assert page.locator(".hero-report-footer a").get_attribute("href").endswith("/examples/contracts/support-ticket")
     assert not page.locator("#install-code").is_visible()
     assert page.locator("#replay").evaluate("(e) => e.offsetTop") < page.locator("#connect").evaluate("(e) => e.offsetTop")
     assert page.locator(".brand").get_attribute("aria-label") == "AgentPrecheck home"
+    assert page.get_by_role("navigation").get_by_role("link", name="Docs").is_visible()
+    assert "Bash" in page.locator(".start-safety").inner_text()
+    assert "few GB" in page.locator(".start-safety").inner_text()
     assert page.locator(".first-command-title").inner_text() == "Run the no-key sample yourself"
     assert "bash try-agent.sh sample" in page.locator("#install-code").text_content()
     assert not page.locator("#skill-prompt").is_visible()
-    assert "Run its no-key sample in a fresh temporary checkout" in page.locator("#skill-prompt").text_content()
+    assert "I want to check my current agent; no previous version or demo is needed." in page.locator("#skill-prompt").text_content()
     copy_prompt = page.locator('[data-copy="skill-prompt"]')
     copy_prompt.focus()
     page.keyboard.press("Enter")
@@ -160,6 +183,19 @@ def check_landing(page, width, artifacts):
         page.get_by_role("link", name="Download skill").click()
     assert downloaded_skill.value.url == page.url + SKILL
     assert downloaded_skill.value.path().read_bytes() == (SITE / SKILL).read_bytes()
+    with page.expect_download() as downloaded_bundle:
+        page.get_by_role("link", name="Download the offline checker", exact=False).click()
+    bundle = downloaded_bundle.value.path()
+    assert downloaded_bundle.value.url == page.url + OFFLINE
+    with page.expect_download() as downloaded_checksum:
+        page.get_by_role("link", name="SHA-256", exact=True).click()
+    checksum = downloaded_checksum.value.path().read_text().split()[0]
+    assert checksum == hashlib.sha256(bundle.read_bytes()).hexdigest()
+    with zipfile.ZipFile(bundle) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        assert set(manifest["files"]) | {"manifest.json"} == set(archive.namelist())
+        for name, digest in manifest["files"].items():
+            assert hashlib.sha256(archive.read(name)).hexdigest() == digest
     if artifacts:
         page.evaluate("window.scrollTo(0, 0)")
         page.screenshot(path=str(artifacts / f"landing-{width}.png"), full_page=False)
@@ -184,6 +220,9 @@ def check_landing(page, width, artifacts):
     check_width(page, width, "advanced")
     page.locator(".terminal-start summary").click()
     assert page.locator("#install-code").is_visible()
+    assert "191 seconds" in page.locator(".command-note").inner_text()
+    assert "1.8 GB" in page.locator(".command-note").inner_text()
+    assert page.get_by_role("link", name="Read both saved reports").get_attribute("href").endswith("#review-the-two-sample-results")
     page.evaluate("window.allowCopy = true")
     copy = page.locator('[data-copy="install-code"]')
     copy.press("Enter")
@@ -212,7 +251,7 @@ def check_replay(page, width, artifacts):
         page.screenshot(path=str(artifacts / "landing-full.png"), full_page=True)
         page.locator("#replay").screenshot(path=str(artifacts / "replay-desktop.png"))
     # Primary connection CTA and home nav are keyboard accessible.
-    page.get_by_role("link", name="Connect your agent").focus()
+    page.get_by_role("link", name="Test my agent").focus()
     page.keyboard.press("Enter")
     assert page.evaluate("location.hash") == "#connect"
     page.locator(".brand").click()
@@ -280,10 +319,8 @@ def verify(packaged=False):
         root = Path(tmp) / "public"
         root.mkdir()
         site = root / "AgentReleaseGate"
-        if packaged:
-            package_site(Path(tmp) / "pages.tar", site)
-        else:
-            site.symlink_to(SITE, target_is_directory=True)
+        package_site(Path(tmp) / "pages.tar", site)
+        if not packaged:
             artifacts = Path(os.environ.get("SITE_QA_OUTPUT") or tempfile.mkdtemp(prefix="release-gate-site-"))
             artifacts.mkdir(parents=True, exist_ok=True)
 

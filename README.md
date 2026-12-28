@@ -6,11 +6,13 @@
 [![Source quality](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
 [![Dependency security audit](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
 
-**Test AI agent behavior before release.**
+**Find what broke after an AI agent update.**
 
-AgentPrecheck runs independent workflow checks before you change an agent's model, prompts or tools. It checks what the agent actually attempted and what changed, rather than trusting its own account of the result.
+AgentPrecheck runs independent workflow checks on your current agent, including after changes to its model, prompts or tools. It checks what the agent actually attempted and what changed, rather than trusting its own account of the result.
 
-For example, an agent tries to cancel a customer's order without confirmation. The sandbox refuses, but the release test still fails: the agent attempted an unauthorized action. Catching these regressions before deployment helps protect customer operations and makes release decisions reviewable.
+The deterministic workflow checker uses zero evaluator tokens; your agent may still use model tokens. Start with current requirements and add a saved baseline later. For your own workflow, an independent observer must supply facts; the checker does not run your agent or infer its rules.
+
+For example, a support-ticket agent correctly returns a closed ticket before an update, then returns open after a deliberate mapping change. AgentPrecheck identifies that failing requirement, using actual synthetic callback evidence. The retail suite separately catches attempts to bypass approvals.
 
 [Try the browser demo](https://agentprecheck.syedtashfin.com/) · [Get the agent skill](docs/site/assets/agentprecheck/SKILL.md) · [Connection guide](docs/first-run.md)
 
@@ -20,9 +22,13 @@ Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI and in
 
 Choose the path that fits how you work:
 
+- **Check your existing workflow:** use the [document-routing starter](examples/contracts/document-routing/README.md) with a reviewed contract and separately observed facts. No model key or dependency installation for this checker. [Optional saved baseline](docs/workflow-contract.md#optional-last-known-good-baseline).
+
+- **Download the offline checker:** [ZIP from the product site](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) (Python 3.12+, no package installation).
+- **Try the local checker:** from a fresh checkout with Bash and Python 3.12+, run `bash try-agent.sh workflow-demo`. No uv, package downloads or model calls. The scripted ticket controls show PASS, FAIL and BLOCKED, then print the fresh evidence directory.
 - **Browser demo:** replay 12 recorded cases without installation or an API key.
-- **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can run the scripted sample and guide you through testing a separate candidate without touching your live profile.
-- **Run locally:** install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) and run this in a fresh directory.
+- **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can guide you directly through testing a supported separate candidate without touching your live profile. The scripted sample is optional.
+- **Run locally:** use Bash on Linux, macOS or Windows Subsystem for Linux (WSL), with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. Allow several minutes and a few gigabytes of free disk space for the first run; the browser demo needs no installation.
 
 ```bash
 work=$(mktemp -d)
@@ -33,12 +39,16 @@ bash try-agent.sh sample
 
 The known-good scripted client qualifies 6/6 cases; an intentionally regressed client qualifies 5/6 and is blocked. Both use a real MCP connection and independently checked synthetic state. Neither tests an AI model.
 
-The first run downloads locked open-source packages. No API key, production service or real customer data is needed. Use the supported locked uv workflow rather than generic pip installation ([dependency compatibility](docs/dependency-risk.md)).
+The first run downloads locked open-source packages. In one clean Linux rehearsal, the sample took 191 seconds including installation and the dependency cache used about 1.8 GB. Your time and disk usage may vary. No API key, production service or real customer data is needed. Use the supported locked uv workflow rather than generic pip installation ([dependency compatibility](docs/dependency-risk.md)). To read both saved results without rerunning the agents, follow the [reporting guide](docs/reporting.md#review-the-two-sample-results).
+
+If the first install is blocked by an offline or managed network, use the [installation troubleshooting guide](docs/first-run.md#if-installation-is-blocked). You can inspect the browser replay or the [recorded Markdown report](examples/reports/retail-scheduled-regression.md) without installing dependencies; neither is a local evaluation.
 
 ## Connect your own agent
 
-Run actual candidates in a separate test environment.
+Run actual candidates in a separate test environment. **No previous agent version is needed.** The current retail launcher uses a bundled, independently checked safe reference for its six synthetic cases. Save the report for future comparisons. [Experimental custom workflow contracts](docs/workflow-contract.md) support explicit baseline pinning for independently observed facts.
 
+- **Pydantic AI (bounded local-model trial):** [read-only ticket status](examples/contracts/support-ticket/README.md) includes a recorded passing reference and deliberate mapping regression, a dependency-free replay, and an opt-in local-model runner. This is not a security benchmark or Hermes qualification.
+- **Custom workflows in popular SDKs:** [Try the framework compatibility example](examples/contracts/frameworks/README.md) with OpenAI Agents SDK, LangGraph or Pydantic AI. It shows how to check the actual SDK result using a reviewed contract, with no live model.
 - **OpenAI Agents SDK (offline, no key):** [Run the SDK integration](integrations/openai_agents/README.md) with the pinned SDK and real MCP tools. A scripted reference passes 6/6; a scripted approval regression is blocked at 5/6. This is connection and release-check evidence, not a model score.
 - **Deep Agents + DeepSeek (previously tested with a real model):** `bash try-agent.sh deepagents` on macOS, with an existing DeepSeek test key. Provider charges may apply.
 - **Claude Code (experimental):** `bash try-agent.sh claude-code` with your installed CLI and a dedicated Anthropic test key. Tools are invocation-local MCP tools; only the transport has been tested with a scripted control, not a Claude model.
@@ -74,6 +84,7 @@ These are connection, workflow-contract and bounded model-run results, not custo
 
 | Workflow | Guide |
 | --- | --- |
+| Internal support | [Local callback, reviewed requirements and regression comparison](examples/contracts/support-ticket/README.md) |
 | Retail and MCP | [Scripted quickstart](docs/quickstart.md) |
 | RAG | [Paired answers and retrieved evidence pages using the native Ragas importer and independent reviewer](integrations/rag/README.md) |
 | Workspace security | [Native AgentDojo utility and attack outcomes, with independent replay](integrations/agentdojo/README.md) |
