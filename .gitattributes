@@ -1,0 +1,7 @@
+# Keep byte-bound workflow examples stable on autocrlf checkouts.
+# These fixtures and captures contain or are referenced by SHA-256 digests.
+/examples/contracts/document-routing/profile.json text eol=lf
+/examples/contracts/document-routing/example-evidence.json text eol=lf
+/examples/contracts/support-ticket/capture/*.json text eol=lf
+/examples/contracts/support-ticket/run.py text eol=lf
+/scripts/workflow_contract.py text eol=lf
