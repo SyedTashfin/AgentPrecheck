@@ -236,9 +236,14 @@ code { font-family: inherit; }
 .start-panel .intro-actions { margin-top: 11px; }
 .prompt-details { margin-top: 8px; color: var(--muted); font-size: 13px; }
 .prompt-details summary { cursor: pointer; }
-.start-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.start-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
 .start-choices article { min-width: 0; border: 1px solid var(--line); padding: 15px; }
-.start-choices article .button { margin-top: 12px; }
+.start-choices article .button { margin-top: 12px; white-space: normal; }
+.start-choices article h3 { font-size: 18px; line-height: 1.35; }
+.start-choices article > a:not(.button) { display: inline-block; font-size: 13px; margin-top: 10px; }
+@media (max-width: 760px) {
+  .start-choices { grid-template-columns: 1fr; }
+}
 .terminal-start { margin-top: 20px; }
 .terminal-start .first-command-title { cursor: pointer; margin: 0 0 10px; }
 .connection-options { display: grid; gap: 12px; margin-top: 12px; padding: 0; }

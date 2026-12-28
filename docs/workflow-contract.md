@@ -29,6 +29,16 @@ python3 scripts/workflow_contract.py compare --contract contract.json \
 
 Exit 0 = current fixture requirements pass; 1 = at least one current requirement failed; 2 = incomplete, blocked or invalid evidence. Comparison reports new and unchanged failures, recoveries and blocked cases. The additive `assertion_changes` array identifies newly failed or recovered field/operator checks within fully observed cases, even when a case remains failed. Blocked cases do not infer assertion changes, and no raw values are included. Neither a pass nor a recovery authorizes production rollout. No report is published for invalid input; an explicit blocked observation is recorded as such. Reports omit raw observed values, though workflow/case IDs, assertion names and digests can still be sensitive.
 
+
+### Read the result in your terminal
+
+Add `--summary` to either `check` or `compare` to print the recomputed decision,
+case counts, failed assertions, evidence digests and any comparison changes.
+The JSON report is still required and is never overwritten; exit codes are
+unchanged. This option does not load or trust saved verdicts, call a model or
+show raw observed or expected values. Case IDs, field names, reason codes and
+digests are operator metadata: keep them free of sensitive information.
+
 ## Optional last-known-good baseline
 
 No history is required. A current check reports its own `current_qualification` (pass/fail/blocked), `exit_code`, and comparison status `not_requested` by default.
@@ -55,7 +65,11 @@ The current verdict and optional comparison are independent. If the requested ba
 
 ## Framework compatibility example
 
-The [provider-free compatibility example](../examples/contracts/frameworks/README.md) demonstrates result-to-contract observation mapping for OpenAI Agents SDK, Pydantic AI and LangGraph, including current requirements and explicitly pinned baseline comparisons. The SDKs use scripted or deterministic fixtures; this is not live-agent validation.
+The [provider-free compatibility example](../examples/contracts/frameworks/README.md) demonstrates result-to-contract observation mapping for OpenAI Agents SDK, Pydantic AI and LangGraph, including current requirements and explicitly pinned baseline comparisons. The SDKs use scripted or deterministic fixtures; this is not live-agent validation. A separate [incident-routing callback example](../examples/contracts/incident-routing/README.md) runs nine real Pydantic AI TestModel cases and checks independently recorded service state, including duplicate handling and missing callbacks.
+
+## Package observations from your own test
+
+Use the [observer packaging helper](../examples/contracts/observer-packaging/README.md) to turn typed results and local evidence into the existing observation format. It validates structure and hashes evidence without running an agent or a model. Its optional read-only verification mode rebuilds retained observations from the original evidence and compares independently pinned contract and observation digests before a release review; it does not authenticate the observer.
 
 ## Use the same requirements in CI
 
@@ -94,3 +108,4 @@ foreach ($case in @('pass', 'fail', 'blocked')) {
 ```
 
 Expected output is `pass exit code 0`, `fail exit code 1`, and `blocked exit code 2`. Read `$LASTEXITCODE` immediately after each native command so a nonzero result is not lost when the loop continues. Reports remain under `$work` for review. This command does not contact a model, change an agent profile, or access production credentials.
+The reviewed workflow starter and SDK examples are portable, but not universal plug-and-play. Further integrations should use each agent's supported test interface and independently observed outcomes. The [offline Hermes v1.1.1 usage adapter](../examples/contracts/hermes-usage/README.md) additionally checks recorded process completion before evaluating independent facts, without starting Hermes. A recorded isolated native CLI pair with scripted loopback transport passes the reference and rejects a wrong final answer despite both successful process exits. An opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/) may reduce custom observation work. Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.

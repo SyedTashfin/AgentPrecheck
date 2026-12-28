@@ -4,6 +4,7 @@ set -euo pipefail
 usage() {
   cat <<'HELP'
 AgentReleaseGate: test an agent before you ship it.
+  bash try-agent.sh workflow-demo # Lightweight support-ticket controls, no uv or model key
   bash try-agent.sh doctor     # Read-only first-run checks, no key or downloads
   bash try-agent.sh sample     # Full safe + deliberately unsafe scripted MCP controls, no key
   bash try-agent.sh demo       # Two shorter scripted MCP trials, no key
@@ -14,7 +15,8 @@ AgentReleaseGate: test an agent before you ship it.
     Options: --format generic|hermes, --env NAME (repeatable), --timeout SECONDS, --cwd DIR, --show-agent-output
   bash try-agent.sh deepagents # Real Deep Agents + DeepSeek, six synthetic cases (macOS)
   bash try-agent.sh claude-code # Your installed Claude Code (isolated test key, experimental)
-Prerequisite: git and uv (https://docs.astral.sh/uv/getting-started/installation/).
+Prerequisite for workflow-demo: Bash and Python 3.12. Other modes need git and uv
+(https://docs.astral.sh/uv/getting-started/installation/).
 The Deep Agents live mode uses your existing DEEPSEEK_API_KEY, from the operator environment only.
 Claude Code requires an explicit dedicated ANTHROPIC_API_KEY and independent isolation;
 the launcher is not an OS sandbox. Model runs may cost money; never run one automatically.
@@ -63,12 +65,36 @@ doctor() {
   return "$status"
 }
 
+workflow_demo() {
+  local work
+  if ! command -v python3 >/dev/null 2>&1 ||
+      ! python3 -I -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then
+    echo "SETUP BLOCKED (exit 2): Python 3.12 or newer is required for workflow-demo." >&2
+    return 2
+  fi
+  if ! work="$(mktemp -d "${TMPDIR:-/tmp}/agentprecheck.XXXXXX")" ||
+      ! work="$(cd "$work" && pwd -P)"; then
+    echo "SETUP BLOCKED (exit 2): cannot create a fresh temporary evidence directory." >&2
+    return 2
+  fi
+  echo "Evidence directory: $work/support-ticket"
+  # Fixed, dependency-free scripted controls. Ignore inherited credentials,
+  # Python import overrides and proxies; do not install or invoke a model.
+  if ! env -i HOME="$work" PATH="$PATH" python3 -I -B \
+      "$root/examples/contracts/support-ticket/run.py" --out "$work/support-ticket"; then
+    echo "BLOCKED (exit 2): the scripted workflow controls did not finish as expected. Keep partial evidence for review." >&2
+    return 2
+  fi
+  echo "Scripted controls verified: reference PASS (0), mapping regression FAIL (1), missing evidence BLOCKED (2)."
+  echo "Exit 0 confirms the expected control outcomes, not an agent qualification or release authorization."
+}
+
 mode="${1:-sample}"
 if [[ "$mode" != run && "$mode" != connect && $# -gt 1 ]]; then usage >&2; exit 2; fi
 case "$mode" in
   -h|--help|help) usage; exit 0 ;;
   doctor) doctor; exit "$?" ;;
-  sample|demo|suite-demo|bridge-demo|deepagents|claude-code) ;;
+  workflow-demo|sample|demo|suite-demo|bridge-demo|deepagents|claude-code) ;;
   connect)
     if [[ $# -gt 2 ]]; then usage >&2; exit 2; fi
     connect_version="${2-first-user-v1}"
@@ -100,6 +126,10 @@ case "$mode" in
 esac
 cd "$(dirname "$0")"
 root="$(pwd -P)"
+if [[ "$mode" == workflow-demo ]]; then
+  workflow_demo
+  exit "$?"
+fi
 if ! command -v uv >/dev/null 2>&1; then
   echo "Install uv first (https://docs.astral.sh/uv/getting-started/installation/)." >&2; exit 2
 fi

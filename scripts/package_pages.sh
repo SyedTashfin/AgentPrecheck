@@ -16,9 +16,18 @@ cp "$source_dir"/*.html "$source_dir"/*.css "$source_dir"/*.js "$source_dir/robo
 if [[ -d "$source_dir/assets" ]]; then
   cp -R "$source_dir/assets" "$stage/"
 fi
+mkdir -p "$stage/assets/agentprecheck"
+python3 "$repo/scripts/package_offline.py" --out "$stage/assets/agentprecheck/offline-checker.zip" > "$stage/assets/agentprecheck/offline-checker.sha256"
 test -s "$stage/index.html"
 touch "$stage/.nojekyll"
 test -z "$(find "$stage" -type l -print -quit)"
-tar --dereference --hard-dereference --directory "$stage" \
-  -cvf "$output" --exclude=.git --exclude=.github .
+if tar --version | grep -q 'GNU tar'; then
+  tar --dereference --hard-dereference --directory "$stage" \
+    -cvf "$output" --exclude=.git --exclude=.github .
+else
+  # Local BSD tar preview: the fresh stage must contain regular files only.
+  # The privileged Linux deployment keeps the GNU Pages archive contract above.
+  test -z "$(find "$stage" -type f -links +1 -print -quit)"
+  COPYFILE_DISABLE=1 tar -cvf "$output" -C "$stage" --exclude=.git --exclude=.github .
+fi
 test -s "$output"
