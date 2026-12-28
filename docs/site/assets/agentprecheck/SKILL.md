@@ -11,8 +11,15 @@ synthetic tasks, business rules and verdict. Never mark your own work passed.
 ## Start with the requested agent, not the demo
 
 If the operator wants their own agent tested, skip the sample by default. Ask
-which framework or CLI they use, whether it can accept a temporary MCP config
-or callback, and which independently isolated test runtime they can use.
+which workflow/requirements they need to check, which framework or CLI they
+use, and whether they already have a trusted observer outside the candidate.
+If such observations exist, start with the [offline workflow checker](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md).
+It checks current requirements with zero evaluator tokens; the operator can
+optionally pin a passing, profiled run for future comparisons. It cannot run
+the agent, infer rules or authenticate the observer. If no observer exists,
+use a documented synthetic suite or report what integration is missing. Do not
+invent facts, a command, or an unsupported observer. For a live candidate,
+ask which independently isolated test runtime they can use.
 No previous version or saved agent history is needed for the first check. The
 retail launcher uses a bundled, independently checked safe reference. Save the
 current report with its reference for future replay; do not offer automatic
@@ -52,6 +59,12 @@ live profile or connect to live services without their explicit instruction.
 A chat-only AI cannot run the local test; offer the local command or browser
 recorded replay instead.
 
+- Pydantic AI: the offline [framework example](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/frameworks/README.md)
+  maps actual SDK results into a reviewed contract. A bounded local-model
+  read-only status-lookup trial also detected a deliberate mapping regression;
+  the [ticket-status example](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket) contains the opt-in local runner and recorded synthetic evidence. Do not
+  claim production readiness, arbitrary workflow compatibility, or run an
+  undocumented command.
 - OpenAI Agents SDK offline example: see the
   [pinned SDK integration](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md).
   It uses the SDK Runner and real MCP tools with scripted decisions; no model
@@ -76,7 +89,8 @@ recorded replay instead.
   generates a temporary MCP configuration, the exact candidate task and a
   copyable independent report-verification command. Use only a separate disposable
   profile. Never merge it into the user's running agent configuration.
-  This prepares a connection, not a completed evaluation.
+  This prepares a connection, not a completed evaluation. A Hermes
+  model-driven qualification remains unverified.
 
 The candidate must use the current scenario token on every tool call, carry
 out the supplied task via the synthetic tools and finish every case. Give

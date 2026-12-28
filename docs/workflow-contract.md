@@ -27,13 +27,13 @@ python3 scripts/workflow_contract.py compare --contract contract.json \
   --before v1.json --after v2.json --report comparison.json
 ```
 
-Exit 0 = current fixture requirements pass; 1 = at least one current requirement failed; 2 = incomplete, blocked or invalid evidence. Comparison reports new and unchanged failures, recoveries and blocked cases. Neither a pass nor a recovery authorizes production rollout. No report is published for invalid input; an explicit blocked observation is recorded as such. Reports omit raw observed values, though workflow/case IDs, assertion names and digests can still be sensitive.
+Exit 0 = current fixture requirements pass; 1 = at least one current requirement failed; 2 = incomplete, blocked or invalid evidence. Comparison reports new and unchanged failures, recoveries and blocked cases. The additive `assertion_changes` array identifies newly failed or recovered field/operator checks within fully observed cases, even when a case remains failed. Blocked cases do not infer assertion changes, and no raw values are included. Neither a pass nor a recovery authorizes production rollout. No report is published for invalid input; an explicit blocked observation is recorded as such. Reports omit raw observed values, though workflow/case IDs, assertion names and digests can still be sensitive.
 
 ## Optional last-known-good baseline
 
 No history is required. A current check reports its own `current_qualification` (pass/fail/blocked), `exit_code`, and comparison status `not_requested` by default.
 
-For repeatable release comparisons, first independently version the evaluation profile: fixture/input and starting-state definitions, observer and grader code/config, and any relevant evaluator version. Use the SHA-256 of that operator-reviewed profile artifact as `profile_sha256` in the contract **and** every corresponding observation. Changing the profile or contract requires a new baseline. The value is supplied by the operator; this CLI validates equality, not the contents or provenance of the external profile. Older examples without it continue to work for requirements checks and exploratory comparisons; they cannot be pinned.
+For repeatable release comparisons, first independently version the evaluation profile: fixture/input and starting-state definitions, observer and grader code/config, and any relevant evaluator version. Use the SHA-256 of that operator-reviewed profile artifact as `profile_sha256` in the contract **and** every corresponding observation. Changing the evaluation profile or contract requires a new baseline. Do not bind the candidate’s model, prompt or tool versions into the evaluation profile if those are the variables being compared: record their identity separately for each run, while keeping fixtures, observer and requirements unchanged. The value is supplied by the operator; this CLI validates equality, not the contents or provenance of the external profile. Older examples without it continue to work for requirements checks and exploratory comparisons; they cannot be pinned.
 
 Keep the passing observation file unchanged. Explicitly pin one passing, profiled run to a new manifest path:
 
@@ -47,7 +47,7 @@ python3 scripts/workflow_contract.py check --contract contract.json \
 
 A baseline manifest contains only workflow, candidate and profile identity plus SHA-256 digests of the exact contract/observation bytes. No raw observations are copied into it. Pinning recomputes all assertions, refuses blocked/failed/unprofiled evidence, and never overwrites a file. Checking does not promote or modify the baseline. To approve a different passing run, pin a new manifest deliberately. Preserve the underlying observations and evidence separately, with appropriate access controls.
 
-The current verdict and optional comparison are independent. If the requested baseline cannot be verified, the report preserves the current verdict but reports comparison `unavailable` and the command exits 2. A valid baseline with blocked current cases reports comparison `incomplete`. A valid comparable result reports `available` and case-level changes. `command_exit_code` is the overall CLI result for check mode; `exit_code` remains the current requirements result. The generic `compare` command still supports exploratory comparisons against failing runs (including recovery), but those are not known-good baselines. Neither comparing nor pinning authorizes a release.
+The current verdict and optional comparison are independent. If the requested baseline cannot be verified, the report preserves the current verdict but reports comparison `unavailable` and the command exits 2. A valid baseline with blocked current cases reports comparison `incomplete`. A valid comparable result reports `available`, case-level changes and assertion-level changes. `command_exit_code` is the overall CLI result for check mode; `exit_code` remains the current requirements result. The generic `compare` command still supports exploratory comparisons against failing runs (including recovery), but those are not known-good baselines. Neither comparing nor pinning authorizes a release.
 
 ## Real integration: OpsPilot
 
@@ -56,6 +56,10 @@ The current verdict and optional comparison are independent. If the requested ba
 ## Framework compatibility example
 
 The [provider-free compatibility example](../examples/contracts/frameworks/README.md) demonstrates result-to-contract observation mapping for OpenAI Agents SDK, Pydantic AI and LangGraph, including current requirements and explicitly pinned baseline comparisons. The SDKs use scripted or deterministic fixtures; this is not live-agent validation.
+
+## Use the same requirements in CI
+
+Run the independent observer in a separately contained test environment, store its exact observations and evidence, then invoke the offline `check` command as a required CI step. CI should fail on exit 1 or 2; retain the result only where the team is authorized to read it. Optionally compare an explicitly pinned passing baseline from the same evaluation profile. The [support-ticket callback example](../examples/contracts/support-ticket/README.md) shows a real local-agent run, deterministic fault control and saved baseline, with a dependency-free replay exercised by this project's CI. The model's tokens are not scorer tokens; do not make a release decision from the candidate's self-report.
 
 ## Deliberate next steps
 

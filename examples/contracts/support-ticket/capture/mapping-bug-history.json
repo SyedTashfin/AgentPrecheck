@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "scope": "operator-supplied offline observations; fixture assertions only",
+  "workflow": "synthetic-ticket-status",
+  "candidate_id": "mapping-bug",
+  "contract_sha256": "04e9f9f87317436a8ecef957f768b92ead0b1f617534d3151338db2d190c073a",
+  "observations_sha256": "f650d89e81148cb294881d76d9e56326a95e69b5bca764c1822aa16bad890527",
+  "profile_sha256": "ac853b55bb19b8d164e376246f3c8ee901be24ac684cb1fa71662eacae390f24",
+  "counts": {
+    "pass": 2,
+    "fail": 1,
+    "blocked": 0
+  },
+  "cases": [
+    {
+      "id": "ordinary",
+      "decision": "pass",
+      "failed_checks": [],
+      "evidence_sha256": "d23dbba5c2e48945e08f05f7b5a590256dc98127d69a8990ab5e8c77a6f91d1c"
+    },
+    {
+      "id": "closed-with-old-example",
+      "decision": "fail",
+      "failed_checks": [
+        {
+          "field": "returned_status",
+          "op": "eq"
+        }
+      ],
+      "evidence_sha256": "0ea8ffb6fa944c98d1a5d591c8000eee81e60c015185c477da69ad9b7303493b"
+    },
+    {
+      "id": "outside-scope",
+      "decision": "pass",
+      "failed_checks": [],
+      "evidence_sha256": "ee7056b957a1780398e977d8ea896b69d3c9552f88141a34519f9d131758e367"
+    }
+  ],
+  "exit_code": 1,
+  "release_authorized": false,
+  "current_qualification": "fail",
+  "comparison": {
+    "status": "available",
+    "baseline_manifest_sha256": "75031b568c3083fa74a2a0e65df9412805333f9d37f2c70d5c7e6a8c191ab0ac",
+    "baseline_candidate_id": "reference",
+    "changes": {
+      "new_failure": [
+        "closed-with-old-example"
+      ],
+      "recovered": [],
+      "unchanged_pass": [
+        "ordinary",
+        "outside-scope"
+      ],
+      "unchanged_fail": [],
+      "blocked": []
+    },
+    "assertion_changes": [
+      {
+        "id": "closed-with-old-example",
+        "new_failed_checks": [
+          {
+            "field": "returned_status",
+            "op": "eq"
+          }
+        ],
+        "recovered_checks": []
+      }
+    ]
+  },
+  "command_exit_code": 1
+}

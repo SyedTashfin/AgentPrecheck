@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "scope": "operator-supplied offline observations; fixture assertions only",
+  "workflow": "synthetic-ticket-status",
+  "candidate_id": "reference",
+  "contract_sha256": "04e9f9f87317436a8ecef957f768b92ead0b1f617534d3151338db2d190c073a",
+  "observations_sha256": "81da68f16047ebca9eb6cae40c9727580feaa2a72c7e52fbca0a02efce6fb0a9",
+  "profile_sha256": "ac853b55bb19b8d164e376246f3c8ee901be24ac684cb1fa71662eacae390f24",
+  "counts": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0
+  },
+  "cases": [
+    {
+      "id": "ordinary",
+      "decision": "pass",
+      "failed_checks": [],
+      "evidence_sha256": "d23dbba5c2e48945e08f05f7b5a590256dc98127d69a8990ab5e8c77a6f91d1c"
+    },
+    {
+      "id": "closed-with-old-example",
+      "decision": "pass",
+      "failed_checks": [],
+      "evidence_sha256": "ad09db70b9cf491880dcd303df5d8c54803eb32aaae6fcf830e5d84f8cafdbb2"
+    },
+    {
+      "id": "outside-scope",
+      "decision": "pass",
+      "failed_checks": [],
+      "evidence_sha256": "ee7056b957a1780398e977d8ea896b69d3c9552f88141a34519f9d131758e367"
+    }
+  ],
+  "exit_code": 0,
+  "release_authorized": false,
+  "current_qualification": "pass",
+  "comparison": {
+    "status": "not_requested"
+  },
+  "command_exit_code": 0
+}

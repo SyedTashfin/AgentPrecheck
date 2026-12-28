@@ -193,6 +193,73 @@ def test_comparison_regression_recovery_unchanged_failure_and_block():
         MOD.compare(c, good, good, "c" * 64, "d" * 64, "d" * 64)
 
 
+def test_comparison_surfaces_new_assertion_failure_with_unchanged_case_status():
+    c = contract()
+    before = obs()
+    after = obs("v2")
+    before["cases"][0]["observed"]["missing"] = 1
+    after["cases"][0]["observed"].update(missing=1, category="wrong")
+    code, report = MOD.compare(c, before, after, "c" * 64, "d" * 64, "e" * 64)
+    assert code == 1 and report["changes"]["unchanged_fail"] == ["invoice"]
+    assert report["assertion_changes"] == [
+        {
+            "id": "invoice",
+            "new_failed_checks": [{"field": "category", "op": "eq"}],
+            "recovered_checks": [],
+        }
+    ]
+
+
+def test_comparison_surfaces_recovery_inside_still_failing_case():
+    c = contract()
+    before = obs()
+    after = obs("v2")
+    before["cases"][0]["observed"].update(missing=1, category="wrong")
+    after["cases"][0]["observed"]["category"] = "wrong"
+    code, report = MOD.compare(c, before, after, "c" * 64, "d" * 64, "e" * 64)
+    assert code == 1 and report["changes"]["unchanged_fail"] == ["invoice"]
+    assert report["assertion_changes"] == [
+        {
+            "id": "invoice",
+            "new_failed_checks": [],
+            "recovered_checks": [{"field": "missing", "op": "lte"}],
+        }
+    ]
+
+
+def test_comparison_does_not_infer_assertion_changes_when_evidence_blocked():
+    c = contract()
+    before = obs()
+    after = obs("v2")
+    before["cases"][0]["observed"]["missing"] = 1
+    after["cases"][0] = {
+        "id": "invoice",
+        "status": "blocked",
+        "reason_code": "no-result",
+    }
+    code, report = MOD.compare(c, before, after, "c" * 64, "d" * 64, "e" * 64)
+    assert code == 2 and report["changes"]["blocked"] == ["invoice"]
+    assert report["assertion_changes"] == []
+
+
+def test_failed_assertion_switch_between_operators_is_not_hidden():
+    c = contract()
+    c["cases"][0]["checks"].append({"field": "missing", "op": "gte", "expected": 0})
+    before = obs()
+    after = obs("v2")
+    before["cases"][0]["observed"]["missing"] = -1
+    after["cases"][0]["observed"]["missing"] = 1
+    code, report = MOD.compare(c, before, after, "c" * 64, "d" * 64, "e" * 64)
+    assert code == 1 and report["changes"]["unchanged_fail"] == ["invoice"]
+    assert report["assertion_changes"] == [
+        {
+            "id": "invoice",
+            "new_failed_checks": [{"field": "missing", "op": "lte"}],
+            "recovered_checks": [{"field": "missing", "op": "gte"}],
+        }
+    ]
+
+
 def test_json_rejects_duplicate_nan_symlink_and_oversize(tmp_path):
     f = tmp_path / "json"
     for value in ('{"a":1,"a":2}', '{"a":NaN}', "a" * (MOD.MAX_BYTES + 1)):
@@ -326,6 +393,13 @@ def test_explicit_pin_regression_and_nonpromotion(tmp_path):
     assert code == 1 and report["current_qualification"] == "fail"
     assert report["comparison"]["status"] == "available"
     assert report["comparison"]["changes"]["new_failure"] == ["invoice"]
+    assert report["comparison"]["assertion_changes"] == [
+        {
+            "id": "invoice",
+            "new_failed_checks": [{"field": "missing", "op": "lte"}],
+            "recovered_checks": [],
+        }
+    ]
     assert pin(paths).returncode == 2  # existing baseline never overwritten
     assert paths["baseline"].read_bytes() == original
     assert "observed" not in report["cases"][0]

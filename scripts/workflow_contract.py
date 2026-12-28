@@ -261,6 +261,7 @@ def compare(contract, before, after, contract_hash, before_hash, after_hash):
             "blocked",
         )
     }
+    assertion_changes = []
     require(len(old["cases"]) == len(new["cases"]), "case alignment mismatch")
     for a, b in zip(old["cases"], new["cases"]):
         require(a["id"] == b["id"], "case alignment mismatch")
@@ -275,6 +276,25 @@ def compare(contract, before, after, contract_hash, before_hash, after_hash):
             else "unchanged_" + x
         )
         changes[dest].append(a["id"])
+        # A failing case can worsen even when its overall status is unchanged.
+        # Missing evidence does not establish a newly failing or recovered check.
+        if "blocked" not in (x, y):
+            previous = {(c["field"], c["op"]) for c in a["failed_checks"]}
+            current = {(c["field"], c["op"]) for c in b["failed_checks"]}
+            if previous != current:
+                assertion_changes.append(
+                    {
+                        "id": a["id"],
+                        "new_failed_checks": [
+                            {"field": field, "op": op}
+                            for field, op in sorted(current - previous)
+                        ],
+                        "recovered_checks": [
+                            {"field": field, "op": op}
+                            for field, op in sorted(previous - current)
+                        ],
+                    }
+                )
     # A previous failure never excuses a current policy failure; a blocked
     # comparison is not reproducible even when the new observation passes.
     code = 2 if changes["blocked"] else code
@@ -285,6 +305,7 @@ def compare(contract, before, after, contract_hash, before_hash, after_hash):
         "before": old,
         "after": new,
         "changes": changes,
+        "assertion_changes": assertion_changes,
         "exit_code": code,
         "release_authorized": False,
     }
@@ -333,6 +354,7 @@ def optional_history(
             "baseline_manifest_sha256": manifest_hash,
             "baseline_candidate_id": expected["candidate_id"],
             "changes": comparison["changes"],
+            "assertion_changes": comparison["assertion_changes"],
         }
     except (
         ContractError,

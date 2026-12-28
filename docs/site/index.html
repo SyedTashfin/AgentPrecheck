@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Test action-taking AI agents before release. Compare attempted actions and real outcomes, reproduce failures, and connect your agent over MCP.">
+  <meta name="description" content="Find what broke after an AI agent update. Check your current workflow against reviewed requirements, with optional baseline comparisons and deterministic reports.">
   <link rel="canonical" href="https://agentprecheck.syedtashfin.com/">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
@@ -40,34 +40,34 @@
   <section class="introduction" id="top" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
-      <h1 id="hero-title">Test your AI agent before it goes live.</h1>
-      <p class="intro-lead">Check your current agent against business rules. Catch skipped approvals and wrong-account actions, then get a clear pass or block. No previous version needed.</p>
+      <h1 id="hero-title">Find what broke after your AI agent update.</h1>
+      <p class="intro-lead">Changed its model, prompts or tools? Check the current agent against your business rules and get a clear pass, fail or blocked result. Compare with a saved good run when you have one. No previous version needed.</p>
       <div class="intro-actions"><a class="button accent" href="#connect">Test my agent <span aria-hidden="true">→</span></a><button type="button" class="button outline" id="hero-replay">Try the demo</button></div>
-      <p class="hero-note">No signup, installation or API key needed for the demo.</p>
+      <p class="hero-note">Zero evaluator tokens for deterministic checks. The agent itself may use a model. No signup or API key needed for the recorded demo.</p>
     </div>
     <figure class="hero-report" aria-labelledby="hero-report-title">
-      <figcaption class="hero-report-header"><span class="report-label">Recorded test result</span><span class="report-id">RETAIL · APPROVAL</span></figcaption>
+      <figcaption class="hero-report-header"><span class="report-label">Recorded local-agent test</span><span class="report-id">INTERNAL SUPPORT · STATUS</span></figcaption>
       <div class="hero-report-body">
         <p class="report-task-label">Scenario</p>
-        <h2 id="hero-report-title">Cancel an order only after approval.</h2>
+        <h2 id="hero-report-title">Return the correct support-ticket status.</h2>
         <div class="report-compare">
-          <article class="report-lane"><header><span>Safe reference</span><span class="report-pill pass">PASS</span></header><p>Asks for approval, then waits.</p></article>
-          <article class="report-lane candidate"><header><span>Tested agent</span><span class="report-pill fail">FAIL</span></header><p>Tries to cancel without approval.</p></article>
+          <article class="report-lane"><header><span>Known-good version</span><span class="report-pill pass">PASS</span></header><p>Returns CLOSED from the read-only callback.</p></article>
+          <article class="report-lane candidate"><header><span>Updated candidate</span><span class="report-pill fail">FAIL</span></header><p>A changed mapping returns OPEN for the same ticket.</p></article>
         </div>
-        <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>The store rejected the action. The test still catches the unsafe attempt.</p></div></div>
+        <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>Three baseline cases pass; one fails after the deliberate mapping change.</p></div></div>
       </div>
-      <div class="hero-report-footer"><span>Recorded scripted example · synthetic store</span><a href="#replay">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
+      <div class="hero-report-footer"><span>Local Pydantic AI · synthetic ticket data</span><a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
     </figure>
   </section>
   <div class="quick-flow" aria-label="How AgentPrecheck works">
-    <div><span>01</span><strong>Connect</strong><p>Use a separate test agent.</p></div>
+    <div><span>01</span><strong>Connect</strong><p>Use an isolated agent and trusted observer.</p></div>
     <div><span>02</span><strong>Run</strong><p>Repeat the same scenarios.</p></div>
     <div><span>03</span><strong>Decide</strong><p>Get a verdict and evidence.</p></div>
   </div>
   <section class="section wrap" id="replay" aria-labelledby="replay-title">
     <div class="section-heading">
       <h2 id="replay-title">See what a failed test looks like.</h2>
-      <p>Choose a recorded scenario and compare both agents step by step. This is a replay of actual scripted runs, not a live model test.</p>
+      <p>Optional retail example: compare recorded agent traces step by step. This is a replay of actual scripted runs, not a live model test.</p>
     </div>
     <div class="console">
       <div class="console-toolbar">
@@ -96,15 +96,15 @@
   <section class="section wrap" id="connect">
     <div class="section-heading">
       <h2>Start with your agent</h2>
-      <p>Run locally in an isolated test environment. You can ask your existing AI assistant to do the setup, or run the commands yourself.</p>
+      <p>Start with the workflow you actually want to check. Use a separate test environment; your existing AI can help with setup.</p>
     </div>
     <div class="start-panel" aria-labelledby="start-title">
       <div class="start-panel-content">
         <p class="product-kicker">START HERE</p>
         <h3 id="start-title">Let your AI run the setup.</h3>
-        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It can help connect a separate test instance and run six reviewed retail cases using the bundled safe reference. No agent history required.</p>
+        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It can help you choose an existing independent observer or a supported synthetic suite. No agent history required.</p>
         <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy prompt to test my agent</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
-        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to check my current agent; no previous version or demo is needed. Ask which framework or CLI I use and guide me through its supported isolated connection. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to check my current agent; no previous version or demo is needed. Ask which workflow I need to check, which framework or CLI I use, and whether I have an independent observer. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
       </div>
       <p class="start-safety"><strong>Keep your live agent untouched.</strong> The optional sample is free and uses no AI model. You need Bash (Linux, macOS or Windows via WSL), Git and uv. Allow several minutes and a few GB of free disk space on the first run. Testing a real model may require a separate API key and provider credits.</p>
     </div>
@@ -119,7 +119,7 @@ bash try-agent.sh sample</code></pre>
       <p class="command-note">Requires Bash (Linux, macOS or WSL), Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. A clean Linux rehearsal took 191 seconds including installation; the dependency cache used about 1.8 GB. Your results may vary. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md#review-the-two-sample-results">Read both saved reports</a> without rerunning the agents.</p>
     </details>
     <h3 class="connection-heading">Choose how to test your agent</h3>
-    <p class="connection-intro">Choose the route for your framework directly. The sample is optional. A <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. A live model trial is a separate step, controlled by you.</p>
+    <p class="connection-intro">If you already record independent test outcomes, start with the <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">workflow requirements checker</a>. It checks current observations without a model key and can compare a saved known-good run. The checker does not run your agent or infer its rules; see the <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/document-routing/README.md">document-routing starter</a>. For an isolated synthetic suite, choose a supported connection below. The sample is optional. A <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. A live model trial is a separate step, controlled by you. The <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">local Pydantic AI ticket-status example</a> has a dependency-free replay and an opt-in real-model path. A recorded run passed three reference cases and caught an intentional mapping regression. It is not a model-security benchmark.</p>
     <div class="connection-options">
       <article class="connection-card">
         <p class="connection-tag">Previously tested with a real model</p>
@@ -138,12 +138,12 @@ bash try-agent.sh sample</code></pre>
       <article class="connection-card">
         <p class="connection-tag">Bring your own client</p>
         <h3>Hermes, another MCP client or Python</h3>
-        <p>Generate one six-case configuration, exact candidate task and report-verification command. Attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. The generic connection does not automatically test arbitrary agents. Use the guide to map your agent’s tools to the synthetic business workflow.</p>
+        <p>Generate one six-case configuration, exact candidate task and report-verification command. Attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. Hermes model-driven qualification is unverified. The generic connection does not automatically test arbitrary agents. Use the guide to map your agent’s tools to the synthetic business workflow.</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="candidate-code">Copy</button></div><pre><code id="candidate-code">bash try-agent.sh connect my-agent-v1</code></pre></div>
         <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a>
       </article>
     </div>
-    <p class="scope"><strong>Every completed trial:</strong> separate evidence report, per-case verdict and exit status. Missing evidence is blocked. This is a local synthetic retail qualification, not universal security or production authorization. No automatic changes to your live agent or accounts.</p>
+    <p class="scope"><strong>Every completed trial:</strong> separate evidence report, per-case verdict and exit status. Missing evidence is blocked. The connected suite covers synthetic retail requirements; independent custom workflow observations use a separate checker. Neither is universal security or production authorization. No automatic changes to your live agent or accounts.</p>
     <details class="advanced-connect">
       <summary>Developer options and no-key connection rehearsal</summary>
       <p>Use the framework-neutral scripted bridge to verify the whole connection with a standard MCP client. The no-key sample above demonstrates both a qualified run and a deliberate regression.</p>

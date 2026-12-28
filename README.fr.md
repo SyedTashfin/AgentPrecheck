@@ -6,9 +6,11 @@
 [![Qualité du code](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
 [![Audit de sécurité des dépendances](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
 
-**Testez le comportement des agents IA avant leur mise en production.**
+**Identifiez les régressions après une mise à jour de votre agent IA.**
 
 AgentPrecheck exécute des contrôles indépendants sur les processus métier de votre agent actuel, y compris après un changement de modèle, de prompts ou d'outils. Il vérifie les actions réellement tentées et leurs effets, sans se fier au compte rendu de l'agent lui-même.
+
+Le contrôle déterministe des exigences n'utilise aucun token d'évaluation ; votre agent peut toujours consommer des tokens de modèle. Vérifiez d'abord les exigences actuelles, puis ajoutez une référence enregistrée si vous en disposez. Pour votre propre processus, un observateur indépendant doit fournir les faits : le vérificateur n'exécute pas votre agent et ne déduit pas ses règles.
 
 Par exemple, un agent tente d'annuler la commande d'un client sans confirmation. L'environnement de test refuse l'action, mais le contrôle échoue quand même : l'agent a tenté une action non autorisée. Détecter ces régressions avant le déploiement aide à protéger les opérations clients et à documenter les décisions de mise en production.
 
@@ -19,6 +21,8 @@ Anciennement Agent Release Gate. L'URL du dépôt, la CLI `agent-release-gate` e
 ## Démarrage rapide
 
 Choisissez la méthode adaptée à votre usage :
+
+- **Vérifier votre propre processus :** [exemple de tri de documents](examples/contracts/document-routing/README.md), à partir d’un contrat revu et de faits observés séparément. Ni clé de modèle ni installation de dépendances pour ce vérificateur. [Référence enregistrée facultative](docs/workflow-contract.md#optional-last-known-good-baseline).
 
 - **Démo dans le navigateur :** rejouez 12 cas enregistrés sans installation ni clé API.
 - **Vous utilisez déjà un agent doté d'un terminal ?** Chargez le [skill AgentPrecheck](docs/site/assets/agentprecheck/SKILL.md). Il peut exécuter l'exemple scénarisé et vous guider pour tester un agent candidat distinct sans toucher à votre profil courant.
@@ -39,6 +43,7 @@ Le premier lancement télécharge des dépendances open source aux versions verr
 
 Exécutez les agents candidats dans un environnement de test séparé. **Aucune version précédente de votre agent n'est nécessaire.** Pour les six scénarios de vente, le lanceur utilise une référence sûre fournie et vérifiée indépendamment. Conservez le rapport pour de futures comparaisons. Les [contrats de flux personnalisés expérimentaux](docs/workflow-contract.md) permettent d'enregistrer explicitement une référence issue d'observations indépendantes.
 
+- **Pydantic AI (essai limité avec modèle local) :** une consultation de statut synthétique, en lecture seule, a été contrôlée selon des exigences indépendantes, avec une erreur volontaire de correspondance. L’[exemple de ticket d’assistance](examples/contracts/support-ticket/README.md) fournit le contrôle sans modèle, les résultats enregistrés et un essai local facultatif. Ce n’est ni un benchmark de sécurité ni une qualification de Hermes.
 - **OpenAI Agents SDK (hors ligne, sans clé) :** [exécutez l’intégration SDK](integrations/openai_agents/README.md) avec le SDK aux versions verrouillées et de véritables outils MCP. La référence scénarisée valide 6/6 cas ; la régression volontaire est bloquée à 5/6. Ces résultats valident la connexion et les contrôles de publication, pas les performances d’un modèle.
 - **Deep Agents + DeepSeek (testé auparavant avec un modèle réel) :** `bash try-agent.sh deepagents` sous macOS, avec une clé DeepSeek de test existante. Des frais du fournisseur peuvent s'appliquer.
 - **Claude Code (expérimental) :** `bash try-agent.sh claude-code` avec la CLI installée et une clé de test Anthropic dédiée. Les outils MCP sont limités à cette invocation ; seul le transport a été testé avec un client scénarisé, pas un modèle Claude.

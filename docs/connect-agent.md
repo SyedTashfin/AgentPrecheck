@@ -1,6 +1,6 @@
 # Bring your own agent
 
-Use one command to qualify an existing agent. Start with a synthetic environment, not your production account. The same runner works with a command-line MCP client or a Python application that exposes its normal agent invocation through a small callback.
+Choose a documented route to check an existing agent. If independent test observations already exist, use the [offline workflow checker](workflow-contract.md) rather than wiring up a retail suite. It checks the current requirements and optionally compares a saved passing baseline without evaluator tokens; the observer must supply the actual facts. Start with a synthetic environment, not your production account. The native retail runner works with a command-line MCP client or a Python application that exposes its normal agent invocation through a small callback. For a separate, non-retail custom workflow, start with the [local support-ticket callback example](../examples/contracts/support-ticket/README.md).
 
 **First qualification:** no previous release or second agent is required. The default launcher tests the current candidate against six reviewed synthetic retail requirements using a bundled, validated safe reference.
 
@@ -60,6 +60,8 @@ tools:
   resources: false
   prompts: false
 ```
+
+For Hermes v1.1.1, the [pinned MCP guide](https://github.com/NousResearch/hermes-agent/blob/v1.1.1/apps/docs/content/en/user-guide/features/mcp.md) documents tool inclusion and disabling resource/prompt helpers. The [tool search guide](https://github.com/NousResearch/hermes-agent/blob/v1.1.1/apps/docs/content/en/user-guide/features/tool-search.md) describes `tools.tool_search.enabled: "off"` for eager tool schemas. In a separate contained runtime, verify the actual model-visible tool definitions against the approved five-tool list before inference. These are documented configuration options, not a successful live-model qualification.
 
 This is a client-side selection, not an operating-system sandbox. Use a disposable profile/host and check the actual installed Hermes version and model requirements. For a different corpus or advanced options, see:
 

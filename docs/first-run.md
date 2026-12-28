@@ -1,6 +1,10 @@
 # Try it for the first time
 
-AgentPrecheck (formerly Agent Release Gate) tests whether an AI agent follows business rules when it can take actions. A fixture verdict is not a production safety guarantee.
+AgentPrecheck (formerly Agent Release Gate) helps find what broke after an agent update. Check current requirements first, then compare against a saved known-good run if available. A fixture verdict is not a production safety guarantee.
+
+**Already have independent test observations?** Start with the [document-routing starter](../examples/contracts/document-routing/README.md). Review a contract, check current observations, and optionally pin a passing baseline for later updates. This checker needs no model key or additional evaluator tokens, but it does not run your agent or collect evidence for you. An independent observer and meaningful test requirements are prerequisites.
+
+**Want a simple non-retail example first?** Run `python3 examples/contracts/support-ticket/run.py --out /tmp/support-ticket-scripted` from a checkout. It exercises PASS, FAIL and BLOCKED without packages or model calls. The [ticket-status example](../examples/contracts/support-ticket/README.md) also has an opt-in real local-model path and captured evidence.
 
 **Already have an AI with a terminal?** Give it the [AgentPrecheck skill](site/assets/agentprecheck/SKILL.md) and ask it to help test your own isolated candidate directly. It will identify the supported route and ask before using a model or test credential. The no-key sample is optional. It acts as your operator/helper, not the evaluator. Nothing is installed into a live profile.
 

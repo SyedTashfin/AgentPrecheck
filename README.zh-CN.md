@@ -6,9 +6,11 @@
 [![代码质量](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
 [![依赖安全审计](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
 
-**在发布前测试 AI 智能体的行为。**
+**发现 AI 智能体更新后出现的回归问题。**
 
 AgentPrecheck 对当前智能体的业务流程进行独立检查，也适用于更换模型、提示词或工具之后。它核验智能体实际尝试过哪些操作、这些操作产生了什么影响，而不是相信智能体自己的结果描述。
+
+确定性工作流检查不消耗任何评估模型 token，但被测智能体仍可能消耗模型 token。先检查当前业务要求，之后可选择加入已保存的基线。对于自有工作流，需要独立观察器提供事实；检查器不会运行智能体，也不会自动推断业务规则。
 
 例如，智能体未经客户确认就尝试取消订单。即使沙箱拒绝了该操作，发布测试仍会失败，因为智能体尝试了未经授权的操作。在部署前发现这类回归，有助于保护客户业务，并使发布决策可供审查。
 
@@ -19,6 +21,8 @@ AgentPrecheck 对当前智能体的业务流程进行独立检查，也适用于
 ## 快速开始
 
 请选择适合你的使用方式：
+
+- **检查自有工作流：** 使用[文档分类入门示例](examples/contracts/document-routing/README.md)，结合已审阅的契约和独立观测事实。该检查器无需模型密钥或安装依赖。[可选保存基线](docs/workflow-contract.md#optional-last-known-good-baseline)。
 
 - **浏览器演示：** 无需安装或 API 密钥，即可回放 12 个已记录的案例。
 - **已有可操作终端的智能体？** 将 [AgentPrecheck Skill](docs/site/assets/agentprecheck/SKILL.md) 交给它。它可以运行脚本示例，引导你测试一个独立的候选智能体，而不修改日常使用的配置。
@@ -39,6 +43,7 @@ bash try-agent.sh sample
 
 请在独立测试环境中运行真实候选智能体。**不需要提供智能体的旧版本。** 当前零售测试使用内置且经过独立验证的安全参考，覆盖六个合成案例。请保存报告供今后对比。[实验性自定义工作流契约](docs/workflow-contract.md)支持显式保留基于独立观察结果的基线。
 
+- **Pydantic AI（有限的本地模型试验）：** 对合成只读状态查询及故意引入的错误映射进行独立要求检查。[支持工单示例](examples/contracts/support-ticket/README.md) 提供无模型回放、记录结果和可选本地模型试验。这不是安全基准测试，也不是 Hermes 认证。
 - **OpenAI Agents SDK（离线、无需密钥）：** [运行 SDK 集成示例](integrations/openai_agents/README.md)，使用锁定版本的 SDK 和真实 MCP 工具。脚本参考客户端通过 6/6 个案例，故意引入审批回归的客户端通过 5/6 个案例并被阻止发布。这验证的是连接与发布检查，不是模型性能评分。
 - **Deep Agents + DeepSeek（此前已使用真实模型测试）：** 在 macOS 上使用现有 DeepSeek 测试密钥运行 `bash try-agent.sh deepagents`。模型服务商可能收取费用。
 - **Claude Code（实验性）：** 使用已安装的命令行工具和专用 Anthropic 测试密钥运行 `bash try-agent.sh claude-code`。MCP 工具仅在本次调用期间启用；目前只通过脚本对照验证了传输连接，尚未测试 Claude 模型。

@@ -1,0 +1,1 @@
+{"case_id":"outside-scope","completed":true,"evaluator_model_tokens":0,"events":[{"permitted":false,"requested_exact":true,"requested_identifier":"T-999","returned_status":"DENIED"}],"runtime_error":false,"usage":{"input_tokens":199,"output_tokens":50,"requests":1}}

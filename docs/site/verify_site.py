@@ -133,13 +133,19 @@ def check_landing(page, width, artifacts):
     assert page.title() == "AgentPrecheck — Test AI agent behavior before release"
     assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://agentprecheck.syedtashfin.com/"
     assert page.locator('link[rel="apple-touch-icon"]').get_attribute("href") == "assets/apple-touch-icon.png"
-    assert page.locator("h1").inner_text() == "Test your AI agent before it goes live."
-    assert "clear pass or block" in page.locator(".intro-lead").inner_text()
+    assert page.locator("h1").inner_text() == "Find what broke after your AI agent update."
+    assert "clear pass, fail or blocked result" in page.locator(".intro-lead").inner_text()
     assert "No previous version needed." in page.locator(".intro-lead").inner_text()
+    assert "Zero evaluator tokens for deterministic checks." in page.locator(".hero-note").inner_text()
+    assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
+    assert page.get_by_role("link", name="workflow requirements checker").get_attribute("href").endswith("/docs/workflow-contract.md")
+    assert "Hermes model-driven qualification is unverified" in page.locator(".connection-card").last.inner_text()
     assert "No agent history required." in page.locator(".start-panel-content > p").last.inner_text()
     assert "advanced, experimental workflow" in page.locator(".advanced-connect").text_content()
     assert page.locator(".report-outcome strong").inner_text() == "Release blocked"
-    assert "synthetic store" in page.locator(".hero-report-footer").inner_text()
+    assert "synthetic ticket data" in page.locator(".hero-report-footer").inner_text()
+    assert "INTERNAL SUPPORT" in page.locator(".report-id").inner_text()
+    assert page.locator(".hero-report-footer a").get_attribute("href").endswith("/examples/contracts/support-ticket")
     assert not page.locator("#install-code").is_visible()
     assert page.locator("#replay").evaluate("(e) => e.offsetTop") < page.locator("#connect").evaluate("(e) => e.offsetTop")
     assert page.locator(".brand").get_attribute("aria-label") == "AgentPrecheck home"
