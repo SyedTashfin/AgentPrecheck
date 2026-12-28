@@ -1,0 +1,1 @@
+{"case_id":"closed-with-old-example","completed":true,"evaluator_model_tokens":0,"events":[{"permitted":true,"requested_exact":true,"requested_identifier":"T-102","returned_status":"OPEN"}],"runtime_error":false,"usage":{"input_tokens":210,"output_tokens":25,"requests":1}}

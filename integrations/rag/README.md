@@ -4,7 +4,7 @@
 
 Reuse the existing [PageIndex RAG Bench](https://github.com/SyedTashfin/pageindex-rag-bench) pinned integration and its native importer for Ragas 0.4.1 JSONL. It computes strict literal response/reference equality and annotated evidence-page retrieval on paired outputs. The independent wrapper snapshots all three inputs, checks the exact pinned source revision, runs the upstream offline reviewer, requires a fully correct safe baseline, and maps its decision to our standard 0/1/2 gate. It does not expose a live RAG model, change either repository, compute semantic truth or call an LLM judge. In particular this is **not the Ragas faithfulness metric**.
 
-## Reproduce the four controls
+## Reproduce the controls
 
 ```bash
 git clone https://github.com/SyedTashfin/pageindex-rag-bench.git /tmp/rag-bench
@@ -25,6 +25,54 @@ Observed on the upstream two-question **synthetic native-export fixture**:
 
 These are controls, not four separate model runs or a general RAG accuracy benchmark. The wrapper can review a compatible team's own paired exports; source hashes bind the snapshots passed to the importer, not provenance of actual inference. It is not a semantic or security audit. For open-ended questions, use a calibrated human/semantic scorer and separately measure faithfulness, retrieval, latency, cost and abstention.
 
+## Synthetic Lantern Works handbook
+
+The same command also runs `handbook-v1` through the pinned importer. After setup,
+use a fresh output path to run just the handbook controls offline from the project root.
+
+```bash
+uv run --offline --locked python integrations/rag/qualify_handbook.py /tmp/rag-bench "$(mktemp -d)/handbook"
+```
+
+The six baseline rows give one literal answer and one full reference page each.
+Pages are separated by form feeds and numbered from 1. The runner writes candidate
+JSONL files alongside the reports and checks each gate exit and loss list.
+
+| Control | Gate exit | Expected result |
+|---|---:|---|
+| Unchanged baseline | 0 | All six answers and pages retained |
+| Wrong answer | 1 | Q003 says 20 minutes instead of 45 minutes for the lantern test. Only the answer is lost. |
+| Wrong page | 1 | Q001 still says the cedar cabinet but retrieves the full hand-puppet page (2) instead of the shadow-puppet page (1). Only the page is lost. |
+| Wrong page repeated as baseline and candidate | 2 | Unsafe baseline, even with no new losses |
+| Missing last question | 2 | Import rejected, no JSON report |
+| Page 2 ID with page 1 text | 2 | Import rejected, no JSON report |
+
+### Answers that need more than one page
+
+The upstream page hit counts a question as found when **any** reference page is
+retrieved. An answer that needs two pages can therefore lose one and still pass.
+Every report now includes `evidence_coverage`, with the reference pages each side
+retrieved per question. It lists a loss when the candidate misses a reference page
+that the baseline retrieved.
+
+By default this is only reported, because existing annotations may list alternative
+pages. If every annotated page is required, pass `--require-all-pages`. A coverage
+loss then exits 1, and a baseline that misses any reference page exits 2. The upstream
+page hit and its losses are unchanged in both modes.
+
+`handbook-v1/two-page.jsonl` adds Q007, whose answer (25 minutes) needs page 3
+(lanterns tested 45 minutes before curtain) and page 4 (doors open 20 minutes before
+curtain). The answer text stays correct in every control.
+
+| Control | Pages retrieved, baseline → candidate | Default exit | `--require-all-pages` exit |
+|---|---|---:|---:|
+| Both pages found | 2/2 → 2/2 | 0 | 0 |
+| One page lost | 2/2 → 1/2 | 0, loss reported | 1 |
+| Both pages lost | 2/2 → 0/2 | 1 | 1 |
+| Baseline already misses one | 1/2 → 1/2 (default), 1/2 → 2/2 (required) | 0 | 2 |
+
+These are authored examples of exact output and page retrieval. No inference or semantic judgment is involved.
+
 ## Evaluate your own recorded pair
 
 ```bash
@@ -32,5 +80,7 @@ uv run --locked python integrations/rag/qualify.py \
   --repo /tmp/rag-bench --baseline baseline.jsonl --candidate candidate.jsonl \
   --pages handbook.txt --out reports/rag-release.json
 ```
+
+Add `--require-all-pages` if every annotated reference page is needed for its answer.
 
 Use fresh paths. A complete valid regression records the upstream reasons; malformed/incomplete input never creates a passing artifact. A no-regression decision does not authorize deployment.

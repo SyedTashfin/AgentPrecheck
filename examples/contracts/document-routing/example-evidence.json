@@ -1,0 +1,15 @@
+{
+  "scope": "hand-authored synthetic examples, not real agent observations",
+  "demo-pass": {
+    "invoice": {"category": "invoice", "missing_fields": 0},
+    "ambiguous": {"manual_review": true}
+  },
+  "demo-fail": {
+    "invoice": {"category": "invoice", "missing_fields": 1},
+    "ambiguous": {"manual_review": true}
+  },
+  "demo-blocked": {
+    "invoice": {"category": "invoice", "missing_fields": 0},
+    "ambiguous": {"status": "blocked", "reason_code": "no-observation"}
+  }
+}

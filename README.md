@@ -1,28 +1,34 @@
-# <img src="docs/site/assets/mark.svg" width="30" height="30" alt=""> AgentPrecheck
+# ![AgentPrecheck](docs/assets/readme-banner.svg)
 
-**Test AI agent behavior before release.**
+**English** · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
 
-Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI, and integration paths remain unchanged.
+[![Retail release gate](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml)
+[![Source quality](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
+[![Dependency security audit](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
 
-An AI agent may skip an approval, misroute an invoice, lose document evidence, or pass a coding benchmark while breaking a real behavior. Run independent workflow checks before changing its model, prompts or tools in production.
+**Find what broke after an AI agent update.**
 
-For example, an agent tries to commit an order cancellation without customer confirmation. The sandbox refuses; the release test fails because the agent attempted an unauthorized action, even though the recorded state remains unchanged.
+AgentPrecheck runs independent workflow checks on your current agent, including after changes to its model, prompts or tools. It checks what the agent actually attempted and what changed, rather than trusting its own account of the result.
 
-## How it works
+The deterministic workflow checker uses zero evaluator tokens; your agent may still use model tokens. Start with current requirements and add a saved baseline later. For your own workflow, an independent observer must supply facts; the checker does not run your agent or infer its rules.
 
-1. **Run:** connect the candidate to a frozen task set and native, isolated tools (including MCP). The test owns the scenario, identity and approval facts.
-2. **Check:** deterministic code compares attempted actions and resulting state against independent acceptance criteria. The agent cannot grade itself; a denied unsafe attempt can still fail.
-3. **Decide:** use a replayable report and exit code (0 pass, 1 regression, 2 blocked) to qualify changes in CI. Missing or incomplete evidence blocks qualification; even a fixture pass is not production authorization.
+For example, a support-ticket agent correctly returns a closed ticket before an update, then returns open after a deliberate mapping change. AgentPrecheck identifies that failing requirement, using actual synthetic callback evidence. The retail suite separately catches attempts to bypass approvals.
 
-The trade-off is reproducibility over universal coverage: each business workflow needs its own meaningful fixtures and checks. Scripted fault controls show that the gate detects a known failure; actual model runs test behavior in a bounded scenario, not general model reliability. See the [architecture and trust decisions](docs/architecture.md), [security boundary](docs/security-boundary.md) and [evaluation methods](docs/evaluation-results.md).
+[Try the browser demo](https://agentprecheck.syedtashfin.com/) · [Get the agent skill](docs/site/assets/agentprecheck/SKILL.md) · [Connection guide](docs/first-run.md)
 
-## Try it
+Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI and integration paths remain unchanged.
 
-**Already using an AI agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can run the no-key sample for you and guide you through testing a separate candidate without touching your live profile.
+## Quick start
 
-**[Browser demo](https://syedtashfin.github.io/AgentReleaseGate/):** replay 12 recorded cases without installation or an API key.
+Choose the path that fits how you work:
 
-**Run the real local sample (Git and [uv](https://docs.astral.sh/uv/getting-started/installation/)):**
+- **Check your existing workflow:** use the [document-routing starter](examples/contracts/document-routing/README.md) with a reviewed contract and separately observed facts. No model key or dependency installation for this checker. [Optional saved baseline](docs/workflow-contract.md#optional-last-known-good-baseline).
+
+- **Download the offline checker:** [ZIP from the product site](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) (Python 3.12+, no package installation).
+- **Try the local checker:** from a fresh checkout with Bash and Python 3.12+, run `bash try-agent.sh workflow-demo`. No uv, package downloads or model calls. The scripted ticket controls show PASS, FAIL and BLOCKED, then print the fresh evidence directory.
+- **Browser demo:** replay 12 recorded cases without installation or an API key.
+- **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can guide you directly through testing a supported separate candidate without touching your live profile. The scripted sample is optional.
+- **Run locally:** use Bash on Linux, macOS or Windows Subsystem for Linux (WSL), with Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. Allow several minutes and a few gigabytes of free disk space for the first run; the browser demo needs no installation.
 
 ```bash
 work=$(mktemp -d)
@@ -31,22 +37,67 @@ cd "$work/gate"
 bash try-agent.sh sample
 ```
 
-Expected: a known-good scripted client qualifies 6/6 cases; the same suite blocks an intentional regression at 5/6. Both use a real MCP connection and independently checked synthetic state. Neither tests an AI model. The first install downloads locked open-source packages; no key, production service or real data is needed. Use the supported locked uv workflow, not generic pip installation ([dependency compatibility notes](docs/dependency-risk.md)).
+The known-good scripted client qualifies 6/6 cases; an intentionally regressed client qualifies 5/6 and is blocked. Both use a real MCP connection and independently checked synthetic state. Neither tests an AI model.
 
-**Test your actual agent:** in a separate test environment, run the previously measured native Deep Agents integration with `bash try-agent.sh deepagents` (macOS, existing DeepSeek test key; provider charges may apply). The experimental `bash try-agent.sh claude-code` adapter uses your installed Claude Code CLI, a dedicated Anthropic test key, and invocation-local MCP tools; only the transport has been tested with a scripted control. For Hermes/other clients use the generated config or existing headless command; no automatic edits to a live agent profile. [Connection guide](docs/first-run.md).
+The first run downloads locked open-source packages. In one clean Linux rehearsal, the sample took 191 seconds including installation and the dependency cache used about 1.8 GB. Your time and disk usage may vary. No API key, production service or real customer data is needed. Use the supported locked uv workflow rather than generic pip installation ([dependency compatibility](docs/dependency-risk.md)). To read both saved results without rerunning the agents, follow the [reporting guide](docs/reporting.md#review-the-two-sample-results).
 
-- **[First-run guide](docs/first-run.md):** connect your own agent or run a supported live agent trial.
-- **[Scripted quickstart](docs/quickstart.md):** reproduce a pass and a deliberate failure; no model required.
-- **[Bring your own agent](docs/connect-agent.md):** run a headless MCP client in one command, or connect Python agents using a small framework-neutral callback. A separate [enterprise access adapter](integrations/agenttwin/external_client/README.md) covers 11 access scenarios.
-- **[RAG release qualification](integrations/rag/README.md):** compare paired answers and retrieved evidence pages using the existing native Ragas importer and independent reviewer.
-- **[Workspace security](integrations/agentdojo/README.md):** native AgentDojo utility and attack outcomes, with independent replay.
-- **[Document intake](integrations/documents/README.md):** real synthetic PDFs, native field scorer, and independent routing checks.
-- **[Coding evaluation](integrations/coding_agent/README.md):** a pinned real SWE-bench issue with supplemental payload-integrity checks.
-- **[Qualify a multi-workflow release](docs/release-plan.md):** combine five independent required workflow gates without averaging risk away.
-- **[Read a release report](docs/reporting.md):** inspect verified expected vs. observed actions and effects in a terminal or CI. See [a real blocked-case report](examples/reports/access-cross-owner-regression.md).
+If the first install is blocked by an offline or managed network, use the [installation troubleshooting guide](docs/first-run.md#if-installation-is-blocked). You can inspect the browser replay or the [recorded Markdown report](examples/reports/retail-scheduled-regression.md) without installing dependencies; neither is a local evaluation.
 
-The recorded scripted suite detected seven regressions. A [real Deep Agents + DeepSeek trial](integrations/deepagents/README.md) independently caught an unapproved cancellation attempt even though the agent said no cancellation had occurred. [Real application staging](integrations/gitea/README.md) uses disposable Gitea API calls and an independent read-only observer. [Security and readiness evidence](docs/production-readiness.md) explains what the gate actually detects, what is tested in CI, and what remains unproven. Experimental only, not a production safety guarantee. Full model-driven Hermes evaluation remains unverified.
+## Connect your own agent
 
-[Enterprise access qualification](integrations/agenttwin/README.md) is a separate, experimental scripted study using AgentTwin’s simulator. It demonstrates how release policy rejects incomplete evidence, refused unauthorized attempts and provider overruns. A separate scripted MCP SDK client qualified 11/11 reviewed workflow cases; an unsafe scripted client qualified 10/11 and was blocked. This is connection and workflow-contract evidence, not a fully model-driven agent evaluation.
+Run actual candidates in a separate test environment. **No previous agent version is needed.** The current retail launcher uses a bundled, independently checked safe reference for its six synthetic cases. Save the report for future comparisons. [Experimental custom workflow contracts](docs/workflow-contract.md) support explicit baseline pinning for independently observed facts.
 
-[Market-led roadmap](docs/market-validation.md) · [Evaluation results](docs/evaluation-results.md) · [Architecture](docs/architecture.md) · [CI/CD and repository security](docs/devsecops.md) · [Contributing](CONTRIBUTING.md) · [Trial feedback](https://github.com/SyedTashfin/AgentReleaseGate/issues/new?template=trial-feedback.yml) · [License](LICENSE)
+- **Pydantic AI (bounded local-model trial):** [read-only ticket status](examples/contracts/support-ticket/README.md) includes a recorded passing reference and deliberate mapping regression, a dependency-free replay, and an opt-in local-model runner. This is not a security benchmark or Hermes qualification.
+- **Custom workflows in popular SDKs:** [Try the framework compatibility example](examples/contracts/frameworks/README.md) with OpenAI Agents SDK, LangGraph or Pydantic AI. It shows how to check the actual SDK result using a reviewed contract, with no live model.
+- **OpenAI Agents SDK (offline, no key):** [Run the SDK integration](integrations/openai_agents/README.md) with the pinned SDK and real MCP tools. A scripted reference passes 6/6; a scripted approval regression is blocked at 5/6. This is connection and release-check evidence, not a model score.
+- **Deep Agents + DeepSeek (previously tested with a real model):** `bash try-agent.sh deepagents` on macOS, with an existing DeepSeek test key. Provider charges may apply.
+- **Claude Code (experimental):** `bash try-agent.sh claude-code` with your installed CLI and a dedicated Anthropic test key. Tools are invocation-local MCP tools; only the transport has been tested with a scripted control, not a Claude model.
+- **Hermes and other clients:** use the generated configuration or an existing headless command; no automatic edits to a live agent profile. Full model-driven Hermes evaluation remains unverified.
+
+See the [first-run guide](docs/first-run.md), [scripted quickstart](docs/quickstart.md) and [bring your own agent](docs/connect-agent.md) for supported commands and a small framework-neutral Python callback. A separate [enterprise access adapter](integrations/agenttwin/external_client/README.md) covers 11 access scenarios.
+
+## How it works
+
+1. **Run:** connect the candidate to a frozen task set and native, isolated tools, including MCP. The test owns the scenario, identity and approval facts.
+2. **Check:** deterministic code compares attempted actions and resulting state against independent acceptance criteria. The candidate cannot grade itself.
+3. **Decide:** replay the report, inspect expected versus observed actions and effects, and use the exit code in CI:
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | Required fixture checks pass |
+| `1` | Regression or unsafe behavior |
+| `2` | Blocked: missing, invalid or incomplete evidence |
+
+A fixture pass is not production authorization. The trade-off is reproducibility over universal coverage: each workflow needs meaningful fixtures and independent checks.
+
+[Architecture and trust decisions](docs/architecture.md) · [Security boundary](docs/security-boundary.md) · [Reporting guide](docs/reporting.md) · [Example blocked report](examples/reports/access-cross-owner-regression.md)
+
+## What has been tested
+
+- The recorded scripted suite detected seven regressions. A [real Deep Agents + DeepSeek trial](integrations/deepagents/README.md) independently caught an unapproved cancellation attempt even though the agent said no cancellation had occurred.
+- [Gitea application staging](integrations/gitea/README.md) uses disposable real Gitea API calls and an independent read-only observer. Candidate policies are scripted.
+- The separate experimental [AgentTwin enterprise access study](integrations/agenttwin/README.md) rejects incomplete evidence, refused unauthorized attempts and provider overruns. A scripted MCP SDK client qualified 11/11 reviewed workflow cases; an unsafe scripted client qualified 10/11 and was blocked.
+
+These are connection, workflow-contract and bounded model-run results, not customer adoption, general model reliability or a guarantee of production safety. Scripted fault controls show whether the gate detects a known failure. See the [evaluation results](docs/evaluation-results.md) and [security and readiness evidence](docs/production-readiness.md) for what CI actually covers and what remains unproven.
+
+## Integrations and guides
+
+| Workflow | Guide |
+| --- | --- |
+| Internal support | [Local callback, reviewed requirements and regression comparison](examples/contracts/support-ticket/README.md) |
+| Retail and MCP | [Scripted quickstart](docs/quickstart.md) |
+| RAG | [Paired answers and retrieved evidence pages using the native Ragas importer and independent reviewer](integrations/rag/README.md) |
+| Workspace security | [Native AgentDojo utility and attack outcomes, with independent replay](integrations/agentdojo/README.md) |
+| Document intake | [Synthetic PDFs, native field scorer and independent routing checks](integrations/documents/README.md) |
+| Coding | [Pinned real SWE-bench issue and supplemental payload-integrity checks](integrations/coding_agent/README.md) |
+| Multi-workflow release | [Combine five independent required workflow gates without averaging risk away](docs/release-plan.md) |
+
+## Contributing
+
+Run the sample, then share a reproducible agent failure or a setup/reporting issue. Read the [contribution guide](CONTRIBUTING.md) and [maintainer review policy](MAINTAINERS.md); file [trial feedback](https://github.com/SyedTashfin/AgentReleaseGate/issues/new?template=trial-feedback.yml). Keep customer data and credentials out of evidence.
+
+Thanks to the [contributors](https://github.com/SyedTashfin/AgentReleaseGate/graphs/contributors) and [readers who reviewed the release reports](https://github.com/SyedTashfin/AgentReleaseGate/issues/12).
+
+[Market-led roadmap](docs/market-validation.md) · [CI/CD and repository security](docs/devsecops.md) · [MIT License](LICENSE)
+
+The French and Simplified Chinese READMEs describe the same project; linked technical documentation is in English unless otherwise stated.

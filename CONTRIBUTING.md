@@ -10,7 +10,7 @@ The most useful contribution is a reproducible agent failure that the current ga
 
 ## Propose a change
 
-Before a substantial change, open an issue that explains the failure or usability problem and a proposed acceptance test. For a small fix, a focused pull request is welcome. Work on a fork and branch rather than modifying the upstream repository directly.
+Before substantial changes (new integrations, evaluation semantics, CI policy or public contracts), open an issue describing the problem and a proposed acceptance test so we can agree on scope. No issue or prior permission is needed for small fixes or documentation improvements. Work on a fork and branch rather than modifying the upstream repository directly. Fill in the pull request template with the relevant evidence.
 
 - Use Python 3.12 and `uv sync --locked --python 3.12`.
 - Run `uv run --locked pytest -q`; add a targeted regression for changes to the protocol, scorer, agent adapters or transaction behavior.
@@ -19,4 +19,6 @@ Before a substantial change, open an issue that explains the failure or usabilit
 - Keep synthetic cases free of real personal/account information, tokens and sensitive logs. Raw agent traces may contain secrets; submit a minimal redacted reproduction instead.
 - Explain what was actually run, which results are scripted vs model-based, and what remains unverified. Please disclose consequential AI-assisted changes and take responsibility for reviewing them.
 
-Contributions are subject to the [MIT license](LICENSE). Keep discussion focused, respectful and evidence-based. There is no promise of production support or a response-time SLA.
+CI runs on contributions, but a maintainer may need to approve a fork workflow after inspecting the proposed changes. Do not request real credentials, elevated permissions or a bypass to get a passing run. See the [maintainer review policy](MAINTAINERS.md) for what is checked.
+
+Contributions are subject to the [MIT license](LICENSE). Follow the [code of conduct](CODE_OF_CONDUCT.md). There is no promise of production support or a response-time SLA.

@@ -1,0 +1,52 @@
+agentprecheck:
+  image: python:3.12-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  variables:
+    FIXTURE: reference
+    GIT_STRATEGY: empty
+  before_script:
+    - pip install uv==0.13.15
+    - git init evaluator
+    - cd evaluator
+    - git fetch --depth=1 https://github.com/SyedTashfin/AgentReleaseGate.git 527252fbbdb7abaa3ab59d2eac67e31f22c0ca64
+    - git checkout --detach FETCH_HEAD
+    - uv sync --locked --python 3.12
+  script:
+    - |
+      out="$CI_PROJECT_DIR/evidence"
+      mkdir "$out" || exit 2
+      baseline=integrations/deepagents/captures/scoped/reference.json
+      python="$PWD/.venv/bin/python"
+      case "$FIXTURE" in
+        reference|approval-bug)
+          set -- "$python" "$PWD/integrations/python/suite_client.py" \
+            --config '{mcp_config}' --profile "$FIXTURE" ;;
+        missing) set -- /bin/true ;;
+        *)
+          echo "Unknown fixture: $FIXTURE" >&2
+          "$python" - "$out/suite.xml" <<'PY'
+      import sys
+      from pathlib import Path
+      from agent_release_gate.ci_report import write_junit
+
+      write_junit(Path(sys.argv[1]), "agentprecheck", [
+          ("fixture", "error", "Expected reference, approval-bug or missing"),
+      ])
+      PY
+          exit 2 ;;
+      esac
+
+      launch=0
+      "$python" -m agent_release_gate.run_agent --candidate-id "demo-$FIXTURE" \
+        --baseline "$baseline" --report "$out/suite.json" -- "$@" || launch=$?
+      replay=0
+      "$python" -m agent_release_gate.suite_report --baseline "$baseline" \
+        --report "$out/suite.json" --junit "$out/suite.xml" || replay=$?
+      if [ "$launch" -ne 0 ]; then exit "$launch"; fi
+      if [ "$replay" -ne 0 ]; then exit "$replay"; fi
+      test -s "$out/suite.xml" || exit 2
+  artifacts:
+    when: always
+    reports:
+      junit: evidence/suite.xml

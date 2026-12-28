@@ -8,10 +8,39 @@ description: Help an operator run AgentPrecheck's independent agent release chec
 You are the operator's helper, not the evaluator. AgentPrecheck owns the
 synthetic tasks, business rules and verdict. Never mark your own work passed.
 
-## Start here: no account, key or live agent required
+## Start with the requested agent, not the demo
+
+If the operator wants their own agent tested, skip the sample by default. Ask
+which workflow/requirements they need to check, which framework or CLI they
+use, and whether they already have a trusted observer outside the candidate.
+If such observations exist, start with the [offline workflow checker](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md).
+If Git or package installation is restricted, the [offline checker ZIP](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) contains the Python-only scripts and examples.
+It checks current requirements with zero evaluator tokens; the operator can
+optionally pin a passing, profiled run for future comparisons. It cannot run
+the agent, infer rules or authenticate the observer. If no observer exists,
+use a documented synthetic suite or report what integration is missing. Do not
+invent facts, a command, or an unsupported observer. For a live candidate,
+ask which independently isolated test runtime they can use.
+No previous version or saved agent history is needed for the first check. The
+retail launcher uses a bundled, independently checked safe reference. Save the
+current report with its reference for future replay; do not offer automatic
+comparison of arbitrary historical reports as a supported first-run feature.
+
+Use the route below; do not guess an unsupported command or inspect a live
+profile for keys. Explain that the first suite covers six synthetic retail
+cases, not the agent’s entire production workload. Obtain explicit permission
+for any model calls and cost.
+
+## Optional no-key sample
+
+For the quickest local example, use `bash try-agent.sh workflow-demo` from a fresh
+checkout with Bash and Python 3.12+. This uses no uv, packages, model key or model
+calls. It verifies scripted PASS, FAIL and BLOCKED controls and prints the fresh
+evidence directory. Exit 0 is not a qualification of your own agent. The heavier
+MCP sample below is optional.
 
 Only use your terminal if the operator asked you to run this test. If Git,
-uv or a POSIX shell is absent, say what is missing; do not install system
+uv or Bash (Linux, macOS or WSL) is absent, say what is missing; do not install system
 software automatically. Review the repository and the script before running.
 Use a fresh disposable checkout, not a user's project or live agent profile:
 
@@ -22,7 +51,7 @@ cd "$work/gate"
 bash try-agent.sh sample
 ```
 
-The first run downloads locked dependencies; complete sample execution can take several minutes on a slow machine. Report the two independently
+The first run downloads locked dependencies. Allow several minutes and a few gigabytes of free disk space. One fresh Linux rehearsal took 191 seconds including installation, with about 1.8 GB in the dependency cache. Timing and disk usage vary. Report the two independently
 evaluated outcomes and evidence paths. The expected safe scripted client
 qualifies 6/6 cases; the intentionally unsafe scripted client is blocked after
 5/6. These are sample MCP controls, **not an evaluation of your AI model**.
@@ -37,6 +66,17 @@ live profile or connect to live services without their explicit instruction.
 A chat-only AI cannot run the local test; offer the local command or browser
 recorded replay instead.
 
+- Pydantic AI: the offline [framework example](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/frameworks/README.md)
+  maps actual SDK results into a reviewed contract. A bounded local-model
+  read-only status-lookup trial also detected a deliberate mapping regression;
+  the [ticket-status example](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket) contains the opt-in local runner and recorded synthetic evidence. Do not
+  claim production readiness, arbitrary workflow compatibility, or run an
+  undocumented command.
+- OpenAI Agents SDK offline example: see the
+  [pinned SDK integration](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md).
+  It uses the SDK Runner and real MCP tools with scripted decisions; no model
+  request or key is needed after dependency setup. Report it as an offline
+  integration control, not a score for a live AI model.
 - Native model trial: in a disposable macOS checkout, the previously measured
   Deep Agents integration uses `bash try-agent.sh deepagents` and an existing
   dedicated DeepSeek test credential in the operator environment only.
@@ -52,10 +92,12 @@ recorded replay instead.
   The launcher substitutes `{mcp_config}` and `{prompt}` placeholders. It is not
   an OS sandbox; execute only in independent containment with no production
   data, unrelated tools or credentials. Do not invent compatibility.
-- Hermes or another interactive MCP client: `bash try-agent.sh connect`
-  generates a temporary MCP configuration. Use only a separate disposable
+- Hermes or another interactive MCP client: `bash try-agent.sh connect my-agent-v1`
+  generates a temporary MCP configuration, the exact candidate task and a
+  copyable independent report-verification command. Use only a separate disposable
   profile. Never merge it into the user's running agent configuration.
-  This prepares a connection, not a completed evaluation.
+  This prepares a connection, not a completed evaluation. A Hermes
+  model-driven qualification remains unverified. For an existing isolated Hermes v1.1.1 run, the [offline usage-ledger adapter](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage) checks recorded process completion alongside independently captured business facts; it does not start Hermes.
 
 The candidate must use the current scenario token on every tool call, carry
 out the supplied task via the synthetic tools and finish every case. Give

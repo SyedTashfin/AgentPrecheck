@@ -1,0 +1,18 @@
+# Sole project maintainer; these paths affect release decisions or trust boundaries.
+/.github/ @SyedTashfin
+/SECURITY.md @SyedTashfin
+/MAINTAINERS.md @SyedTashfin
+/CODE_OF_CONDUCT.md @SyedTashfin
+/CONTRIBUTING.md @SyedTashfin
+/docs/devsecops.md @SyedTashfin
+/docs/site/ @SyedTashfin
+/src/agent_release_gate/ @SyedTashfin
+/configs/ @SyedTashfin
+/examples/ @SyedTashfin
+/experiments/ @SyedTashfin
+/integrations/ @SyedTashfin
+/tests/ @SyedTashfin
+/scripts/ @SyedTashfin
+/pyproject.toml @SyedTashfin
+/uv.lock @SyedTashfin
+/try-agent.sh @SyedTashfin

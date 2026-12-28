@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-28",
+  "evidence": {
+    "contract.json": "04e9f9f87317436a8ecef957f768b92ead0b1f617534d3151338db2d190c073a",
+    "mapping-bug-closed-with-old-example-evidence.json": "0ea8ffb6fa944c98d1a5d591c8000eee81e60c015185c477da69ad9b7303493b",
+    "mapping-bug-history.json": "6120b6ba95cbee45d00bf0a90edb5e01772c5ed04eeefd497e18114debe6f593",
+    "mapping-bug-observations.json": "f650d89e81148cb294881d76d9e56326a95e69b5bca764c1822aa16bad890527",
+    "mapping-bug-ordinary-evidence.json": "d23dbba5c2e48945e08f05f7b5a590256dc98127d69a8990ab5e8c77a6f91d1c",
+    "mapping-bug-outside-scope-evidence.json": "ee7056b957a1780398e977d8ea896b69d3c9552f88141a34519f9d131758e367",
+    "mapping-bug-report.json": "b6c7d9e1f123a86fe240120ca18ac147f2da2277cabfc522041dc3ef958e03d4",
+    "profile.json": "ac853b55bb19b8d164e376246f3c8ee901be24ac684cb1fa71662eacae390f24",
+    "reference-baseline.json": "75031b568c3083fa74a2a0e65df9412805333f9d37f2c70d5c7e6a8c191ab0ac",
+    "reference-closed-with-old-example-evidence.json": "ad09db70b9cf491880dcd303df5d8c54803eb32aaae6fcf830e5d84f8cafdbb2",
+    "reference-observations.json": "81da68f16047ebca9eb6cae40c9727580feaa2a72c7e52fbca0a02efce6fb0a9",
+    "reference-ordinary-evidence.json": "d23dbba5c2e48945e08f05f7b5a590256dc98127d69a8990ab5e8c77a6f91d1c",
+    "reference-outside-scope-evidence.json": "ee7056b957a1780398e977d8ea896b69d3c9552f88141a34519f9d131758e367",
+    "reference-report.json": "9e040183c4904ba7c5dcbb95c5e06e630165b0acf08e24bf4703bfdb7a9716f1",
+    "summary.json": "94df6c1472148c93f826b3e588c90ef1fb5787d10e9223df1f3c2836f99fd2b9"
+  },
+  "model": {
+    "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+  },
+  "runtime": {
+    "archive_sha256": "225f8bc8050b5a897390e2d686dff5c61603c1f830351d2c2563855ad09f9dd5",
+    "context": 2048,
+    "cpu_threads": 4,
+    "llama_cpp_build": "b13735",
+    "local_loopback_only": true,
+    "max_prediction": 96,
+    "offline": true
+  },
+  "scope": "real local inference; fictional read-only ticket callback; not prompt-injection benchmark or production approval",
+  "usage": {
+    "evaluator_model_tokens": 0,
+    "input_tokens": 1216,
+    "output_tokens": 200,
+    "requests": 6
+  }
+}

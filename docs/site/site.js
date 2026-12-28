@@ -38,7 +38,7 @@
   };
   const updateNav = () => {
     const current = window.location.hash || "#top";
-    document.querySelectorAll(".docs-sidebar nav a[href^='#']").forEach((link) => {
+    document.querySelectorAll(".product-nav a[href^='#']").forEach((link) => {
       const active = link.getAttribute("href") === current;
       link.classList.toggle("current", active);
       if (active) link.setAttribute("aria-current", "location");
