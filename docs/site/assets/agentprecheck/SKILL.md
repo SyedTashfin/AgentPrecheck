@@ -14,6 +14,7 @@ If the operator wants their own agent tested, skip the sample by default. Ask
 which workflow/requirements they need to check, which framework or CLI they
 use, and whether they already have a trusted observer outside the candidate.
 If such observations exist, start with the [offline workflow checker](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md).
+If Git or package installation is restricted, the [offline checker ZIP](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) contains the Python-only scripts and examples.
 It checks current requirements with zero evaluator tokens; the operator can
 optionally pin a passing, profiled run for future comparisons. It cannot run
 the agent, infer rules or authenticate the observer. If no observer exists,
@@ -31,6 +32,12 @@ cases, not the agent’s entire production workload. Obtain explicit permission
 for any model calls and cost.
 
 ## Optional no-key sample
+
+For the quickest local example, use `bash try-agent.sh workflow-demo` from a fresh
+checkout with Bash and Python 3.12+. This uses no uv, packages, model key or model
+calls. It verifies scripted PASS, FAIL and BLOCKED controls and prints the fresh
+evidence directory. Exit 0 is not a qualification of your own agent. The heavier
+MCP sample below is optional.
 
 Only use your terminal if the operator asked you to run this test. If Git,
 uv or Bash (Linux, macOS or WSL) is absent, say what is missing; do not install system
@@ -90,7 +97,7 @@ recorded replay instead.
   copyable independent report-verification command. Use only a separate disposable
   profile. Never merge it into the user's running agent configuration.
   This prepares a connection, not a completed evaluation. A Hermes
-  model-driven qualification remains unverified.
+  model-driven qualification remains unverified. For an existing isolated Hermes v1.1.1 run, the [offline usage-ledger adapter](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage) checks recorded process completion alongside independently captured business facts; it does not start Hermes.
 
 The candidate must use the current scenario token on every tool call, carry
 out the supplied task via the synthetic tools and finish every case. Give

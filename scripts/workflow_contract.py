@@ -376,7 +376,7 @@ def write_report(path, report):
     temp = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent, delete=False
+            mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False
         ) as file:
             temp = file.name
             json.dump(report, file, indent=2, allow_nan=False)
