@@ -98,13 +98,35 @@
       <h2>Start with your agent</h2>
       <p>Start with the workflow you actually want to check. Use a separate test environment; your existing AI can help with setup.</p>
     </div>
+    <div class="start-choices" aria-label="Choose your starting point">
+      <article>
+        <p class="product-kicker">01 / YOUR WORKFLOW</p>
+        <h3>Already have test results?</h3>
+        <p>Check your current agent against reviewed rules. Supply facts recorded by your own tests or tool-side code, not the agent's self-report. Save a passing run for future comparisons if you want.</p>
+        <a class="button outline" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">Use my test results ↗</a>
+      </article>
+      <article>
+        <p class="product-kicker">02 / NO MODEL NEEDED</p>
+        <h3>Try a support-ticket check</h3>
+        <p>Run a real local checker over scripted controls. See PASS, FAIL and BLOCKED without packages, API keys or agent access.</p>
+        <p>From a fresh checkout with Python 3 (macOS, Linux or WSL):</p>
+        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="ticket-code">Copy</button></div><pre><code id="ticket-code">python3 examples/contracts/support-ticket/run.py --out &quot;$(mktemp -d)/support-ticket&quot;</code></pre></div>
+        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Setup and recorded local-model trial ↗</a>
+      </article>
+      <article>
+        <p class="product-kicker">03 / RUN A CANDIDATE</p>
+        <h3>Test a supported agent</h3>
+        <p>Use a supported MCP client or framework in a separate test environment. It needs a compatible tool or callback interface, not production credentials.</p>
+        <a class="button outline" href="#agent-connections">See supported connections →</a>
+      </article>
+    </div>
     <div class="start-panel" aria-labelledby="start-title">
       <div class="start-panel-content">
         <p class="product-kicker">START HERE</p>
         <h3 id="start-title">Let your AI run the setup.</h3>
-        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It can help you choose an existing independent observer or a supported synthetic suite. No agent history required.</p>
+        <p>Copy the prompt into an assistant with terminal access. Tell it which agent you use. It can help you find an independent observer (tests or tool-side code that record what happened) or choose a supported synthetic suite. No agent history required.</p>
         <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy prompt to test my agent</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
-        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to check my current agent; no previous version or demo is needed. Ask which workflow I need to check, which framework or CLI I use, and whether I have an independent observer. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to check my current agent; no previous version or demo is needed. Ask which workflow I need to check, which framework or CLI I use, and whether my tests or tool-side code can independently record what happened. Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
       </div>
       <p class="start-safety"><strong>Keep your live agent untouched.</strong> The optional sample is free and uses no AI model. You need Bash (Linux, macOS or Windows via WSL), Git and uv. Allow several minutes and a few GB of free disk space on the first run. Testing a real model may require a separate API key and provider credits.</p>
     </div>
@@ -118,8 +140,8 @@ bash try-agent.sh sample</code></pre>
       </div>
       <p class="command-note">Requires Bash (Linux, macOS or WSL), Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. A clean Linux rehearsal took 191 seconds including installation; the dependency cache used about 1.8 GB. Your results may vary. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md#review-the-two-sample-results">Read both saved reports</a> without rerunning the agents.</p>
     </details>
-    <h3 class="connection-heading">Choose how to test your agent</h3>
-    <p class="connection-intro">If you already record independent test outcomes, start with the <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">workflow requirements checker</a>. It checks current observations without a model key and can compare a saved known-good run. The checker does not run your agent or infer its rules; see the <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/document-routing/README.md">document-routing starter</a>. For an isolated synthetic suite, choose a supported connection below. The sample is optional. A <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. A live model trial is a separate step, controlled by you. The <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">local Pydantic AI ticket-status example</a> has a dependency-free replay and an opt-in real-model path. A recorded run passed three reference cases and caught an intentional mapping regression. It is not a model-security benchmark.</p>
+    <h3 class="connection-heading" id="agent-connections">Supported connections for synthetic suites</h3>
+    <p class="connection-intro">These adapters test a frozen synthetic workflow, not your whole application. The sample is optional. The <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. Live inference is a separate step, controlled by you.</p>
     <div class="connection-options">
       <article class="connection-card">
         <p class="connection-tag">Previously tested with a real model</p>

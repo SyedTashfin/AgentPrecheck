@@ -138,9 +138,16 @@ def check_landing(page, width, artifacts):
     assert "No previous version needed." in page.locator(".intro-lead").inner_text()
     assert "Zero evaluator tokens for deterministic checks." in page.locator(".hero-note").inner_text()
     assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
-    assert page.get_by_role("link", name="workflow requirements checker").get_attribute("href").endswith("/docs/workflow-contract.md")
+    assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md")
     assert "Hermes model-driven qualification is unverified" in page.locator(".connection-card").last.inner_text()
     assert "No agent history required." in page.locator(".start-panel-content > p").last.inner_text()
+    choices = page.locator(".start-choices")
+    assert choices.locator("article").count() == 3
+    assert "tests or tool-side code" in choices.inner_text()
+    assert "python3 examples/contracts/support-ticket/run.py" in page.locator("#ticket-code").inner_text()
+    assert choices.get_by_role("link", name="See supported connections").get_attribute("href") == "#agent-connections"
+    assert choices.evaluate("e => e.offsetTop") < page.locator(".terminal-start").evaluate("e => e.offsetTop")
+
     assert "advanced, experimental workflow" in page.locator(".advanced-connect").text_content()
     assert page.locator(".report-outcome strong").inner_text() == "Release blocked"
     assert "synthetic ticket data" in page.locator(".hero-report-footer").inner_text()
