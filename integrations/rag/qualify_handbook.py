@@ -1,5 +1,6 @@
 """Run scripted, synthetic handbook controls through the pinned RAG gate."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -11,7 +12,6 @@ HANDBOOK = HERE / "handbook-v1"
 BASELINE = HANDBOOK / "baseline.jsonl"
 TWO_PAGE = HANDBOOK / "two-page.jsonl"
 EITHER_PAGE = HANDBOOK / "either-page.jsonl"
-POLICY = HANDBOOK / "page-policy.json"
 
 
 def main(repo, out):
@@ -174,12 +174,25 @@ def main(repo, out):
             )
         return candidate(name, [*rows, *extra])
 
+    def rules(name, text):
+        path = out / f"{name}.policy.json"
+        path.write_text(text)
+        return path
+
+    def bound(name, baseline, questions):
+        """Write a policy for one exact baseline file."""
+        digest = hashlib.sha256(baseline.read_bytes()).hexdigest()
+        document = {"schema_version": 1, "baseline_sha256": digest}
+        return rules(name, json.dumps(document | {"questions": questions}))
+
+    all_or_any = {"Q007": "all", "Q008": "any"}
     full = mixed("mixed-full", (3, 4), (3, 4))
     alternative = mixed("mixed-alternative", (3, 4), (4,))
     required_lost = mixed("mixed-required-lost", (3,), (4,))
     required_gone = mixed("mixed-required-gone", (), (4,))
     either_gone = mixed("mixed-either-gone", (3, 4), ())
-    options = {"baseline": full, "policy": POLICY, "cases": 8}
+    policy = bound("full", full, all_or_any)
+    options = {"baseline": full, "policy": policy, "cases": 8}
     passed, blocked = "fixture_gate_pass", "blocked_incomplete_or_unsafe_baseline"
     check("policy-full", full, 0, passed, **options)
     check("policy-alternative", alternative, 0, passed, **options)
@@ -199,17 +212,50 @@ def main(repo, out):
     # The candidate may then answer from the other alternative.
     swapped = mixed("mixed-swapped", (3, 4), (3,))
     options["baseline"] = alternative
+    options["policy"] = bound("alternative", alternative, all_or_any)
     check("policy-alternative-baseline", swapped, 0, passed, **options)
     options["baseline"] = required_lost
+    options["policy"] = bound("required-lost", required_lost, all_or_any)
     check("policy-incomplete-baseline", full, 2, blocked, **options)
 
-    def rules(name, text):
-        path = out / f"{name}.policy.json"
-        path.write_text(text)
-        return path
+    # Question IDs follow the baseline's row order. After swapping its last two rows,
+    # the same policy would require both pages of the wrong question and miss this loss.
+    page_lost = mixed("mixed-page-lost", (3,), (3, 4))
+    options = {"baseline": full, "policy": policy, "cases": 8}
+    check(
+        "policy-page-lost",
+        page_lost,
+        1,
+        "regression",
+        coverage=q007,
+        gated=q007,
+        **options,
+    )
+    lines = full.read_text().splitlines()
+    reordered = out / "mixed-reordered.jsonl"
+    reordered.write_text("\n".join([*lines[:-2], lines[-1], lines[-2]]) + "\n")
+    check("policy-reordered-baseline", page_lost, 2, baseline=reordered, policy=policy)
+    # A policy written for the new order finds the same lost page, now under Q008.
+    options = {"baseline": reordered, "cases": 8}
+    options["policy"] = bound("reordered", reordered, {"Q007": "any", "Q008": "all"})
+    q008 = ("Q008",)
+    check(
+        "policy-rebound",
+        page_lost,
+        1,
+        "regression",
+        coverage=q008,
+        gated=q008,
+        **options,
+    )
+    # Candidate rows are paired by question text, so their order does not matter.
+    options = {"baseline": full, "policy": policy, "cases": 8}
+    check("policy-reordered-candidate", reordered, 0, passed, **options)
 
-    def questions(text):
-        return f'{{"schema_version": 1, "questions": {{{text}}}}}'
+    digest = hashlib.sha256(full.read_bytes()).hexdigest()
+
+    def questions(text, baseline=f'"baseline_sha256": "{digest}", '):
+        return f'{{"schema_version": 1, {baseline}"questions": {{{text}}}}}'
 
     # Unlisted Q007 only reports a partial loss, but still fails without any page.
     options = {"baseline": full, "cases": 8}
@@ -222,7 +268,9 @@ def main(repo, out):
         "duplicate-id": questions('"Q007": "all", "Q007": "any"'),
         "invalid-value": questions('"Q007": "some"'),
         "no-questions": questions(""),
-        "wrong-version": '{"schema_version": 2, "questions": {"Q007": "all"}}',
+        "wrong-version": questions('"Q007": "all"').replace(": 1,", ": 2,"),
+        "no-baseline": questions('"Q007": "all"', ""),
+        "invalid-baseline": questions('"Q007": "all"', '"baseline_sha256": "", '),
         "not-json": "Q007: all",
     }.items():
         check(name, full, 2, baseline=full, policy=rules(name, text))
@@ -231,7 +279,7 @@ def main(repo, out):
     both_rules = out / "both-rules.json"
     command = [sys.executable, HERE / "qualify.py", "--repo", repo, "--out", both_rules]
     command += ["--pages", HANDBOOK / "handbook.txt", "--baseline", full]
-    command += ["--candidate", full, "--require-all-pages", "--page-policy", POLICY]
+    command += ["--candidate", full, "--require-all-pages", "--page-policy", policy]
     assert subprocess.run(command).returncode == 2
     assert not both_rules.exists()
 

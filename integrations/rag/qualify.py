@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import subprocess
@@ -24,6 +25,10 @@ from agent_release_gate.ci_report import write_junit
 PIN = "8318e3cec6d3aeda2ca1201d471a9d3c6dd1280d"
 MAX_INPUT = 2 * 1024 * 1024
 MODULES = {"integration.import_ragas", "integration.report"}
+
+
+class StalePagePolicy(ValueError):
+    """The page policy was written for a different baseline file."""
 
 
 def snapshot(source, target):
@@ -50,16 +55,22 @@ def run_pinned_module(root, module, args):
 
 
 def read_page_policy(path):
-    """Read {"schema_version": 1, "questions": {"Q007": "all", "Q008": "any"}}."""
+    """Read the baseline a policy is written for and its "all" or "any" per question ID.
+
+    The importer numbers questions by baseline row, so the same IDs can mean other
+    questions in another file. The policy therefore names one exact baseline.
+    """
     document, digest = load_report(path)
-    if (not isinstance(document, dict) or set(document) != {"schema_version", "questions"}
+    if (not isinstance(document, dict) or set(document) != {"schema_version", "baseline_sha256", "questions"}
             or type(document["schema_version"]) is not int or document["schema_version"] != 1):
         raise ValueError("invalid page policy")
-    questions = document["questions"]
+    baseline, questions = document["baseline_sha256"], document["questions"]
+    if not isinstance(baseline, str) or not re.fullmatch("[0-9a-f]{64}", baseline):
+        raise ValueError("invalid page policy")
     if (not isinstance(questions, dict) or not questions
             or any(value not in ("all", "any") for value in questions.values())):
         raise ValueError("invalid page policy")
-    return questions, digest
+    return questions, baseline, digest
 
 
 def evidence_coverage(bundle, required, policy=None):
@@ -99,7 +110,8 @@ def gated(coverage, field):
 
 
 def qualify(repo, baseline, candidate, pages, require_all_pages=False, page_policy=None):
-    policy, policy_hash = read_page_policy(page_policy) if page_policy else (None, None)
+    policy, policy_baseline, policy_hash = (read_page_policy(page_policy) if page_policy
+                                            else (None, None, None))
     with tempfile.TemporaryDirectory(prefix="arg-ragas-") as tmp:
         root = Path(tmp)
         # Read the exact versioned source from the repository object store,
@@ -110,6 +122,8 @@ def qualify(repo, baseline, candidate, pages, require_all_pages=False, page_poli
             tar.extractall(root, filter="data")
         hashes = {name: snapshot(path, root / name) for name, path in (
             ("baseline.jsonl", baseline), ("candidate.jsonl", candidate), ("pages.txt", pages))}
+        if policy and policy_baseline != hashes["baseline.jsonl"]:
+            raise StalePagePolicy
         imported = run_pinned_module(root, "integration.import_ragas", [
             "--baseline", root / "baseline.jsonl", "--candidate", root / "candidate.jsonl",
             "--pages", root / "pages.txt", "--output", root / "bundle.json", "--exact-match"])
@@ -156,7 +170,8 @@ def main():
                            help="Fail if the candidate misses any annotated reference page; "
                                 "the baseline must retrieve all of them")
     page_rule.add_argument("--page-policy", type=Path,
-                           help='JSON file that sets "all" or "any" for individual question IDs')
+                           help='JSON file that sets "all" or "any" for individual question IDs '
+                                "of one exact baseline")
     args = parser.parse_args()
     if os.path.lexists(args.out):
         print("BLOCKED: choose a fresh report path", file=sys.stderr)
@@ -177,8 +192,12 @@ def main():
                     raise ValueError("RAG per-case report count mismatch")
                 cases = [(case, "failure" if case in failures else "pass", "retrieval or exact-output regression") for case in sorted(ids)]
             write_junit(args.junit, "rag-release-gate", cases)
-    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError, tarfile.TarError):
-        print("BLOCKED: pinned RAG evidence could not be validated or published.", file=sys.stderr)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError, tarfile.TarError) as error:
+        if isinstance(error, StalePagePolicy):
+            print("BLOCKED: the page policy was written for a different baseline. Check its question IDs "
+                  "against this baseline, then update baseline_sha256.", file=sys.stderr)
+        else:
+            print("BLOCKED: pinned RAG evidence could not be validated or published.", file=sys.stderr)
         if args.junit:
             try:
                 write_junit(args.junit, "rag-release-gate", [("rag-suite", "error", "missing or invalid evidence")])

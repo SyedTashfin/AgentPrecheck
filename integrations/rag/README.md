@@ -77,8 +77,17 @@ Some questions need every annotated page, while others can be answered from any 
 them. Set the rule per question with `--page-policy`:
 
 ```json
-{"schema_version": 1, "questions": {"Q007": "all", "Q008": "any"}}
+{
+  "schema_version": 1,
+  "baseline_sha256": "<output of sha256sum baseline.jsonl>",
+  "questions": {"Q007": "all", "Q008": "any"}
+}
 ```
+
+Question IDs are assigned by row order in the baseline (Q001 is its first row), so a
+policy is valid for one exact baseline file. If the baseline changes in any way,
+including its row order, the gate exits 2 until you check the IDs and update
+`baseline_sha256`. Candidate rows can be in any order.
 
 - `all`: losing a reference page exits 1, and a baseline that misses one exits 2.
 - `any`: one reference page is enough, so using a different one is not a loss.
@@ -90,7 +99,7 @@ cannot be combined with `--require-all-pages`. The report shows each question's 
 `evidence_coverage`.
 
 `handbook-v1/either-page.jsonl` adds Q008, whose answer (curtain) is on both page 3 and
-page 4. These controls use `handbook-v1/page-policy.json`, which is the policy above:
+page 4. These controls use the rules above:
 
 | Control | Q007 (`all`), baseline → candidate | Q008 (`any`), baseline → candidate | Exit |
 |---|---|---|---:|
@@ -100,6 +109,9 @@ page 4. These controls use `handbook-v1/page-policy.json`, which is the policy a
 | Required page lost | 2/2 → 1/2 | 2/2 → 1/2 | 1, only Q007 fails |
 | Both alternatives lost | 2/2 → 2/2 | 2/2 → 0/2 | 1, only Q008 fails |
 | Baseline misses a required page | 1/2 → 2/2 | 1/2 → 2/2 | 2 |
+
+Swapping the last two baseline rows exits 2 with the old policy. A policy written for the
+new order reports the same lost page as before, now under Q008.
 
 These are authored examples of exact output and page retrieval. No inference or semantic judgment is involved.
 
