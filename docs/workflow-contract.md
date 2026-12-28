@@ -64,3 +64,33 @@ Run the independent observer in a separately contained test environment, store i
 ## Deliberate next steps
 
 The reviewed workflow starter and SDK examples are portable, but not universal plug-and-play. Further integrations should use each agent's supported test interface and independently observed outcomes. An opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/) may reduce custom observation work. Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.
+
+
+### Native Windows PowerShell
+
+The same starter works in a native Windows checkout with the Python launcher. Run these commands from the repository root in Windows PowerShell 5.1 or PowerShell 7. They create an isolated results directory, prepare the contract, and retain each fixture check's exit code.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$example = 'examples/contracts/document-routing'
+$work = Join-Path $env:TEMP ('agentreleasegate-contract-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $work | Out-Null
+
+py -3 scripts/workflow_starter.py `
+  --draft "$example/draft.json" `
+  --profile "$example/profile.json" `
+  --reviewed `
+  --out "$work/contract.json"
+if ($LASTEXITCODE -ne 0) { throw "workflow_starter.py failed with exit code $LASTEXITCODE" }
+
+foreach ($case in @('pass', 'fail', 'blocked')) {
+  py -3 scripts/workflow_contract.py check `
+    --contract "$work/contract.json" `
+    --observations "$example/observations-$case.json" `
+    --report "$work/$case.json"
+  $code = $LASTEXITCODE
+  Write-Output "$case exit code $code"
+}
+```
+
+Expected output is `pass exit code 0`, `fail exit code 1`, and `blocked exit code 2`. Read `$LASTEXITCODE` immediately after each native command so a nonzero result is not lost when the loop continues. Reports remain under `$work` for review. This command does not contact a model, change an agent profile, or access production credentials.
