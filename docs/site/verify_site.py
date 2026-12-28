@@ -137,10 +137,10 @@ def check_landing(page, width, artifacts):
     assert page.title() == "AgentPrecheck — Test AI agent behavior before release"
     assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://agentprecheck.syedtashfin.com/"
     assert page.locator('link[rel="apple-touch-icon"]').get_attribute("href") == "assets/apple-touch-icon.png"
-    assert page.locator("h1").inner_text() == "Find what broke after your AI agent update."
+    assert page.locator("h1").inner_text() == "Did updating your agent break it?"
     assert "clear pass, fail or blocked result" in page.locator(".intro-lead").inner_text()
     assert "No previous version needed." in page.locator(".intro-lead").inner_text()
-    assert "Zero evaluator tokens for deterministic checks." in page.locator(".hero-note").inner_text()
+    assert "Zero evaluator tokens for deterministic checks;" in page.locator(".hero-note").inner_text()
     assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
     assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md#package-observations-from-your-own-test")
     assert "does not automatically test arbitrary agents" in page.locator(".connection-card").last.inner_text()
@@ -161,7 +161,12 @@ def check_landing(page, width, artifacts):
     assert "INTERNAL SUPPORT" in page.locator(".report-id").inner_text()
     assert page.locator(".hero-report-footer a").get_attribute("href").endswith("/examples/contracts/support-ticket")
     assert not page.locator("#install-code").is_visible()
-    assert page.locator("#replay").evaluate("(e) => e.offsetTop") < page.locator("#connect").evaluate("(e) => e.offsetTop")
+    assert page.locator("#connect").evaluate("(e) => e.offsetTop") < page.locator("#replay").evaluate("(e) => e.offsetTop")
+    assert page.locator(".result-preview").get_by_text("PASS", exact=True).is_visible()
+    assert page.locator(".result-preview").get_by_text("FAIL", exact=True).is_visible()
+    assert page.locator(".result-preview").get_by_text("BLOCKED", exact=True).is_visible()
+    assert page.locator('.hero-copy [data-copy="skill-prompt"]').evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")
+    assert page.locator("#copy-next").inner_text().startswith("Paste into your AI assistant")
     assert page.locator(".brand").get_attribute("aria-label") == "AgentPrecheck home"
     assert page.get_by_role("navigation").get_by_role("link", name="Docs").is_visible()
     assert "Bash" in page.locator(".start-safety").inner_text()
@@ -172,6 +177,8 @@ def check_landing(page, width, artifacts):
     assert "Ask which agent I use and what behavior I want to check." in page.locator("#skill-prompt").text_content()
     assert "do not invent compatibility" in page.locator("#skill-prompt").text_content()
     copy_prompt = page.locator('[data-copy="skill-prompt"]')
+    if artifacts:
+        page.screenshot(path=str(artifacts / f"first-view-{width}.png"), full_page=False)
     copy_prompt.focus()
     page.keyboard.press("Enter")
     expect(copy_prompt).to_have_text("Selected")
@@ -182,6 +189,11 @@ def check_landing(page, width, artifacts):
     check_width(page, width, "selected prompt")
     page.locator(".prompt-details summary").click()
     assert not page.locator("#skill-prompt").is_visible()
+    page.evaluate("window.allowCopy = true")
+    copy_prompt.press("Enter")
+    expect(copy_prompt).to_have_text("Copied")
+    assert page.evaluate("window.attemptedCopy") == prompt.text_content()
+    page.evaluate("window.allowCopy = false")
     assert "bash try-agent.sh claude-code" in page.locator("#claude-code").inner_text()
     with page.expect_download() as downloaded_skill:
         page.get_by_role("link", name="Download skill").click()
@@ -263,7 +275,7 @@ def check_replay(page, width, artifacts):
         page.screenshot(path=str(artifacts / "landing-full.png"), full_page=True)
         page.locator("#replay").screenshot(path=str(artifacts / "replay-desktop.png"))
     # Primary connection CTA and home nav are keyboard accessible.
-    page.get_by_role("link", name="Start a check").focus()
+    page.get_by_role("link", name="Set up manually").focus()
     page.keyboard.press("Enter")
     assert page.evaluate("location.hash") == "#connect"
     page.locator(".brand").click()

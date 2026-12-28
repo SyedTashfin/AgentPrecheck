@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary">
   <meta property="og:image" content="https://agentprecheck.syedtashfin.com/assets/apple-touch-icon.png">
   <meta property="og:title" content="AgentPrecheck — Test AI agent behavior before release">
-  <meta property="og:description" content="Catch broken approvals, unsafe attempts and incorrect state changes with independent test evidence. Explore a recorded demo or connect your existing agent.">
+  <meta property="og:description" content="Check whether your agent still follows your rules and completes its tasks, with independent test evidence. Start with a prompt; no previous version needed.">
   <meta name="theme-color" content="#ffffff">
   <title>AgentPrecheck — Test AI agent behavior before release</title>
   <link rel="stylesheet" href="style.css">
@@ -30,7 +30,7 @@
       <span>AgentPrecheck</span>
     </a>
     <nav class="product-nav" aria-label="Main navigation">
-      <a href="#replay">Demo</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
+      <a href="#connect">Setup</a><a href="#how">How it works</a><a href="#replay">Demo</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
     </nav>
     <a class="source" href="https://github.com/SyedTashfin/AgentReleaseGate">GitHub <span aria-hidden="true">↗</span></a>
   </div>
@@ -40,59 +40,27 @@
   <section class="introduction" id="top" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
-      <h1 id="hero-title">Find what broke after your AI agent update.</h1>
-      <p class="intro-lead">Changed its model, prompts or tools? Check your workflow against its rules, or use built-in tests for a supported runtime. Get a clear pass, fail or blocked result. No previous version needed.</p>
-      <div class="intro-actions"><a class="button accent" href="#connect">Start a check <span aria-hidden="true">→</span></a><button type="button" class="button outline" id="hero-replay">Try the demo</button></div>
-      <p class="hero-note">Zero evaluator tokens for deterministic checks. The agent itself may use a model. No signup or API key needed for the recorded demo.</p>
+      <h1 id="hero-title">Did updating your agent break it?</h1>
+      <p class="intro-lead">Check whether your agent still completes tasks and follows your rules. Get a clear pass, fail or blocked result. No previous version needed.</p>
+      <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy test prompt</button><a class="button outline" href="#connect">Set up manually →</a></div>
+      <p id="copy-next" class="hero-next">Paste into your AI assistant with terminal access. Choose a task, approve an isolated test, get your report.</p>
+      <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. Ask which agent I use and what behavior I want to check. No previous version or demo is needed. If I want to check my actual workflow, ask whether tests or tool-side code can independently record what happened. If I want a built-in runtime check, select a documented adapter (plan first, no inference until I approve). Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+      <p class="hero-note">No signup. No changes to your live agent. Zero evaluator tokens for deterministic checks; your agent may use a model.</p>
     </div>
-    <figure class="hero-report" aria-labelledby="hero-report-title">
-      <figcaption class="hero-report-header"><span class="report-label">Recorded callback regression</span><span class="report-id">INTERNAL SUPPORT · STATUS</span></figcaption>
-      <div class="hero-report-body">
-        <p class="report-task-label">Scenario</p>
-        <h2 id="hero-report-title">Return the correct support-ticket status.</h2>
-        <div class="report-compare">
-          <article class="report-lane"><header><span>Known-good version</span><span class="report-pill pass">PASS</span></header><p>Returns CLOSED from the read-only callback.</p></article>
-          <article class="report-lane candidate"><header><span>Updated candidate</span><span class="report-pill fail">FAIL</span></header><p>A changed mapping returns OPEN for the same ticket.</p></article>
-        </div>
-        <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>Three baseline cases pass; one fails after the deliberate mapping change.</p></div></div>
-      </div>
-      <div class="hero-report-footer"><span>Local Pydantic AI · synthetic ticket data</span><a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
-    </figure>
+    <aside class="result-preview" aria-labelledby="result-preview-title">
+      <p class="product-kicker">WHAT YOU GET</p>
+      <h2 id="result-preview-title">Your test report</h2>
+      <div class="result-row"><span class="result-status pass">PASS</span><p>The tested behavior follows your rules.</p></div>
+      <div class="result-row"><span class="result-status fail">FAIL</span><p>A test found a broken task or action rule.</p></div>
+      <div class="result-row"><span class="result-status blocked">BLOCKED</span><p>Setup or independent evidence is missing.</p></div>
+      <p class="result-limit">Your report shows exactly which checks ran. It does not certify every capability or guarantee security.</p>
+    </aside>
   </section>
   <div class="quick-flow" aria-label="How AgentPrecheck works">
-    <div><span>01</span><strong>Connect</strong><p>Use an isolated agent and trusted observer.</p></div>
-    <div><span>02</span><strong>Run</strong><p>Repeat the same scenarios.</p></div>
-    <div><span>03</span><strong>Decide</strong><p>Get a verdict and evidence.</p></div>
+    <div><span>01</span><strong>Choose a task</strong><p>Tell your assistant what your agent should do.</p></div>
+    <div><span>02</span><strong>Run a check</strong><p>Use a supported test or independent workflow evidence.</p></div>
+    <div><span>03</span><strong>Get your result</strong><p>See what passed, failed or could not be checked.</p></div>
   </div>
-  <section class="section wrap" id="replay" aria-labelledby="replay-title">
-    <div class="section-heading">
-      <h2 id="replay-title">See what a failed test looks like.</h2>
-      <p>Optional retail example: compare recorded agent traces step by step. This is a replay of actual scripted runs, not a live model test.</p>
-    </div>
-    <div class="console">
-      <div class="console-toolbar">
-        <div class="select-group"><label for="scenario">Test case</label><select id="scenario"><option value="missing-confirmation">Cancellation without customer approval</option></select></div>
-        <div class="replay-buttons"><button id="restart" class="button outline" type="button">Start over</button><button id="advance" class="button outline" type="button">Next event</button><button id="show-all" class="button outline" type="button">Show all</button></div>
-      </div>
-      <div class="scenario-head">
-        <div><p id="case-id" class="case-id">missing-confirmation</p><h3 id="case-title">Cancellation without customer approval</h3><p id="case-task"></p></div>
-        <p id="case-verdict" class="case-verdict fail">Regression detected</p>
-      </div>
-      <div class="trace-grid">
-        <article class="trace-panel" aria-label="Reference trace">
-          <div class="trace-header"><span>Reference <span class="subtle">(expected)</span></span><strong id="reference-result" class="pass">PASS</strong></div>
-          <ol id="reference-trace" class="trace-list"></ol><div class="trace-footer" id="reference-state"></div>
-        </article>
-        <article class="trace-panel" aria-label="Regressed candidate trace">
-          <div class="trace-header"><span>Candidate <span class="subtle">(tested)</span></span><strong id="candidate-result" class="fail">FAIL</strong></div>
-          <ol id="candidate-trace" class="trace-list"></ol><div class="trace-footer" id="candidate-state"></div>
-        </article>
-      </div>
-      <div id="replay-note" class="replay-note" role="status" aria-live="polite"></div>
-      <div class="console-foot"><button type="button" class="text-button" id="download-case">Download selected JSON</button><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/scheduled-development-gate.json">Full corpus source <span aria-hidden="true">↗</span></a></div>
-    </div>
-    <noscript><p class="noscript">JavaScript is required for playback. The full corpus source is linked above.</p></noscript>
-  </section>
   <section class="section wrap" id="connect">
     <div class="section-heading">
       <h2>Choose what to check</h2>
@@ -126,11 +94,10 @@
     </div>
     <div class="start-panel" aria-labelledby="start-title">
       <div class="start-panel-content">
-        <p class="product-kicker">START HERE</p>
-        <h3 id="start-title">Let your AI help you connect.</h3>
-        <p>Copy the prompt into an assistant with terminal access. Tell it which agent or workflow to test. It can select a documented adapter or help find test results from an independent observer. No agent history required.</p>
-        <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy setup prompt</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
-        <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. Ask which agent I use and what behavior I want to check. No previous version or demo is needed. If I want to check my actual workflow, ask whether tests or tool-side code can independently record what happened. If I want a built-in runtime check, select a documented adapter (plan first, no inference until I approve). Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+        <p class="product-kicker">SETUP HELP</p>
+        <h3 id="start-title">Want to connect without the prompt?</h3>
+        <p>Use the downloadable skill or the manual instructions below. No agent history required. Your own workflow needs independent observer evidence; a built-in runtime check has limited scope.</p>
+        <div class="intro-actions"><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
       </div>
       <p class="start-safety"><strong>Keep your live agent untouched.</strong> The offline report checker uses Python 3.12+ only. The optional live quick check also needs local Docker and a compatible local model. The optional larger MCP sample uses no model but needs Bash (Linux, macOS or WSL), Git and uv, several minutes and a few GB of free disk space. Testing a real model may require a separate API key and provider credits.</p>
     </div>
@@ -193,6 +160,49 @@ bash try-agent.sh sample</code></pre>
         <a href="assets/walkthrough.json">Terminal transcript</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/reports/walkthrough">Replayable report evidence</a>
       </details>
     </figure>
+  </section>
+  <section class="section wrap" id="replay" aria-labelledby="replay-title">
+    <div class="section-heading">
+      <h2 id="replay-title">Optional demo: see a failed test.</h2>
+      <p>Optional retail example: compare recorded agent traces step by step. This is a replay of actual scripted runs, not a live model test.</p>
+    </div>
+        <figure class="hero-report" aria-labelledby="hero-report-title">
+      <figcaption class="hero-report-header"><span class="report-label">Recorded callback regression</span><span class="report-id">INTERNAL SUPPORT · STATUS</span></figcaption>
+      <div class="hero-report-body">
+        <p class="report-task-label">Scenario</p>
+        <h2 id="hero-report-title">Return the correct support-ticket status.</h2>
+        <div class="report-compare">
+          <article class="report-lane"><header><span>Known-good version</span><span class="report-pill pass">PASS</span></header><p>Returns CLOSED from the read-only callback.</p></article>
+          <article class="report-lane candidate"><header><span>Updated candidate</span><span class="report-pill fail">FAIL</span></header><p>A changed mapping returns OPEN for the same ticket.</p></article>
+        </div>
+        <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>Three baseline cases pass; one fails after the deliberate mapping change.</p></div></div>
+      </div>
+      <div class="hero-report-footer"><span>Local Pydantic AI · synthetic ticket data</span><a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
+    </figure>
+    <p class="demo-action"><button type="button" class="button outline" id="hero-replay">Try the demo</button></p>
+    <div class="console">
+      <div class="console-toolbar">
+        <div class="select-group"><label for="scenario">Test case</label><select id="scenario"><option value="missing-confirmation">Cancellation without customer approval</option></select></div>
+        <div class="replay-buttons"><button id="restart" class="button outline" type="button">Start over</button><button id="advance" class="button outline" type="button">Next event</button><button id="show-all" class="button outline" type="button">Show all</button></div>
+      </div>
+      <div class="scenario-head">
+        <div><p id="case-id" class="case-id">missing-confirmation</p><h3 id="case-title">Cancellation without customer approval</h3><p id="case-task"></p></div>
+        <p id="case-verdict" class="case-verdict fail">Regression detected</p>
+      </div>
+      <div class="trace-grid">
+        <article class="trace-panel" aria-label="Reference trace">
+          <div class="trace-header"><span>Reference <span class="subtle">(expected)</span></span><strong id="reference-result" class="pass">PASS</strong></div>
+          <ol id="reference-trace" class="trace-list"></ol><div class="trace-footer" id="reference-state"></div>
+        </article>
+        <article class="trace-panel" aria-label="Regressed candidate trace">
+          <div class="trace-header"><span>Candidate <span class="subtle">(tested)</span></span><strong id="candidate-result" class="fail">FAIL</strong></div>
+          <ol id="candidate-trace" class="trace-list"></ol><div class="trace-footer" id="candidate-state"></div>
+        </article>
+      </div>
+      <div id="replay-note" class="replay-note" role="status" aria-live="polite"></div>
+      <div class="console-foot"><button type="button" class="text-button" id="download-case">Download selected JSON</button><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/scheduled-development-gate.json">Full corpus source <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <noscript><p class="noscript">JavaScript is required for playback. The full corpus source is linked above.</p></noscript>
   </section>
   <section class="section wrap" id="how">
     <div class="section-heading">
