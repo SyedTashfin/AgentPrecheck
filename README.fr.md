@@ -26,6 +26,7 @@ Choisissez la méthode adaptée à votre usage :
 
 - **Vérifier votre propre processus :** [démarrage rapide en français](docs/workflow-contract.fr.md) et [exemple de tri de documents](examples/contracts/document-routing/README.md), à partir d’un contrat revu et de faits observés séparément. Ni clé de modèle ni installation de dépendances pour ce vérificateur. [Référence enregistrée facultative](docs/workflow-contract.md#optional-last-known-good-baseline).
 
+- **Adapter un exemple complet :** le [guide de routage des incidents (anglais)](examples/contracts/incident-routing/README.md) montre le candidat scénarisé, l’observateur indépendant, les exigences et la référence figée. Exécution depuis le ZIP avec Python uniquement.
 - **Démo dans le navigateur :** rejouez 12 cas enregistrés sans installation ni clé API.
 - **Vous utilisez déjà un agent doté d'un terminal ?** Chargez le [skill AgentPrecheck](docs/site/assets/agentprecheck/SKILL.md). Il peut exécuter l'exemple scénarisé et vous guider pour tester un agent candidat distinct sans toucher à votre profil courant.
 - **Exécution locale :** installez Git et [uv](https://docs.astral.sh/uv/getting-started/installation/), puis exécutez ces commandes dans un nouveau répertoire.

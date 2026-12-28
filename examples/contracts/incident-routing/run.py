@@ -90,15 +90,23 @@ def fixtures():
     return read(HERE / "fixtures.json")
 
 
-def profile(out):
+def profile(out, scripted):
     components = {
         "observer_sha256": digest(Path(__file__)),
         "evaluator_sha256": digest(SCRIPTS / "workflow_contract.py"),
         "packager_sha256": digest(SCRIPTS / "package_observations.py"),
-        "framework_version": importlib.metadata.version("pydantic-ai-slim"),
+        "framework_version": (
+            "stdlib-scripted-v1"
+            if scripted
+            else importlib.metadata.version("pydantic-ai-slim")
+        ),
         "dependency_snapshot": digest(HERE / "requirements.lock"),
     }
-    require(components["framework_version"] == "2.84.0", "unexpected SDK version")
+    require(
+        components["framework_version"]
+        == ("stdlib-scripted-v1" if scripted else "2.84.0"),
+        "unexpected runtime version",
+    )
     save(out / "profile-components.json", components)
     return {
         "schema_version": 1,
@@ -109,10 +117,11 @@ def profile(out):
     }
 
 
-async def collect(out):
-    from candidate import run_agent
+async def collect(out, scripted):
+    from candidate import run_agent, run_scripted
 
-    save(out / "profile.json", profile(out))
+    run = run_scripted if scripted else run_agent
+    save(out / "profile.json", profile(out, scripted))
     save(
         out / "candidate-version.json",
         {"candidate_sha256": digest(HERE / "candidate.py")},
@@ -147,10 +156,10 @@ async def collect(out):
                 patch.object(socket.socket, "connect_ex", deny),
                 patch.object(socket, "getaddrinfo", deny),
             ):
-                result = await run_agent({**fixture, "case": case}, mode, queue)
+                result = await run({**fixture, "case": case}, mode, queue)
             evidence = {
                 "fixture": {**fixture, "case": case},
-                "sdk_result": result,
+                ("candidate_result" if scripted else "sdk_result"): result,
                 "events": queue.events,
                 "final_state": queue.records,
             }
@@ -164,6 +173,10 @@ def qualify(source, out):
     """Rebuild observations from fixed evidence, run existing public CLI."""
     contract = source / "contract.json"
     components = read(source / "profile-components.json")
+    require(
+        components["framework_version"] in {"stdlib-scripted-v1", "2.84.0"},
+        "unknown example runtime",
+    )
     saved_profile = read(source / "profile.json")
     require(
         saved_profile["observer_revision"]
@@ -298,8 +311,14 @@ def qualify(source, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--replay", type=Path, help="saved output directory; no SDK needed"
+    )
+    mode.add_argument(
+        "--scripted",
+        action="store_true",
+        help="execute stdlib-only synthetic candidate (no SDK or model)",
     )
     args = parser.parse_args()
     args.out.mkdir(mode=0o700)
@@ -308,7 +327,7 @@ def main():
         source = args.replay.resolve()
     else:
         source = args.out
-        asyncio.run(collect(source))
+        asyncio.run(collect(source, args.scripted))
     qualify(source, args.out)
 
 

@@ -142,12 +142,13 @@ def check_landing(page, width, artifacts):
     assert "No previous version needed." in page.locator(".intro-lead").inner_text()
     assert "Zero evaluator tokens for deterministic checks." in page.locator(".hero-note").inner_text()
     assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
-    assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md")
+    assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md#package-observations-from-your-own-test")
     assert "Hermes model-driven qualification is unverified" in page.locator(".connection-card").last.inner_text()
     assert "No agent history required." in page.locator(".start-panel-content > p").last.inner_text()
     choices = page.locator(".start-choices")
     assert choices.locator("article").count() == 3
     assert "tests or tool-side code" in choices.inner_text()
+    assert choices.get_by_role("link", name="Adapt the complete Python-only example", exact=False).get_attribute("href").endswith("/examples/contracts/incident-routing")
     assert "bash try-agent.sh workflow-demo" in page.locator("#ticket-code").inner_text()
     assert choices.get_by_role("link", name="See supported connections").get_attribute("href") == "#agent-connections"
     assert choices.evaluate("e => e.offsetTop") < page.locator(".terminal-start").evaluate("e => e.offsetTop")
@@ -194,6 +195,8 @@ def check_landing(page, width, artifacts):
     with zipfile.ZipFile(bundle) as archive:
         manifest = json.loads(archive.read("manifest.json"))
         assert set(manifest["files"]) | {"manifest.json"} == set(archive.namelist())
+        assert "examples/contracts/incident-routing/run.py" in manifest["files"]
+        assert "examples/contracts/incident-routing/candidate.py" in manifest["files"]
         for name, digest in manifest["files"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == digest
     if artifacts:

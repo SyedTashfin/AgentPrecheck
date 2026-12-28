@@ -18,7 +18,7 @@ If Git or package installation is restricted, the [offline checker ZIP](https://
 It checks current requirements with zero evaluator tokens; the operator can
 optionally pin a passing, profiled run for future comparisons. It cannot run
 the agent, infer rules or authenticate the observer. If no observer exists,
-use a documented synthetic suite or report what integration is missing. Do not
+use the [adaptable incident-routing walkthrough](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/incident-routing) (Python-only scripted candidate, independent service observer, and pinned baseline), a documented synthetic suite, or report what integration is missing. Do not
 invent facts, a command, or an unsupported observer. For a live candidate,
 ask which independently isolated test runtime they can use.
 No previous version or saved agent history is needed for the first check. The

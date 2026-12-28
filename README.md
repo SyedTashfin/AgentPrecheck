@@ -22,9 +22,10 @@ Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI and in
 
 Choose the path that fits how you work:
 
-- **Check your existing workflow:** use the [document-routing starter](examples/contracts/document-routing/README.md) with a reviewed contract and separately observed facts. No model key or dependency installation for this checker. [Optional saved baseline](docs/workflow-contract.md#optional-last-known-good-baseline).
+- **Check your existing workflow:** start with the [recorded-workflow guide](docs/workflow-contract.md#package-observations-from-your-own-test) and its one-command check, or use the [document-routing starter](examples/contracts/document-routing/README.md) with a reviewed contract and separately observed facts. No model key or dependency installation for this checker. [Optional saved baseline](docs/workflow-contract.md#optional-last-known-good-baseline).
 
 - **Download the offline checker:** [ZIP from the product site](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) (Python 3.12+, no package installation).
+- **Adapt a complete example:** the [incident-routing walkthrough](examples/contracts/incident-routing/README.md) shows a separate scripted candidate, independent observer, reviewed requirements and a pinned baseline. Runs from the ZIP with Python only.
 - **Try the local checker:** from a fresh checkout with Bash and Python 3.12+, run `bash try-agent.sh workflow-demo`. No uv, package downloads or model calls. The scripted ticket controls show PASS, FAIL and BLOCKED, then print the fresh evidence directory.
 - **Browser demo:** replay 12 recorded cases without installation or an API key.
 - **Already have an agent with a terminal?** Give it the [AgentPrecheck skill](docs/site/assets/agentprecheck/SKILL.md). It can guide you directly through testing a supported separate candidate without touching your live profile. The scripted sample is optional.

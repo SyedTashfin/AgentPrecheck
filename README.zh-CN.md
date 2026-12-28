@@ -26,6 +26,7 @@ AgentPrecheck 对当前智能体的业务流程进行独立检查，也适用于
 
 - **检查自有工作流：** 使用[文档分类入门示例](examples/contracts/document-routing/README.md)，结合已审阅的契约和独立观测事实。该检查器无需模型密钥或安装依赖。[可选保存基线](docs/workflow-contract.md#optional-last-known-good-baseline)。
 
+- **改用完整示例：** [事件路由指南（英文）](examples/contracts/incident-routing/README.md) 展示脚本候选、独立观察器、已审阅的要求和固定基线。解压 ZIP 后仅需 Python 即可运行。
 - **浏览器演示：** 无需安装或 API 密钥，即可回放 12 个已记录的案例。
 - **已有可操作终端的智能体？** 将 [AgentPrecheck Skill](docs/site/assets/agentprecheck/SKILL.md) 交给它。它可以运行脚本示例，引导你测试一个独立的候选智能体，而不修改日常使用的配置。
 - **在本地运行：** 安装 Git 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，在新目录中执行以下命令。

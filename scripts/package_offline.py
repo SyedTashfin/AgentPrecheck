@@ -24,6 +24,12 @@ FILES = {
         f"examples/contracts/{name}": f"examples/contracts/{name}"
         for name in (
             "support-ticket/run.py",
+            "incident-routing/README.md",
+            "incident-routing/candidate.py",
+            "incident-routing/draft.json",
+            "incident-routing/fixtures.json",
+            "incident-routing/requirements.lock",
+            "incident-routing/run.py",
             "observer-packaging/record.py",
             "observer-packaging/README.md",
             "hermes-usage/prepare_demo.py",

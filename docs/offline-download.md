@@ -2,10 +2,27 @@
 
 Check your existing workflow results against reviewed requirements or compare
 with a saved passing reference. This bundle contains only the Python standard
-library checker, observer packager, starter, offline Hermes usage-ledger adapter and small synthetic examples. It
-requires Python 3.12+, not Git, uv, an API key, or a model download.
+library checker, observer packager, starter, offline Hermes usage-ledger adapter
+and small synthetic examples. It requires Python 3.12+, not Git, uv, an API key, or a model download.
 
-## See the checker work
+## Start from a complete, adaptable example
+
+Extract the ZIP into a new directory. Using Python 3.12+, run:
+
+```sh
+python3 examples/contracts/incident-routing/run.py --scripted --out incident-run
+```
+
+The fictional incident-routing workflow runs an actual local scripted candidate
+against a test-owned in-memory queue. It demonstrates a passing run, a wrong
+queue regression, missing evidence, and a pinned passing baseline. The
+[example walkthrough](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/incident-routing) (also included at
+`examples/contracts/incident-routing/README.md`) shows the
+separate candidate, fixtures and observer, how to adapt them, and exactly how
+to inspect the local evidence. This exercise needs no SDK or model; it does not
+qualify your own agent.
+
+## See the support-ticket checker work
 
 Extract the ZIP into a new directory and open a terminal there. Run:
 
@@ -48,9 +65,21 @@ python3 scripts/workflow_contract.py check --contract contract.json --observatio
 
 Exit 0 = all specified assertions passed, 1 = at least one failed, 2 = evidence
 missing/blocked/invalid. Save a passing observation and its reviewed profile
-and contract; `pin-baseline --help` and `check --help` show how to compare
-future runs. Do not overwrite or silently promote a baseline. Evidence integrity
-can be re-verified against separately retained digests with
+and contract. Once independently reviewed, pin it deliberately:
+
+```sh
+python3 scripts/workflow_contract.py pin-baseline --contract contract.json \
+  --observations precheck-v2/observations.json --baseline known-good.json
+```
+
+For the next candidate, rerun the documented one-command check with its new
+results/evidence, a new candidate ID/output directory and both
+`--baseline known-good.json --baseline-observations precheck-v2/observations.json`.
+Do not overwrite or silently promote a baseline. Failed reports show case IDs,
+field names, operators and evidence hashes but not raw values. Find the case's
+`evidence_file` in your `results.json`, open that retained redacted evidence
+locally and compare the fact with its expected value in the reviewed contract.
+Evidence integrity can be re-verified against separately retained digests with
 `python3 scripts/package_observations.py --verify-existing` (see `--help`).
 
 Use the same commands as required CI checks; preserve evidence securely. The

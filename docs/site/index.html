@@ -103,7 +103,8 @@
         <p class="product-kicker">01 / YOUR WORKFLOW</p>
         <h3>Already have test results?</h3>
         <p>Check your current agent against reviewed rules. Supply facts recorded by your own tests or tool-side code, not the agent's self-report. Save a passing run for future comparisons if you want.</p>
-        <a class="button outline" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">Use my test results ↗</a>
+        <a class="button outline" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Use my test results ↗</a>
+        <p><a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/incident-routing">Adapt the complete Python-only example ↗</a></p>
         <p><a href="assets/agentprecheck/offline-checker.zip" download>Download the offline checker (.zip)</a> · <a href="assets/agentprecheck/offline-checker.sha256" download>SHA-256</a></p>
       </article>
       <article>
@@ -129,7 +130,7 @@
         <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy prompt to test my agent</button><a class="button outline" href="assets/agentprecheck/SKILL.md" download="SKILL.md">Download skill</a></div>
         <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. I want to check my current agent; no previous version or demo is needed. Ask which workflow I need to check, which framework or CLI I use, and whether my tests or tool-side code can independently record what happened. Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
       </div>
-      <p class="start-safety"><strong>Keep your live agent untouched.</strong> The optional sample is free and uses no AI model. You need Bash (Linux, macOS or Windows via WSL), Git and uv. Allow several minutes and a few GB of free disk space on the first run. Testing a real model may require a separate API key and provider credits.</p>
+      <p class="start-safety"><strong>Keep your live agent untouched.</strong> The offline ZIP uses Python 3.12+ only. The optional larger MCP sample uses no model but needs Bash (Linux, macOS or WSL), Git and uv, several minutes and a few GB of free disk space. Testing a real model may require a separate API key and provider credits.</p>
     </div>
     <details class="terminal-start">
       <summary class="first-command-title">Run the no-key sample yourself</summary>

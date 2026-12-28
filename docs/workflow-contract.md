@@ -13,14 +13,14 @@ An agent update should be judged against the application's intended behavior, no
 
 ## Setup once, check repeatedly
 
-For a short guided starting point, use the [document-routing starter](../examples/contracts/document-routing/README.md). It prepares a contract from reviewed data-only draft and profile files, then checks separately supplied observations. It does not run an agent or verify that the operator actually reviewed the draft.
+For an end-to-end editable [incident-routing example](../examples/contracts/incident-routing/README.md), run the dependency-free `--scripted` mode to observe actual queue state, pin a passing reference, and detect a regression. If you already have recorded facts, use the [document-routing starter](../examples/contracts/document-routing/README.md). It prepares a contract from reviewed data-only draft and profile files, then checks separately supplied observations. It does not run an agent or verify that the operator actually reviewed the draft.
 
 Define and review a versioned JSON contract with workflow identifier and case IDs; each case specifies expected assertions on scalar observation fields. See the [OpsPilot contract](../examples/contracts/opspilot/contract.json). Checks support strict typed `eq`, numeric `gte` and `lte`. No dynamic expressions or hidden execution.
 
 An operator-trusted observer produces a JSON envelope with schema_version 1, workflow, candidate_id, cases. Each complete case contains id, status "observed", evidence_sha256 (digest of the actual local evidence), and observed (exact fields named by that case's assertions). Each explicitly incomplete case contains id, status "blocked", and reason_code. The observer must retain the evidence bytes for review. The generic CLI records a digest but cannot authenticate the original evidence or the observer. Candidate version labels are operator-supplied, not code/model attestations. A missing case is invalid rather than a completed check.
 
 ```bash
-# Python 3.12 recommended; no uv sync or model/provider calls for this CLI.
+# Python 3.12+ supported for the offline checker; no uv sync or model/provider calls for this CLI.
 python3 scripts/workflow_contract.py check --contract contract.json \
   --observations v1.json --report v1-report.json
 python3 scripts/workflow_contract.py compare --contract contract.json \
@@ -37,7 +37,11 @@ case counts, failed assertions, evidence digests and any comparison changes.
 The JSON report is still required and is never overwritten; exit codes are
 unchanged. This option does not load or trust saved verdicts, call a model or
 show raw observed or expected values. Case IDs, field names, reason codes and
-digests are operator metadata: keep them free of sensitive information.
+digests are operator metadata: keep them free of sensitive information. To
+investigate a failed field, use the corresponding case in your local
+`results.json` to locate the retained `evidence_file`, then compare the
+observed fact with the reviewed contract. See the observer guide for
+re-verifying the exact retained bytes. Do not expose raw values in CI logs.
 
 ## Optional last-known-good baseline
 
@@ -77,7 +81,7 @@ For repeated checks, the offline `check_recorded_workflow.py` entry point packag
 python3 scripts/check_recorded_workflow.py --contract contract.json \
   --profile profile.json --results results.json --evidence-dir evidence \
   --candidate-id candidate-v2 --trusted-observer --out-dir precheck-v2
-````
+```
 
 The output directory must be new. This is equivalent to packaging and checking separately; an invalid package exits 2 without a qualification report. Use both optional baseline flags together for a pinned comparison and a new candidate ID distinct from the baseline. It does not collect agent events on your behalf.
 
@@ -97,7 +101,7 @@ $example = 'examples/contracts/document-routing'
 $work = Join-Path $env:TEMP ('agentreleasegate-contract-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $work | Out-Null
 
-py -3 scripts/workflow_starter.py `
+py -3.12 scripts/workflow_starter.py `
   --draft "$example/draft.json" `
   --profile "$example/profile.json" `
   --reviewed `
@@ -105,7 +109,7 @@ py -3 scripts/workflow_starter.py `
 if ($LASTEXITCODE -ne 0) { throw "workflow_starter.py failed with exit code $LASTEXITCODE" }
 
 foreach ($case in @('pass', 'fail', 'blocked')) {
-  py -3 scripts/workflow_contract.py check `
+  py -3.12 scripts/workflow_contract.py check `
     --contract "$work/contract.json" `
     --observations "$example/observations-$case.json" `
     --report "$work/$case.json"

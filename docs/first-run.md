@@ -2,7 +2,9 @@
 
 AgentPrecheck (formerly Agent Release Gate) helps find what broke after an agent update. Check current requirements first, then compare against a saved known-good run if available. A fixture verdict is not a production safety guarantee.
 
-**Already have independent test observations?** Start with the [document-routing starter](../examples/contracts/document-routing/README.md). Review a contract, check current observations, and optionally pin a passing baseline for later updates. This checker needs no model key or additional evaluator tokens, but it does not run your agent or collect evidence for you. An independent observer and meaningful test requirements are prerequisites.
+**Already have independent test observations?** Start with the [one-command recorded-workflow check](workflow-contract.md#package-observations-from-your-own-test) or the [document-routing starter](../examples/contracts/document-routing/README.md). Review a contract, check current observations, and optionally pin a passing baseline for later updates. This checker needs no model key or additional evaluator tokens, but it does not run your agent or collect evidence for you. An independent observer and meaningful test requirements are prerequisites.
+
+**Want an adaptable non-retail workflow?** Run the [incident-routing example](../examples/contracts/incident-routing/README.md) from the offline ZIP using only Python 3.12+. It shows a separate synthetic candidate, observer, failing regression, and pinned baseline.
 
 **Want a simple non-retail example first?** Run `bash try-agent.sh workflow-demo` from a fresh checkout with Bash and Python 3.12+. It exercises PASS, FAIL and BLOCKED without uv, packages or model calls, and prints a fresh temporary evidence directory. Exit 0 means the scripted controls behaved as expected, not that any real agent qualified. The [ticket-status example](../examples/contracts/support-ticket/README.md) also has an opt-in real local-model path and captured evidence.
 
