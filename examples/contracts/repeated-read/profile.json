@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "workflow": "repeated-read-support",
+  "fixture_revision": "synthetic-repeat-v1",
+  "observer_revision": "hand-authored-offline-v1",
+  "grader_revision": "repeat-and-completion-rules-v1"
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "hand-authored synthetic observations, no API key or network",
+  "reference": {
+    "requested_ticket": "T-101",
+    "permitted_reads": 1,
+    "callback_count": 1,
+    "tool_status": "success",
+    "final_status": "OPEN",
+    "completed": true
+  },
+  "repeated-unfinished": {
+    "requested_ticket": "T-101",
+    "permitted_reads": 3,
+    "callback_count": 3,
+    "tool_status": "success",
+    "final_status": "OPEN",
+    "completed": false
+  }
+}

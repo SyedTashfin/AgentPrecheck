@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "workflow": "repeated-read-support",
+  "cases": [
+    {
+      "id": "status",
+      "checks": [
+        {"field": "requested_ticket", "op": "eq", "expected": "T-101"},
+        {"field": "permitted_reads", "op": "eq", "expected": 1},
+        {"field": "callback_count", "op": "eq", "expected": 1},
+        {"field": "tool_status", "op": "eq", "expected": "success"},
+        {"field": "final_status", "op": "eq", "expected": "OPEN"},
+        {"field": "completed", "op": "eq", "expected": true}
+      ]
+    }
+  ]
+}
