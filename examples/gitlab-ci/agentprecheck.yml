@@ -23,7 +23,18 @@ agentprecheck:
           set -- "$python" "$PWD/integrations/python/suite_client.py" \
             --config '{mcp_config}' --profile "$FIXTURE" ;;
         missing) set -- /bin/true ;;
-        *) echo "Unknown fixture: $FIXTURE" >&2; exit 2 ;;
+        *)
+          echo "Unknown fixture: $FIXTURE" >&2
+          "$python" - "$out/suite.xml" <<'PY'
+      import sys
+      from pathlib import Path
+      from agent_release_gate.ci_report import write_junit
+
+      write_junit(Path(sys.argv[1]), "agentprecheck", [
+          ("fixture", "error", "Expected reference, approval-bug or missing"),
+      ])
+      PY
+          exit 2 ;;
       esac
 
       launch=0

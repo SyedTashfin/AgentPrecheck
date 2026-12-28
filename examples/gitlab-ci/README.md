@@ -24,5 +24,7 @@ failure stops the job. GitLab collects the XML on failure because
 From the repository root, run
 `uv run --locked pytest -q tests/test_gitlab_ci_example.py`.
 The test executes the YAML script against your checkout and checks each
-exit code and XML report. It skips the GitLab runner setup, network fetch
+exit code and XML report. It also corrupts a report after a successful
+launch and tries a misspelled fixture. Both exit 2 with a JUnit error.
+It skips the GitLab runner setup, network fetch
 and hosted report upload.
