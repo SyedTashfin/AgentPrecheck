@@ -22,7 +22,7 @@ Anciennement Agent Release Gate. L'URL du dépôt, la CLI `agent-release-gate` e
 
 Choisissez la méthode adaptée à votre usage :
 
-- **Vérifier votre propre processus :** [exemple de tri de documents](examples/contracts/document-routing/README.md), à partir d’un contrat revu et de faits observés séparément. Ni clé de modèle ni installation de dépendances pour ce vérificateur. [Référence enregistrée facultative](docs/workflow-contract.md#optional-last-known-good-baseline).
+- **Vérifier votre propre processus :** [démarrage rapide en français](docs/workflow-contract.fr.md) et [exemple de tri de documents](examples/contracts/document-routing/README.md), à partir d’un contrat revu et de faits observés séparément. Ni clé de modèle ni installation de dépendances pour ce vérificateur. [Référence enregistrée facultative](docs/workflow-contract.md#optional-last-known-good-baseline).
 
 - **Démo dans le navigateur :** rejouez 12 cas enregistrés sans installation ni clé API.
 - **Vous utilisez déjà un agent doté d'un terminal ?** Chargez le [skill AgentPrecheck](docs/site/assets/agentprecheck/SKILL.md). Il peut exécuter l'exemple scénarisé et vous guider pour tester un agent candidat distinct sans toucher à votre profil courant.
@@ -79,6 +79,7 @@ Ces résultats concernent la connexion, les contrats de processus et des exécut
 
 | Processus | Guide |
 | --- | --- |
+| Support interne | [Callback de test local, exigences et comparaison après mise à jour](examples/contracts/support-ticket/README.md) |
 | Commerce de détail et MCP | [Démarrage rapide scénarisé](docs/quickstart.md) |
 | RAG | [Comparaison des réponses et des pages de preuves récupérées avec l'importateur natif Ragas et un évaluateur indépendant](integrations/rag/README.md) |
 | Sécurité de l'espace de travail | [Résultats natifs AgentDojo : utilité et attaques, avec rejeu indépendant](integrations/agentdojo/README.md) |
@@ -94,4 +95,4 @@ Merci aux [contributeurs](https://github.com/SyedTashfin/AgentReleaseGate/graphs
 
 [Feuille de route fondée sur le marché](docs/market-validation.md) · [CI/CD et sécurité du dépôt](docs/devsecops.md) · [Licence MIT](LICENSE)
 
-Les README français et chinois simplifié décrivent le même projet ; la documentation technique liée est en anglais, sauf mention contraire.
+Les README français et chinois simplifié décrivent le même projet ; le [démarrage des contrats métier est disponible en français](docs/workflow-contract.fr.md). Les autres guides techniques liés sont en anglais, sauf mention contraire.

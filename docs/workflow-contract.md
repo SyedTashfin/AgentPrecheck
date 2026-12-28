@@ -29,6 +29,16 @@ python3 scripts/workflow_contract.py compare --contract contract.json \
 
 Exit 0 = current fixture requirements pass; 1 = at least one current requirement failed; 2 = incomplete, blocked or invalid evidence. Comparison reports new and unchanged failures, recoveries and blocked cases. The additive `assertion_changes` array identifies newly failed or recovered field/operator checks within fully observed cases, even when a case remains failed. Blocked cases do not infer assertion changes, and no raw values are included. Neither a pass nor a recovery authorizes production rollout. No report is published for invalid input; an explicit blocked observation is recorded as such. Reports omit raw observed values, though workflow/case IDs, assertion names and digests can still be sensitive.
 
+
+### Read the result in your terminal
+
+Add `--summary` to either `check` or `compare` to print the recomputed decision,
+case counts, failed assertions, evidence digests and any comparison changes.
+The JSON report is still required and is never overwritten; exit codes are
+unchanged. This option does not load or trust saved verdicts, call a model or
+show raw observed or expected values. Case IDs, field names, reason codes and
+digests are operator metadata: keep them free of sensitive information.
+
 ## Optional last-known-good baseline
 
 No history is required. A current check reports its own `current_qualification` (pass/fail/blocked), `exit_code`, and comparison status `not_requested` by default.
@@ -56,6 +66,10 @@ The current verdict and optional comparison are independent. If the requested ba
 ## Framework compatibility example
 
 The [provider-free compatibility example](../examples/contracts/frameworks/README.md) demonstrates result-to-contract observation mapping for OpenAI Agents SDK, Pydantic AI and LangGraph, including current requirements and explicitly pinned baseline comparisons. The SDKs use scripted or deterministic fixtures; this is not live-agent validation.
+
+## Package observations from your own test
+
+Use the [observer packaging helper](../examples/contracts/observer-packaging/README.md) to turn typed results and local evidence into the existing observation format. It validates structure and hashes evidence without running an agent or a model.
 
 ## Use the same requirements in CI
 

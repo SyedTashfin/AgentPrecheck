@@ -389,6 +389,75 @@ def write_report(path, report):
             Path(temp).unlink(missing_ok=True)
 
 
+def format_summary(report, code):
+    """Render only recomputed, validated report metadata, never input values."""
+    current = report.get("after", report)
+    counts = current["counts"]
+    lines = [
+        f"{('PASS', 'FAIL', 'BLOCKED')[code]} (exit {code})",
+        f"Current requirements: {('PASS', 'FAIL', 'BLOCKED')[current['exit_code']]}",
+        f"Cases: {counts['pass']} passed, {counts['fail']} failed, "
+        f"{counts['blocked']} blocked",
+        f"Contract SHA-256: {current['contract_sha256']}",
+        f"Observations SHA-256: {current['observations_sha256']}",
+    ]
+    if "profile_sha256" in current:
+        lines.append(f"Profile SHA-256: {current['profile_sha256']}")
+    lines.append("Current cases:")
+    for case in current["cases"]:
+        lines.append(f"  {case['id']}: {case['decision'].upper()}")
+        if case["decision"] == "blocked":
+            lines.append(f"    Reason code: {case['reason_code']}")
+        else:
+            for check in case["failed_checks"]:
+                lines.append(f"    Failed: {check['field']} ({check['op']})")
+            lines.append(f"    Evidence SHA-256: {case['evidence_sha256']}")
+
+    if "after" in report:
+        history = {
+            "status": "incomplete" if report["changes"]["blocked"] else "available",
+            "changes": report["changes"],
+            "assertion_changes": report["assertion_changes"],
+        }
+        lines.append("Comparison type: exploratory (not a pinned baseline)")
+        lines.append(
+            f"Earlier observations SHA-256: {report['before']['observations_sha256']}"
+        )
+        for case in report["before"]["cases"]:
+            if case["decision"] == "blocked":
+                lines.append(f"  Earlier blocked: {case['id']} ({case['reason_code']})")
+    else:
+        history = report["comparison"]
+        if "baseline_manifest_sha256" in history:
+            lines.append(
+                f"Baseline manifest SHA-256: {history['baseline_manifest_sha256']}"
+            )
+    lines.append(f"Comparison: {history['status'].replace('_', ' ')}")
+    if history["status"] == "unavailable":
+        lines.append(f"  Reason: {history['reason']}")
+    elif history["status"] in ("available", "incomplete"):
+        if history["changes"]["blocked"]:
+            lines.append(
+                "  Blocked comparison cases: "
+                + ", ".join(history["changes"]["blocked"])
+            )
+        for change in history["assertion_changes"]:
+            for name, label in (
+                ("new_failed_checks", "Newly failing"),
+                ("recovered_checks", "Recovered"),
+            ):
+                for check in change[name]:
+                    lines.append(
+                        f"  {label}: {change['id']} / {check['field']} ({check['op']})"
+                    )
+        if not history["assertion_changes"]:
+            lines.append("  No assertion changes established.")
+    lines.append(
+        "Fixture assertions only; no release authorization or provenance attestation."
+    )
+    return "\n".join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -396,6 +465,11 @@ def main(argv=None):
         cmd = sub.add_parser(mode)
         cmd.add_argument("--contract", type=Path, required=True)
         cmd.add_argument("--report", type=Path, required=True)
+        cmd.add_argument(
+            "--summary",
+            action="store_true",
+            help="print a value-free human-readable result",
+        )
         if mode == "check":
             cmd.add_argument("--observations", type=Path, required=True)
         else:
@@ -448,7 +522,10 @@ def main(argv=None):
             file=sys.stderr,
         )
         return 2
-    print(f"{('PASS', 'FAIL', 'BLOCKED')[code]}: {SCOPE}. Report: {args.report}")
+    if args.summary:
+        print(format_summary(report, code))
+    else:
+        print(f"{('PASS', 'FAIL', 'BLOCKED')[code]}: {SCOPE}. Report: {args.report}")
     return code
 
 
