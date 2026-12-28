@@ -16,6 +16,7 @@ FILES = {
             "workflow_contract.py",
             "workflow_starter.py",
             "package_observations.py",
+            "check_recorded_workflow.py",
             "hermes_usage_observations.py",
         )
     },

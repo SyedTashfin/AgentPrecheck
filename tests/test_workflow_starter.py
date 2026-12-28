@@ -112,6 +112,9 @@ def test_invalid_or_unsupported_draft_profile_blocked(tmp_path, mutation):
     assert result.returncode == 2
     assert not output.exists()
     assert "not for logs" not in result.stderr
+    if mutation in {"profile-extra", "missing-profile-field"}:
+        assert "profile must contain exactly" in result.stderr
+        assert "grader_revision" in result.stderr
 
 
 @pytest.mark.parametrize("name, expected", [("pass", 0), ("fail", 1), ("blocked", 2)])

@@ -30,7 +30,17 @@ only when all expected controls occurred. It does not evaluate your own agent.
    agent's unsupported self-report. The observer example is
    `examples/contracts/observer-packaging/record.py`. Package real observations
    with `python3 scripts/package_observations.py --help` if needed.
-4. Check current requirements with:
+4. For existing normalized observer results and evidence, package and check in one command (using a fresh report directory):
+
+```sh
+python3 scripts/check_recorded_workflow.py --contract contract.json \
+  --profile profile.json --results results.json --evidence-dir evidence \
+  --candidate-id my-agent-v2 --trusted-observer --out-dir precheck-v2
+```
+
+This produces `precheck-v2/observations.json` and `precheck-v2/report.json`, with the same exact exit codes and rules as the two separate commands. Supply `--baseline` and `--baseline-observations` together if you have pinned a passing reference; use a different candidate ID for each compared version. This does not start your agent or infer business rules; retain the observer's original evidence.
+
+If you already packaged current observations, check them directly with:
 
 ```sh
 python3 scripts/workflow_contract.py check --contract contract.json --observations current.json --report current-report.json --summary

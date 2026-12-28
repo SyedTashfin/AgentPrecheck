@@ -24,9 +24,18 @@ from workflow_contract import (
 def prepare_contract(draft, profile, profile_hash):
     fields(draft, "schema_version workflow cases")
     validate_contract(draft)
-    fields(
-        profile,
-        "schema_version workflow fixture_revision observer_revision grader_revision",
+    require(
+        type(profile) is dict
+        and set(profile)
+        == {
+            "schema_version",
+            "workflow",
+            "fixture_revision",
+            "observer_revision",
+            "grader_revision",
+        },
+        "profile must contain exactly schema_version, workflow, fixture_revision, "
+        "observer_revision, grader_revision",
     )
     require(
         type(profile["schema_version"]) is int and profile["schema_version"] == 1,

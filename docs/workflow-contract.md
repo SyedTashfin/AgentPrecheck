@@ -71,14 +71,21 @@ The [provider-free compatibility example](../examples/contracts/frameworks/READM
 
 Use the [observer packaging helper](../examples/contracts/observer-packaging/README.md) to turn typed results and local evidence into the existing observation format. It validates structure and hashes evidence without running an agent or a model. Its optional read-only verification mode rebuilds retained observations from the original evidence and compares independently pinned contract and observation digests before a release review; it does not authenticate the observer.
 
+For repeated checks, the offline `check_recorded_workflow.py` entry point packages and scores the same trusted observed facts in one invocation:
+
+```bash
+python3 scripts/check_recorded_workflow.py --contract contract.json \
+  --profile profile.json --results results.json --evidence-dir evidence \
+  --candidate-id candidate-v2 --trusted-observer --out-dir precheck-v2
+````
+
+The output directory must be new. This is equivalent to packaging and checking separately; an invalid package exits 2 without a qualification report. Use both optional baseline flags together for a pinned comparison and a new candidate ID distinct from the baseline. It does not collect agent events on your behalf.
+
 ## Use the same requirements in CI
 
 Run the independent observer in a separately contained test environment, store its exact observations and evidence, then invoke the offline `check` command as a required CI step. CI should fail on exit 1 or 2; retain the result only where the team is authorized to read it. Optionally compare an explicitly pinned passing baseline from the same evaluation profile. The [support-ticket callback example](../examples/contracts/support-ticket/README.md) shows a real local-agent run, deterministic fault control and saved baseline, with a dependency-free replay exercised by this project's CI. The model's tokens are not scorer tokens; do not make a release decision from the candidate's self-report.
 
 ## Deliberate next steps
-
-The reviewed workflow starter and SDK examples are portable, but not universal plug-and-play. Further integrations should use each agent's supported test interface and independently observed outcomes. An opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/) may reduce custom observation work. Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.
-
 
 ### Native Windows PowerShell
 
