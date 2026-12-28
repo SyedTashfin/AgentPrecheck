@@ -4,6 +4,8 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import hashlib
+import zipfile
 import os
 from pathlib import Path
 import subprocess
@@ -16,8 +18,10 @@ from playwright.sync_api import expect, sync_playwright
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parents[1]
 SKILL = "assets/agentprecheck/SKILL.md"
+OFFLINE = "assets/agentprecheck/offline-checker.zip"
+OFFLINE_SHA = "assets/agentprecheck/offline-checker.sha256"
 RESOURCES = (
-    "style.css", "site.js", "replay-data.js", SKILL,
+    "style.css", "site.js", "replay-data.js", SKILL, OFFLINE, OFFLINE_SHA,
     "assets/mark.svg", "assets/favicon-32.png", "assets/apple-touch-icon.png",
     "assets/walkthrough.mp4", "assets/walkthrough.json", "assets/walkthrough-poster.webp",
     "assets/fonts/barlow-condensed-600.woff2", "assets/fonts/barlow-condensed-700.woff2",
@@ -144,7 +148,7 @@ def check_landing(page, width, artifacts):
     choices = page.locator(".start-choices")
     assert choices.locator("article").count() == 3
     assert "tests or tool-side code" in choices.inner_text()
-    assert "python3 examples/contracts/support-ticket/run.py" in page.locator("#ticket-code").inner_text()
+    assert "bash try-agent.sh workflow-demo" in page.locator("#ticket-code").inner_text()
     assert choices.get_by_role("link", name="See supported connections").get_attribute("href") == "#agent-connections"
     assert choices.evaluate("e => e.offsetTop") < page.locator(".terminal-start").evaluate("e => e.offsetTop")
 
@@ -179,6 +183,19 @@ def check_landing(page, width, artifacts):
         page.get_by_role("link", name="Download skill").click()
     assert downloaded_skill.value.url == page.url + SKILL
     assert downloaded_skill.value.path().read_bytes() == (SITE / SKILL).read_bytes()
+    with page.expect_download() as downloaded_bundle:
+        page.get_by_role("link", name="Download the offline checker", exact=False).click()
+    bundle = downloaded_bundle.value.path()
+    assert downloaded_bundle.value.url == page.url + OFFLINE
+    with page.expect_download() as downloaded_checksum:
+        page.get_by_role("link", name="SHA-256", exact=True).click()
+    checksum = downloaded_checksum.value.path().read_text().split()[0]
+    assert checksum == hashlib.sha256(bundle.read_bytes()).hexdigest()
+    with zipfile.ZipFile(bundle) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        assert set(manifest["files"]) | {"manifest.json"} == set(archive.namelist())
+        for name, digest in manifest["files"].items():
+            assert hashlib.sha256(archive.read(name)).hexdigest() == digest
     if artifacts:
         page.evaluate("window.scrollTo(0, 0)")
         page.screenshot(path=str(artifacts / f"landing-{width}.png"), full_page=False)
@@ -302,10 +319,8 @@ def verify(packaged=False):
         root = Path(tmp) / "public"
         root.mkdir()
         site = root / "AgentReleaseGate"
-        if packaged:
-            package_site(Path(tmp) / "pages.tar", site)
-        else:
-            site.symlink_to(SITE, target_is_directory=True)
+        package_site(Path(tmp) / "pages.tar", site)
+        if not packaged:
             artifacts = Path(os.environ.get("SITE_QA_OUTPUT") or tempfile.mkdtemp(prefix="release-gate-site-"))
             artifacts.mkdir(parents=True, exist_ok=True)
 

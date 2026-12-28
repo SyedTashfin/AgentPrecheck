@@ -7,19 +7,20 @@ hashes the original evidence bytes. No SDK or model is required for packaging.
 Use an operator-controlled test observer, never an agent's own unsupported
 claims. Only package evidence that you have already redacted.
 
-From the repository root, using a fresh directory, run:
+From the repository root, using a fresh canonical directory, run (Python 3.12+):
 
 ```sh
-python examples/contracts/observer-packaging/record.py --out-dir /tmp/delivery-demo
-python scripts/workflow_starter.py --draft /tmp/delivery-demo/draft.json \
-  --profile /tmp/delivery-demo/profile.json --reviewed \
-  --out /tmp/delivery-demo/contract.json
-python scripts/package_observations.py --contract /tmp/delivery-demo/contract.json \
-  --profile /tmp/delivery-demo/profile.json --results /tmp/delivery-demo/results.json \
-  --evidence-dir /tmp/delivery-demo/evidence --candidate-id scripted-delivery-v1 \
-  --trusted-observer --out /tmp/delivery-demo/observations.json
-python scripts/workflow_contract.py check --contract /tmp/delivery-demo/contract.json \
-  --observations /tmp/delivery-demo/observations.json --report /tmp/delivery-demo/report.json --summary
+WORK=$(cd "$(mktemp -d)" && pwd -P)/delivery-demo
+python3 examples/contracts/observer-packaging/record.py --out-dir "$WORK"
+python3 scripts/workflow_starter.py --draft "$WORK/draft.json" \
+  --profile "$WORK/profile.json" --reviewed \
+  --out "$WORK/contract.json"
+python3 scripts/package_observations.py --contract "$WORK/contract.json" \
+  --profile "$WORK/profile.json" --results "$WORK/results.json" \
+  --evidence-dir "$WORK/evidence" --candidate-id scripted-delivery-v1 \
+  --trusted-observer --out "$WORK/observations.json"
+python3 scripts/workflow_contract.py check --contract "$WORK/contract.json" \
+  --observations "$WORK/observations.json" --report "$WORK/report.json" --summary
 ```
 
 The example records a synthetic callback's actual delivery count. It is not a
@@ -52,3 +53,30 @@ profile. The output is a local observation artifact and includes your supplied
 facts; the qualification report omits them. Digests do not prove authenticity
 or verify that the supplied facts match the evidence. Neither packaging nor
 qualification authorizes a release. The tool does not overwrite existing output.
+
+## Verify retained evidence before a release review
+
+Store the initial receipt or qualification report in your trusted CI artifact
+store. Later, use its independently retained `contract_sha256` and
+`observations_sha256` to verify the archived observation and its original files
+without creating or changing any output:
+
+```sh
+python3 scripts/package_observations.py --contract "$WORK/contract.json" \
+  --profile "$WORK/profile.json" --results "$WORK/results.json" \
+  --evidence-dir "$WORK/evidence" --candidate-id scripted-delivery-v1 \
+  --trusted-observer --verify-existing "$WORK/observations.json" \
+  --expected-contract-sha256 "$RETAINED_CONTRACT_SHA256" \
+  --expected-observations-sha256 "$RETAINED_OBSERVATIONS_SHA256"
+```
+
+Reuse the original canonical `WORK` directory above (on Windows, use a fresh local path and the `py -3.12` launcher). Set the two variables from the original trusted receipt, not from a fresh hash
+of the potentially changed artifacts. Verification re-reads the exact reviewed
+profile, typed results and each evidence file, reconstructs the observation in
+memory and checks both pinned digests. A missing, changed or malformed source
+or observation exits 2. A match exits 0 **for integrity only**, even when the
+original qualification failed or was blocked. Use the independent `check`
+command for the release verdict. Canonical output uses LF line endings on every
+platform; do not reformat archived observations. This is byte integrity, not
+cryptographic authentication of the observer, semantic validation of opaque
+evidence or tamper-proof storage; protect the expected digests independently.

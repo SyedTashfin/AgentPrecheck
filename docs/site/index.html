@@ -104,14 +104,15 @@
         <h3>Already have test results?</h3>
         <p>Check your current agent against reviewed rules. Supply facts recorded by your own tests or tool-side code, not the agent's self-report. Save a passing run for future comparisons if you want.</p>
         <a class="button outline" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">Use my test results ↗</a>
+        <p><a href="assets/agentprecheck/offline-checker.zip" download>Download the offline checker (.zip)</a> · <a href="assets/agentprecheck/offline-checker.sha256" download>SHA-256</a></p>
       </article>
       <article>
         <p class="product-kicker">02 / NO MODEL NEEDED</p>
         <h3>Try a support-ticket check</h3>
         <p>Run a real local checker over scripted controls. See PASS, FAIL and BLOCKED without packages, API keys or agent access.</p>
-        <p>From a fresh checkout with Python 3 (macOS, Linux or WSL):</p>
-        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="ticket-code">Copy</button></div><pre><code id="ticket-code">python3 examples/contracts/support-ticket/run.py --out &quot;$(mktemp -d)/support-ticket&quot;</code></pre></div>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Setup and recorded local-model trial ↗</a>
+        <p>From a fresh checkout with Bash and Python 3.12+ (macOS, Linux or WSL):</p>
+        <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="ticket-code">Copy</button></div><pre><code id="ticket-code">bash try-agent.sh workflow-demo</code></pre></div>
+        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Checkout instructions ↗</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Recorded local-model trial ↗</a>
       </article>
       <article>
         <p class="product-kicker">03 / RUN A CANDIDATE</p>
@@ -162,7 +163,7 @@ bash try-agent.sh sample</code></pre>
         <h3>Hermes, another MCP client or Python</h3>
         <p>Generate one six-case configuration, exact candidate task and report-verification command. Attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. Hermes model-driven qualification is unverified. The generic connection does not automatically test arbitrary agents. Use the guide to map your agent’s tools to the synthetic business workflow.</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="candidate-code">Copy</button></div><pre><code id="candidate-code">bash try-agent.sh connect my-agent-v1</code></pre></div>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a>
+        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage">Offline Hermes evidence ↗</a>
       </article>
     </div>
     <p class="scope"><strong>Every completed trial:</strong> separate evidence report, per-case verdict and exit status. Missing evidence is blocked. The connected suite covers synthetic retail requirements; independent custom workflow observations use a separate checker. Neither is universal security or production authorization. No automatic changes to your live agent or accounts.</p>

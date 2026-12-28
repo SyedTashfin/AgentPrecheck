@@ -220,3 +220,84 @@ def test_rejects_symlink_evidence_root(fixture):
     args[args.index("--evidence-dir") + 1] = str(alias)
     assert run(args).returncode == 2
     assert not out.exists()
+
+
+def verify_args(fixture):
+    args, _, _, out, _, contract, _ = fixture
+    verify = args.copy()
+    verify[verify.index("--out")] = "--verify-existing"
+    return verify + [
+        "--expected-contract-sha256",
+        sh(contract),
+        "--expected-observations-sha256",
+        sh(out),
+    ]
+
+
+def test_read_only_verify_archived_evidence(fixture):
+    args, _, _, out, *_ = fixture
+    packaged = run(args)
+    assert packaged.returncode == 0, packaged.stderr
+    original = out.read_bytes()
+    assert b"\r\n" not in original  # canonical bytes even on Windows
+    verified = run(verify_args(fixture))
+    assert verified.returncode == 0, verified.stderr
+    assert json.loads(verified.stdout.splitlines()[0]) == json.loads(
+        packaged.stdout.splitlines()[0]
+    )
+    assert out.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "evidence",
+        "facts",
+        "observations",
+        "contract",
+        "both",
+        "missing",
+        "profile",
+        "digest",
+    ],
+)
+def test_verify_blocks_modified_archive(fixture, mutation):
+    args, results, source, out, evidence, contract, profile = fixture
+    assert run(args).returncode == 0
+    verify = verify_args(fixture)
+    original = out.read_bytes()
+    if mutation == "evidence":
+        (evidence / "delivery.json").write_bytes(b'{"count":1}\n')
+    elif mutation == "facts":
+        results["cases"][0]["observed"]["count"] = 1
+        write(source, results)
+    elif mutation == "observations":
+        out.write_bytes(original + b"\n")
+    elif mutation == "contract":
+        obj = json.loads(contract.read_bytes())
+        obj["cases"][0]["checks"][0]["expected"] = 1
+        write(contract, obj)
+    elif mutation == "both":
+        results["cases"][0]["observed"]["count"] = 1
+        write(source, results)
+        (evidence / "delivery.json").write_bytes(b'{"count":1}\n')
+        out.unlink()
+        assert run(args).returncode == 0
+    elif mutation == "missing":
+        (evidence / "delivery.json").unlink()
+    elif mutation == "profile":
+        profile.write_bytes(profile.read_bytes() + b"\n")
+    elif mutation == "digest":
+        verify[-1] = "z" * 64
+    bytes_before = out.read_bytes()
+    verified = run(verify)
+    assert verified.returncode == 2, verified.stdout
+    assert out.read_bytes() == bytes_before
+
+
+def test_verification_requires_both_independent_digests(fixture):
+    args, _, _, out, *_ = fixture
+    assert run(args).returncode == 0
+    verify = verify_args(fixture)
+    assert run(verify[:-2]).returncode == 2
+    assert out.exists()

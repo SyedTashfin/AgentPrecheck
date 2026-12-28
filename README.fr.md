@@ -20,6 +20,8 @@ Anciennement Agent Release Gate. L'URL du dépôt, la CLI `agent-release-gate` e
 
 ## Démarrage rapide
 
+Depuis une copie locale du dépôt avec Bash et Python 3.12+, lancez `bash try-agent.sh workflow-demo` pour voir les contrôles scénarisés PASS, FAIL et BLOCKED sans uv, téléchargement de dépendances ni appel de modèle.
+
 Choisissez la méthode adaptée à votre usage :
 
 - **Vérifier votre propre processus :** [démarrage rapide en français](docs/workflow-contract.fr.md) et [exemple de tri de documents](examples/contracts/document-routing/README.md), à partir d’un contrat revu et de faits observés séparément. Ni clé de modèle ni installation de dépendances pour ce vérificateur. [Référence enregistrée facultative](docs/workflow-contract.md#optional-last-known-good-baseline).

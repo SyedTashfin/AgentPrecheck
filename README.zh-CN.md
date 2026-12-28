@@ -20,6 +20,8 @@ AgentPrecheck 对当前智能体的业务流程进行独立检查，也适用于
 
 ## 快速开始
 
+在安装 Bash 和 Python 3.12+ 的新检出目录中，运行 `bash try-agent.sh workflow-demo` 即可查看脚本对照的 PASS、FAIL 和 BLOCKED 结果，无需 uv、依赖下载或模型调用。
+
 请选择适合你的使用方式：
 
 - **检查自有工作流：** 使用[文档分类入门示例](examples/contracts/document-routing/README.md)，结合已审阅的契约和独立观测事实。该检查器无需模型密钥或安装依赖。[可选保存基线](docs/workflow-contract.md#optional-last-known-good-baseline)。
