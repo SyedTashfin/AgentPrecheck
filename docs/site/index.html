@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find what broke after an AI agent update. Check your current workflow against reviewed requirements, with optional baseline comparisons and deterministic reports.">
+  <meta name="description" content="Find recorded agent errors, repeated tool calls and resource usage locally. Check reviewed workflows for regressions without an additional judge model.">
   <link rel="canonical" href="https://agentprecheck.syedtashfin.com/">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
@@ -41,21 +41,34 @@
   <section class="introduction" id="top" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
-      <h1 id="hero-title">Did updating your agent break it?</h1>
-      <p class="intro-lead">Check whether your agent still completes tasks and follows your rules. Get a clear pass, fail or blocked result. No previous version needed.</p>
-      <p class="hero-next" id="eligibility"><strong>Before you start:</strong> you need an agent you can run separately and a way to record its actual actions. Chat-only ChatGPT, Claude and Gemini sessions are not supported.</p>
-      <div class="intro-actions"><a class="button accent" id="start-guided" href="#guided-check">Prepare my test</a><a class="button outline" href="#connect">Developer setup →</a></div>
-      <p id="copy-next" class="hero-next">Prepare instructions for a coding assistant or developer. The test runs in your environment, not this website.</p>
+      <h1 id="hero-title">Find where your AI agent went wrong.</h1>
+      <p class="intro-lead">Inspect a saved agent trace for errors, repeated calls, latency and token usage. For release checks, get a clear pass, fail or blocked result. No previous version needed.</p>
+      <p class="hero-next" id="eligibility"><strong>Before you start:</strong> trace diagnostics require an exported OpenTelemetry GenAI trace. Release tests need a separately runnable agent and independent evidence. Chat-only ChatGPT, Claude and Gemini sessions are not supported.</p>
+      <div class="intro-actions"><a class="button accent" id="start-diagnostic" href="#trace-diagnostic">Inspect a saved trace</a><a class="button outline" id="start-guided" href="#guided-check">Prepare my test</a></div>
+      <p id="copy-next" class="hero-next">Both routes run in your environment, not this website. <a href="#connect">Developer setup</a>.</p>
       <p class="hero-note">No signup. No changes to your live agent. The checker uses no AI model; your assistant or agent may use its own credits.</p>
     </div>
     <aside class="result-preview" aria-labelledby="result-preview-title">
       <p class="product-kicker">WHAT YOU GET</p>
-      <h2 id="result-preview-title">Your test report</h2>
+      <h2 id="result-preview-title">Two kinds of results</h2>
+      <p class="result-limit">A trace report points to recorded errors, repeat patterns and resource usage. It is not a release verdict.</p>
       <div class="result-row"><span class="result-status pass">PASS</span><p>The tested behavior follows your rules.</p></div>
       <div class="result-row"><span class="result-status fail">FAIL</span><p>A test found a broken task or action rule.</p></div>
       <div class="result-row"><span class="result-status blocked">BLOCKED</span><p>The test could not run, or there is not enough evidence.</p></div>
       <p class="result-limit">Your report shows exactly which checks ran. It does not certify every capability or guarantee security.</p>
     </aside>
+  </section>
+  <section class="section wrap guided-check" id="trace-diagnostic" aria-labelledby="trace-title" tabindex="-1">
+    <div class="section-heading">
+      <h2 id="trace-title">Inspect your agent’s saved trace</h2>
+      <p>Have an OpenTelemetry GenAI trace exported as OTLP JSON or JSONL? Generate a local diagnostic report without a model key, agent changes or new inference.</p>
+    </div>
+    <div class="detail">
+      <p>Download and extract the checker, then run this command with Python 3.12 or newer from the extracted directory. Replace the filename with your own local, redacted trace. For JSONL add <code>--format jsonl</code>.</p>
+      <div class="intro-actions"><a class="button accent" href="assets/agentprecheck/offline-checker.zip" download>Get the trace checker (.zip)</a><a class="button outline" href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/trace-diagnostics.md">Supported format and limits ↗</a></div>
+      <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="trace-command">Copy</button></div><pre><code id="trace-command">python3.12 scripts/inspect_trace.py --trace agent-trace.json --out-dir diagnostic</code></pre></div>
+      <p>Open <code>diagnostic/report.html</code>. The report prioritizes recorded operation errors, repeated tool calls and resource usage. Missing metrics, task completion, authorization and safety remain unknown without independent evidence. Nothing is uploaded.</p>
+    </div>
   </section>
   <section class="section wrap guided-check" id="guided-check" aria-labelledby="guided-title" tabindex="-1">
     <div class="guided-heading">

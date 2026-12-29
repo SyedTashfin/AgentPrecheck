@@ -137,7 +137,7 @@ def check_landing(page, width, artifacts):
     assert page.title() == "AgentPrecheck — Test AI agent behavior before release"
     assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://agentprecheck.syedtashfin.com/"
     assert page.locator('link[rel="apple-touch-icon"]').get_attribute("href") == "assets/apple-touch-icon.png"
-    assert page.locator("h1").inner_text() == "Did updating your agent break it?"
+    assert page.locator("h1").inner_text() == "Find where your AI agent went wrong."
     assert "clear pass, fail or blocked result" in page.locator(".intro-lead").inner_text()
     assert "No previous version needed." in page.locator(".intro-lead").inner_text()
     assert "The checker uses no AI model;" in page.locator(".hero-note").inner_text()
@@ -172,6 +172,27 @@ def check_landing(page, width, artifacts):
     assert eligibility.evaluate("e => e.getBoundingClientRect().bottom <= innerHeight")
     assert eligibility.evaluate("e => e.getBoundingClientRect().bottom < document.querySelector('#start-guided').getBoundingClientRect().top")
     assert page.locator("#start-guided").inner_text() == "Prepare my test"
+    assert page.locator("#start-diagnostic").inner_text() == "Inspect a saved trace"
+    assert page.locator("#start-diagnostic").get_attribute("href") == "#trace-diagnostic"
+    assert eligibility.evaluate("e => e.getBoundingClientRect().bottom < document.querySelector('#start-diagnostic').getBoundingClientRect().top")
+    page.locator("#start-diagnostic").click()
+    assert page.evaluate("location.hash") == "#trace-diagnostic"
+    with page.expect_download() as downloaded_diagnostic:
+        page.get_by_role("link", name="Get the trace checker (.zip)", exact=True).click()
+    assert downloaded_diagnostic.value.url == page.url.split("#")[0] + OFFLINE
+    with zipfile.ZipFile(downloaded_diagnostic.value.path()) as diagnostic_zip:
+        for script in ("inspect_trace.py", "trace_diagnostics.py", "render_trace_report.py"):
+            assert f"scripts/{script}" in diagnostic_zip.namelist()
+    assert "OTLP JSON" in page.locator("#trace-diagnostic").inner_text()
+    assert "diagnostic/report.html" in page.locator("#trace-diagnostic").inner_text()
+    assert "remain unknown" in page.locator("#trace-diagnostic").inner_text()
+    assert page.locator("#trace-command").inner_text() == "python3.12 scripts/inspect_trace.py --trace agent-trace.json --out-dir diagnostic"
+    page.evaluate("window.allowCopy = true")
+    page.locator('[data-copy="trace-command"]').click()
+    expect(page.locator('[data-copy="trace-command"]')).to_have_text("Copied")
+    assert page.evaluate("window.attemptedCopy") == page.locator("#trace-command").inner_text()
+    page.evaluate("window.allowCopy = false")
+    page.evaluate("history.replaceState(null, '', location.pathname); window.scrollTo(0,0)")
     assert "not this website" in page.locator("#copy-next").inner_text()
     assert "This does not test your existing agent" in choices.locator("article").nth(1).inner_text()
     assert "Requires Python 3.12, Docker" in choices.locator("article").nth(1).inner_text()

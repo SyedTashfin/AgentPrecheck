@@ -16,7 +16,7 @@ Par exemple, un agent tente d'annuler la commande d'un client sans confirmation.
 
 [Essayer la démo dans le navigateur](https://agentprecheck.syedtashfin.com/) · [Récupérer le skill de l'agent](docs/site/assets/agentprecheck/SKILL.md) · [Guide de connexion](docs/first-run.md)
 
-Anciennement Agent Release Gate. L'URL du dépôt, la CLI `agent-release-gate` et les chemins des intégrations restent inchangés.
+Anciennement Agent Release Gate. Le dépôt s'appelle désormais AgentPrecheck ; la CLI `agent-release-gate` et les chemins des intégrations restent inchangés.
 
 **Tests prêts à l’emploi :** L’[architecture de test commune](docs/quickcheck-architecture.md) utilise les mêmes scénarios pour plusieurs adaptateurs. Le [test Hermes avec un modèle local](docs/hermes-quickcheck.md) et l’[adaptateur Pydantic AI expérimental](docs/pydantic-quickcheck-prototype.md) s’appuient sur des observations indépendantes, sans accès au profil actif.
 

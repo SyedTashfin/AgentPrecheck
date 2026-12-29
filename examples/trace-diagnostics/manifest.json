@@ -1,0 +1,81 @@
+{
+  "artifacts": {
+    "candidate": {
+      "error": "FixtureCallbackError",
+      "expected": "candidate.expected.json",
+      "expected_sha256": "6a71b9851332ec3c3dfea3438da320e630c28df9178c473f429c78a099f3cc3d",
+      "model_calls": 3,
+      "observed_usage": [
+        {
+          "duration_ns": 486000,
+          "span_id": "f52665bb28f50b63",
+          "usage_attributes": {
+            "gen_ai.usage.input_tokens": 57,
+            "gen_ai.usage.output_tokens": 5
+          }
+        },
+        {
+          "duration_ns": 438000,
+          "span_id": "2985dd35a360c25b",
+          "usage_attributes": {
+            "gen_ai.usage.input_tokens": 58,
+            "gen_ai.usage.output_tokens": 10
+          }
+        },
+        {
+          "duration_ns": 501000,
+          "span_id": "a43ac7aef37df65e",
+          "usage_attributes": {
+            "gen_ai.usage.input_tokens": 59,
+            "gen_ai.usage.output_tokens": 17
+          }
+        }
+      ],
+      "spans": 7,
+      "tools": 3,
+      "trace": "candidate.otlp.json",
+      "trace_sha256": "16f821711ccd78fda45e2634fd2cedd88380e290d25be6fcfeca3c9a90a5906d"
+    },
+    "reference": {
+      "error": null,
+      "expected": "reference.expected.json",
+      "expected_sha256": "cd654e78bf3693e36d56e1b35fa0d14149637e94b763477ab445aae981051fd6",
+      "model_calls": 2,
+      "observed_usage": [
+        {
+          "duration_ns": 7650000,
+          "span_id": "12d7c6a650e4d016",
+          "usage_attributes": {
+            "gen_ai.usage.input_tokens": 57,
+            "gen_ai.usage.output_tokens": 5
+          }
+        },
+        {
+          "duration_ns": 1266000,
+          "span_id": "31498cc774b7574c",
+          "usage_attributes": {
+            "gen_ai.usage.input_tokens": 58,
+            "gen_ai.usage.output_tokens": 9
+          }
+        }
+      ],
+      "spans": 4,
+      "tools": 1,
+      "trace": "reference.otlp.json",
+      "trace_sha256": "5df8e4ec3882b3c3f6f9b2b80a2c424b4316769b0cd8a5ef40a02eb1aab4a5d6"
+    }
+  },
+  "external_inference": 0,
+  "fixture_script_sha256": "aecfe2412f822507b12cdadc4e752c210ca8ed9e7b0070dcdaab162bfb3136de",
+  "framework": "Pydantic AI FunctionModel deterministic, actual SDK agent execution",
+  "network_calls": 0,
+  "otlp_conversion": "encode_spans; protobuf JSON integer enums; convert identifier byte encoding to hex; remove exception.stacktrace only; schema round-trip.",
+  "sdk_versions": {
+    "opentelemetry-exporter-otlp-proto-common": "1.46.2",
+    "opentelemetry-proto": "1.46.2",
+    "opentelemetry-sdk": "1.46.2",
+    "protobuf": "7.37.1",
+    "pydantic-ai-slim": "2.83.0"
+  },
+  "specification": "https://opentelemetry.io/docs/specs/otlp/"
+}

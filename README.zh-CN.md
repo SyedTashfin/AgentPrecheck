@@ -16,7 +16,7 @@ AgentPrecheck 基于独立观测检查智能体的工作流行为，也适用于
 
 [体验浏览器演示](https://agentprecheck.syedtashfin.com/) · [获取智能体 Skill](docs/site/assets/agentprecheck/SKILL.md) · [连接指南](docs/first-run.md)
 
-项目原名 Agent Release Gate。仓库 URL、`agent-release-gate` 命令行工具和集成路径保持不变。
+项目原名 Agent Release Gate。仓库现名为 AgentPrecheck；`agent-release-gate` 命令行工具和集成路径保持不变。
 
 **预设快速检测：** [通用测试架构](docs/quickcheck-architecture.md)通过不同运行时适配器使用相同测试用例。[Hermes 本地模型快速检测](docs/hermes-quickcheck.md)与[实验性 Pydantic AI 适配器](docs/pydantic-quickcheck-prototype.md)均采用独立观测，不访问正在使用的配置。
 

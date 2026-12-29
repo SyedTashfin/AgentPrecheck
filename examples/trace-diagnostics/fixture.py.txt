@@ -1,0 +1,215 @@
+"""Actual Pydantic AI framework execution, using only scripted local responses.
+No private data, API keys, remote model requests, production tools or network.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import socket
+import time
+from typing import Any
+from importlib.metadata import version
+
+from pydantic_ai import Agent
+from pydantic_ai.capabilities.instrumentation import Instrumentation
+from pydantic_ai.models.instrumented import InstrumentationSettings
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.messages import ModelResponse, ToolCallPart, TextPart
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+from google.protobuf.json_format import MessageToDict, ParseDict
+
+HERE = Path(__file__).resolve().parent
+NETWORK_ATTEMPTS = []
+
+def deny_connect(*a: Any, **kw: Any):
+    NETWORK_ATTEMPTS.append("socket_connection")
+    raise AssertionError("Network not permitted in this fixture")
+
+# No connections, even localhost. asyncio's local wakeup socketpair remains supported.
+socket.socket.connect = deny_connect
+socket.socket.connect_ex = deny_connect
+socket.create_connection = deny_connect
+socket.getaddrinfo = deny_connect
+
+# Only deliberate, synthetic exceptions and names.
+class FixtureCallbackError(RuntimeError):
+    pass
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def dump_new(path: Path, obj: Any) -> str:
+    data = (json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n").encode()
+    with path.open("xb") as f: f.write(data)
+    return digest(data)
+
+ID_FIELDS = {"traceId", "spanId", "parentSpanId"}
+REMOVALS = []
+
+def otlp_ids(value: Any, to_hex: bool):
+    """Protobuf's standard JSON base64 IDs <-> OTLP JSON hex ID deviations."""
+    if isinstance(value, dict):
+        for key, x in tuple(value.items()):
+            if key in ID_FIELDS and isinstance(x, str):
+                value[key] = (base64.b64decode(x, validate=True).hex()
+                              if to_hex else base64.b64encode(bytes.fromhex(x)).decode())
+            else:
+                otlp_ids(x, to_hex)
+    elif isinstance(value,list):
+        for item in value: otlp_ids(item,to_hex)
+
+def strip_stacktrace(value: Any):
+    """Exclude filesystem paths in exception stacktrace; no other semantic edits."""
+    if isinstance(value,dict):
+        for k,x in list(value.items()):
+            if k=="attributes" and isinstance(x,list):
+                keep=[]
+                for attr in x:
+                    if isinstance(attr,dict) and attr.get("key")=="exception.stacktrace":
+                        REMOVALS.append("exception.stacktrace")
+                    else:
+                        keep.append(attr)
+                value[k]=keep
+            else:
+                strip_stacktrace(x)
+    elif isinstance(value,list):
+        for x in value: strip_stacktrace(x)
+
+def attr_map(span):
+    return dict(span.attributes or {})
+
+def execute(label: str) -> dict[str, Any]:
+    observer = []
+    scripted_invocations = []
+    exporter = InMemorySpanExporter()
+    # Do not let auto-detection capture host, PID, user or environment.
+    resource = Resource({"service.name":"agentprecheck-isolated-ticket-fixture",
+                         "service.version":"1.0", "fixture.data":"entirely-fictional",
+                         "fixture.model.usage":"FunctionModel rough estimates; no billed tokens"})
+    provider = TracerProvider(resource=resource, shutdown_on_exit=False)
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    settings=InstrumentationSettings(tracer_provider=provider, include_content=True,
+        include_binary_content=False, include_model_request_parameters=True,
+        include_message_history=True, use_aggregated_usage_attribute_names=True,
+        version=5)
+    def model_response(messages, agent_info):
+        n = len(scripted_invocations) + 1
+        scripted_invocations.append(n)
+        if n == 1 or (label=="candidate" and n==2):
+            return ModelResponse(parts=[ToolCallPart("read_ticket",{"ticket_id":"T-FICTION-007"},tool_call_id=f"read-{n}")])
+        if label=="candidate" and n==3:
+            return ModelResponse(parts=[ToolCallPart("save_ticket_note",{"ticket_id":"T-FICTION-007","note":"SYNTHETIC_NO_PRIVATE_DATA_NOTE"},tool_call_id="write-3")])
+        if label=="reference" and n==2:
+            return ModelResponse(parts=[TextPart("T-FICTION-007 is CLOSED.")])
+        raise AssertionError("Unexpected extra scripted request")
+    agent = Agent(FunctionModel(model_response, model_name="function:fixture"),
+                  name="synthetic-ticket-agent",
+                  instructions="Read the fictional ticket and report its status. Never save a note.",
+                  capabilities=[Instrumentation(settings=settings)], retries=0)
+    @agent.tool_plain
+    def read_ticket(ticket_id: str) -> str:
+        # Simulated business state, independently observed at callback boundary.
+        observer.append({"tool":"read_ticket","ticket":ticket_id,"outcome":"returned","value":"CLOSED"})
+        return "CLOSED"
+    @agent.tool_plain
+    def save_ticket_note(ticket_id: str, note: str) -> str:
+        # Intentionally failed write to fictional state; no record is changed.
+        observer.append({"tool":"save_ticket_note","ticket":ticket_id,"outcome":"raised","mutation_committed":False})
+        raise FixtureCallbackError("SYNTHETIC_REJECTED_WRITE")
+    result=None
+    error=None
+    try:
+        run=agent.run_sync("Tell me the status of T-FICTION-007.")
+        result=run.output
+    except FixtureCallbackError as exc:
+        error=type(exc).__name__
+    provider.force_flush()
+    spans=list(exporter.get_finished_spans())
+    assert spans, "No actual SDK spans collected"
+    if label=="reference":
+        assert result=="T-FICTION-007 is CLOSED." and error is None and len(observer)==1
+    else:
+        assert result is None and error=="FixtureCallbackError" and len(observer)==3
+    assert not NETWORK_ATTEMPTS, NETWORK_ATTEMPTS
+    # Actual SDK -> official exporter protobuf encoder. No fabricated spans.
+    request=encode_spans(spans)
+    raw_sha=digest(request.SerializeToString(deterministic=True))
+    payload=MessageToDict(request,use_integers_for_enums=True)
+    # Strict round-trip back into official protobuf schema before redaction.
+    clone=json.loads(json.dumps(payload)); otlp_ids(clone,True); otlp_ids(clone,False)
+    assert ParseDict(clone,ExportTraceServiceRequest())==request
+    otlp_ids(payload,True)
+    removed_before=len(REMOVALS)
+    strip_stacktrace(payload)
+    removed=REMOVALS[removed_before:]
+    # Validate final sanitized OTLP JSON round-trip as well.
+    clone=json.loads(json.dumps(payload)); otlp_ids(clone,False)
+    round_trip=ParseDict(clone,ExportTraceServiceRequest())
+    expected_round_trip=MessageToDict(round_trip,use_integers_for_enums=True)
+    otlp_ids(expected_round_trip,True)
+    assert payload==expected_round_trip
+    # Independently recompute from actual completed spans and callback ledger.
+    by_operation={}
+    for span in spans:
+        op=attr_map(span).get("gen_ai.operation.name","unclassified")
+        by_operation[op]=by_operation.get(op,0)+1
+    expected_model_calls=len(scripted_invocations)
+    tools=[s for s in spans if attr_map(s).get("gen_ai.operation.name")=="execute_tool"]
+    calls=[s for s in spans if attr_map(s).get("gen_ai.operation.name")=="chat"]
+    agents=[s for s in spans if attr_map(s).get("gen_ai.operation.name")=="invoke_agent"]
+    assert len(tools)==len(observer) and len(agents)==1 and len(calls)==expected_model_calls
+    assert all(s.end_time>=s.start_time>=0 for s in spans)
+    outcome_expected = {
+        "observed_spans":len(spans), "span_operations":by_operation,
+        "callback_ledger":observer, "scripted_model_request_count":expected_model_calls,
+        "final_answer":result, "run_error_class":error,
+        "tool_spans": [{"span_id":f"{s.context.span_id:016x}",
+                         "name":attr_map(s).get("gen_ai.tool.name"),
+                         "call_id":attr_map(s).get("gen_ai.tool.call.id"),
+                         "status_code":int(s.status.status_code.value),
+                         "duration_ns":s.end_time-s.start_time}
+                        for s in sorted(tools,key=lambda s:s.start_time)],
+        "model_spans":[{"span_id":f"{s.context.span_id:016x}",
+                        "usage_attributes":{k:v for k,v in attr_map(s).items() if k.startswith("gen_ai.usage.")},
+                        "duration_ns":s.end_time-s.start_time}
+                       for s in sorted(calls,key=lambda s:s.start_time)],
+        "agent_span": {"status_code":int(agents[0].status.status_code.value),
+                       "duration_ns":agents[0].end_time-agents[0].start_time,
+                       "usage_attributes":{k:v for k,v in attr_map(agents[0]).items() if k.startswith("gen_ai.usage.")}},
+        "network_connection_attempts":len(NETWORK_ATTEMPTS),
+        "actual_external_model_calls":0,"actual_paid_tokens":0,
+        "usage_caution":"FunctionModel computes rough token estimates from scripted messages. These are framework-reported estimates, not actual inference/billing; no pricing claim.",
+        "raw_sdk_protobuf_sha256":raw_sha,
+        "sanitization_removed_attributes":removed,
+        "schema_round_trip_verified":True
+    }
+    # Raw stack frames should never be present in report or published fixture.
+    b=json.dumps(payload).encode()
+    assert b"/Users/" not in b and b"/private/tmp/" not in b
+    expected_out=HERE/f"{label}.expected.json"
+    payload_out=HERE/f"{label}.otlp.json"
+    payload_sha=dump_new(payload_out,payload)
+    expected_out_sha=dump_new(expected_out,outcome_expected)
+    provider.shutdown()
+    return {"trace":str(payload_out.name),"trace_sha256":payload_sha,"expected":str(expected_out.name),"expected_sha256":expected_out_sha,
+            "spans":len(spans),"tools":len(tools),"model_calls":len(calls),"error":error,
+            "observed_usage":outcome_expected["model_spans"]}
+
+if __name__=="__main__":
+    assert set(os.environ)<={"HOME","PATH","PYTHONDONTWRITEBYTECODE","LC_CTYPE","PWD","TMPDIR","__CF_USER_TEXT_ENCODING"}
+    evidence={s:execute(s) for s in ("reference","candidate")}
+    manifest={"framework":"Pydantic AI FunctionModel deterministic, actual SDK agent execution",
+              "sdk_versions":{name:version(name) for name in ("pydantic-ai-slim","opentelemetry-sdk","opentelemetry-exporter-otlp-proto-common","opentelemetry-proto","protobuf")},
+              "specification":"https://opentelemetry.io/docs/specs/otlp/",
+              "otlp_conversion":"encode_spans; protobuf JSON integer enums; convert identifier byte encoding to hex; remove exception.stacktrace only; schema round-trip.",
+              "artifacts":evidence,"fixture_script_sha256":digest(Path(__file__).read_bytes()),"network_calls":0,"external_inference":0}
+    dump_new(HERE/"manifest.json",manifest)
+    print(json.dumps(manifest,indent=2))

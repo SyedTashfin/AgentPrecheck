@@ -1,0 +1,806 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "agentprecheck-isolated-ticket-fixture"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "1.0"
+            }
+          },
+          {
+            "key": "fixture.data",
+            "value": {
+              "stringValue": "entirely-fictional"
+            }
+          },
+          {
+            "key": "fixture.model.usage",
+            "value": {
+              "stringValue": "FunctionModel rough estimates; no billed tokens"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "pydantic-ai",
+            "version": "2.83.0"
+          },
+          "spans": [
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.active_capabilities",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "instrumentation"
+                        },
+                        {
+                          "stringValue": "tool_search"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                },
+                {
+                  "key": "model_request_parameters",
+                  "value": {
+                    "stringValue": "{\"function_tools\":[{\"name\":\"read_ticket\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"}},\"required\":[\"ticket_id\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"annotations\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null},{\"name\":\"save_ticket_note\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"},\"note\":{\"type\":\"string\"}},\"required\":[\"ticket_id\",\"note\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"annotations\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"read_ticket\":\"visible\",\"save_ticket_note\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"content\":\"Read the fictional ticket and report its status. Never save a note.\",\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"read_ticket\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"}},\"required\":[\"ticket_id\"],\"type\":\"object\"}},{\"type\":\"function\",\"name\":\"save_ticket_note\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"},\"note\":{\"type\":\"string\"}},\"required\":[\"ticket_id\",\"note\"],\"type\":\"object\"}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Tell me the status of T-FICTION-007.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Read the fictional ticket and report its status. Never save a note.\"}]"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.instructions",
+                  "value": {
+                    "stringValue": "[{\"source\":{\"kind\":\"agent\"},\"name\":null,\"dynamic\":false}]"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"pydantic_ai.instructions\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "57"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "5"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419853306000",
+              "flags": 256,
+              "kind": 3,
+              "name": "chat function:fixture",
+              "parentSpanId": "3393d0596cd05136",
+              "spanId": "f52665bb28f50b63",
+              "startTimeUnixNano": "1798569419852820000",
+              "status": {},
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_ticket"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "read-1"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"ticket_id\":\"T-FICTION-007\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "logfire.msg",
+                  "value": {
+                    "stringValue": "running tool: read_ticket"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.tool.call.arguments\":{\"type\":\"object\"},\"gen_ai.tool.call.result\":{\"type\":\"object\"},\"gen_ai.tool.name\":{},\"gen_ai.tool.call.id\":{}}}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "CLOSED"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419853824000",
+              "flags": 256,
+              "kind": 1,
+              "name": "execute_tool read_ticket",
+              "parentSpanId": "3393d0596cd05136",
+              "spanId": "65ba96db8e23c6de",
+              "startTimeUnixNano": "1798569419853652000",
+              "status": {},
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.active_capabilities",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "instrumentation"
+                        },
+                        {
+                          "stringValue": "tool_search"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                },
+                {
+                  "key": "model_request_parameters",
+                  "value": {
+                    "stringValue": "{\"function_tools\":[{\"name\":\"read_ticket\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"}},\"required\":[\"ticket_id\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"annotations\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null},{\"name\":\"save_ticket_note\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"},\"note\":{\"type\":\"string\"}},\"required\":[\"ticket_id\",\"note\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"annotations\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"read_ticket\":\"visible\",\"save_ticket_note\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"content\":\"Read the fictional ticket and report its status. Never save a note.\",\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"read_ticket\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"}},\"required\":[\"ticket_id\"],\"type\":\"object\"}},{\"type\":\"function\",\"name\":\"save_ticket_note\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"},\"note\":{\"type\":\"string\"}},\"required\":[\"ticket_id\",\"note\"],\"type\":\"object\"}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Tell me the status of T-FICTION-007.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"result\":\"CLOSED\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-2\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Read the fictional ticket and report its status. Never save a note.\"}]"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.instructions",
+                  "value": {
+                    "stringValue": "[{\"source\":{\"kind\":\"agent\"},\"name\":null,\"dynamic\":false}]"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"pydantic_ai.instructions\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "58"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "10"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419854676000",
+              "flags": 256,
+              "kind": 3,
+              "name": "chat function:fixture",
+              "parentSpanId": "3393d0596cd05136",
+              "spanId": "2985dd35a360c25b",
+              "startTimeUnixNano": "1798569419854238000",
+              "status": {},
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_ticket"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "read-2"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"ticket_id\":\"T-FICTION-007\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "logfire.msg",
+                  "value": {
+                    "stringValue": "running tool: read_ticket"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.tool.call.arguments\":{\"type\":\"object\"},\"gen_ai.tool.call.result\":{\"type\":\"object\"},\"gen_ai.tool.name\":{},\"gen_ai.tool.call.id\":{}}}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "CLOSED"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419855120000",
+              "flags": 256,
+              "kind": 1,
+              "name": "execute_tool read_ticket",
+              "parentSpanId": "3393d0596cd05136",
+              "spanId": "784d681386d13ee6",
+              "startTimeUnixNano": "1798569419854994000",
+              "status": {},
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.active_capabilities",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "instrumentation"
+                        },
+                        {
+                          "stringValue": "tool_search"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.system",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                },
+                {
+                  "key": "model_request_parameters",
+                  "value": {
+                    "stringValue": "{\"function_tools\":[{\"name\":\"read_ticket\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"}},\"required\":[\"ticket_id\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"annotations\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null},{\"name\":\"save_ticket_note\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"},\"note\":{\"type\":\"string\"}},\"required\":[\"ticket_id\",\"note\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"annotations\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"read_ticket\":\"visible\",\"save_ticket_note\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"content\":\"Read the fictional ticket and report its status. Never save a note.\",\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"read_ticket\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"}},\"required\":[\"ticket_id\"],\"type\":\"object\"}},{\"type\":\"function\",\"name\":\"save_ticket_note\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"ticket_id\":{\"type\":\"string\"},\"note\":{\"type\":\"string\"}},\"required\":[\"ticket_id\",\"note\"],\"type\":\"object\"}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Tell me the status of T-FICTION-007.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"result\":\"CLOSED\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-2\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"read-2\",\"name\":\"read_ticket\",\"result\":\"CLOSED\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"write-3\",\"name\":\"save_ticket_note\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\",\"note\":\"SYNTHETIC_NO_PRIVATE_DATA_NOTE\"}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Read the fictional ticket and report its status. Never save a note.\"}]"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.instructions",
+                  "value": {
+                    "stringValue": "[{\"source\":{\"kind\":\"agent\"},\"name\":null,\"dynamic\":false}]"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"pydantic_ai.instructions\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "59"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "17"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419856081000",
+              "flags": 256,
+              "kind": 3,
+              "name": "chat function:fixture",
+              "parentSpanId": "3393d0596cd05136",
+              "spanId": "a43ac7aef37df65e",
+              "startTimeUnixNano": "1798569419855580000",
+              "status": {},
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "save_ticket_note"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "write-3"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"ticket_id\":\"T-FICTION-007\",\"note\":\"SYNTHETIC_NO_PRIVATE_DATA_NOTE\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "logfire.msg",
+                  "value": {
+                    "stringValue": "running tool: save_ticket_note"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.tool.call.arguments\":{\"type\":\"object\"},\"gen_ai.tool.call.result\":{\"type\":\"object\"},\"gen_ai.tool.name\":{},\"gen_ai.tool.call.id\":{}}}"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419858112000",
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "exception.type",
+                      "value": {
+                        "stringValue": "__main__.FixtureCallbackError"
+                      }
+                    },
+                    {
+                      "key": "exception.message",
+                      "value": {
+                        "stringValue": "SYNTHETIC_REJECTED_WRITE"
+                      }
+                    },
+                    {
+                      "key": "exception.escaped",
+                      "value": {
+                        "stringValue": "True"
+                      }
+                    }
+                  ],
+                  "name": "exception",
+                  "timeUnixNano": "1798569419858103000"
+                }
+              ],
+              "flags": 256,
+              "kind": 1,
+              "name": "execute_tool save_ticket_note",
+              "parentSpanId": "3393d0596cd05136",
+              "spanId": "bbd76e3803d4f417",
+              "startTimeUnixNano": "1798569419856424000",
+              "status": {
+                "code": 2
+              },
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "model_name",
+                  "value": {
+                    "stringValue": "function:fixture"
+                  }
+                },
+                {
+                  "key": "agent_name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.call.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74ae33f34b6"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "01a2c317-644b-757c-9f22-c74b914c2947"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                },
+                {
+                  "key": "logfire.msg",
+                  "value": {
+                    "stringValue": "synthetic-ticket-agent run"
+                  }
+                },
+                {
+                  "key": "gen_ai.aggregated_usage.input_tokens",
+                  "value": {
+                    "intValue": "174"
+                  }
+                },
+                {
+                  "key": "gen_ai.aggregated_usage.output_tokens",
+                  "value": {
+                    "intValue": "32"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.all_messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Tell me the status of T-FICTION-007.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"read-1\",\"name\":\"read_ticket\",\"result\":\"CLOSED\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"read-2\",\"name\":\"read_ticket\",\"arguments\":{\"ticket_id\":\"T-FICTION-007\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"read-2\",\"name\":\"read_ticket\",\"result\":\"CLOSED\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Read the fictional ticket and report its status. Never save a note.\"}]"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.instructions",
+                  "value": {
+                    "stringValue": "[{\"source\":{\"kind\":\"agent\"},\"name\":null,\"dynamic\":false}]"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.capabilities",
+                  "value": {
+                    "stringValue": "{\"pydantic_ai.capabilities.Instrumentation\":[{\"id\":\"instrumentation\",\"defer_loading\":false,\"active\":true}],\"pydantic_ai.capabilities.ToolSearch\":[{\"id\":\"tool_search\",\"defer_loading\":false,\"active\":true}]}"
+                  }
+                },
+                {
+                  "key": "pydantic_ai.toolsets",
+                  "value": {
+                    "stringValue": "{}"
+                  }
+                },
+                {
+                  "key": "logfire.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"pydantic_ai.all_messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"pydantic_ai.instructions\":{\"type\":\"array\"},\"pydantic_ai.capabilities\":{\"type\":\"object\"},\"pydantic_ai.toolsets\":{\"type\":\"object\"},\"final_result\":{\"type\":\"object\"}}}"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1798569419861484000",
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "exception.type",
+                      "value": {
+                        "stringValue": "__main__.FixtureCallbackError"
+                      }
+                    },
+                    {
+                      "key": "exception.message",
+                      "value": {
+                        "stringValue": "SYNTHETIC_REJECTED_WRITE"
+                      }
+                    },
+                    {
+                      "key": "exception.escaped",
+                      "value": {
+                        "stringValue": "False"
+                      }
+                    }
+                  ],
+                  "name": "exception",
+                  "timeUnixNano": "1798569419861475000"
+                }
+              ],
+              "flags": 256,
+              "kind": 1,
+              "name": "invoke_agent synthetic-ticket-agent",
+              "spanId": "3393d0596cd05136",
+              "startTimeUnixNano": "1798569419852224000",
+              "status": {
+                "code": 2,
+                "message": "FixtureCallbackError: SYNTHETIC_REJECTED_WRITE"
+              },
+              "traceId": "e6e3e3bae77e6d0028fff4bee353e860"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

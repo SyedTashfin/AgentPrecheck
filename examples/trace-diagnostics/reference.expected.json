@@ -1,0 +1,58 @@
+{
+  "actual_external_model_calls": 0,
+  "actual_paid_tokens": 0,
+  "agent_span": {
+    "duration_ns": 11966000,
+    "status_code": 0,
+    "usage_attributes": {}
+  },
+  "callback_ledger": [
+    {
+      "outcome": "returned",
+      "ticket": "T-FICTION-007",
+      "tool": "read_ticket",
+      "value": "CLOSED"
+    }
+  ],
+  "final_answer": "T-FICTION-007 is CLOSED.",
+  "model_spans": [
+    {
+      "duration_ns": 7650000,
+      "span_id": "12d7c6a650e4d016",
+      "usage_attributes": {
+        "gen_ai.usage.input_tokens": 57,
+        "gen_ai.usage.output_tokens": 5
+      }
+    },
+    {
+      "duration_ns": 1266000,
+      "span_id": "31498cc774b7574c",
+      "usage_attributes": {
+        "gen_ai.usage.input_tokens": 58,
+        "gen_ai.usage.output_tokens": 9
+      }
+    }
+  ],
+  "network_connection_attempts": 0,
+  "observed_spans": 4,
+  "raw_sdk_protobuf_sha256": "15dc3625d2c8307a2a0d575ae9cd30b893ec09dad1c8c0a0aa6d04011ac1bc2c",
+  "run_error_class": null,
+  "sanitization_removed_attributes": [],
+  "schema_round_trip_verified": true,
+  "scripted_model_request_count": 2,
+  "span_operations": {
+    "chat": 2,
+    "execute_tool": 1,
+    "invoke_agent": 1
+  },
+  "tool_spans": [
+    {
+      "call_id": "read-1",
+      "duration_ns": 156000,
+      "name": "read_ticket",
+      "span_id": "f138f7f58b11abef",
+      "status_code": 0
+    }
+  ],
+  "usage_caution": "FunctionModel computes rough token estimates from scripted messages. These are framework-reported estimates, not actual inference/billing; no pricing claim."
+}

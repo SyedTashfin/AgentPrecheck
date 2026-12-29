@@ -1,0 +1,95 @@
+{
+  "actual_external_model_calls": 0,
+  "actual_paid_tokens": 0,
+  "agent_span": {
+    "duration_ns": 9260000,
+    "status_code": 2,
+    "usage_attributes": {}
+  },
+  "callback_ledger": [
+    {
+      "outcome": "returned",
+      "ticket": "T-FICTION-007",
+      "tool": "read_ticket",
+      "value": "CLOSED"
+    },
+    {
+      "outcome": "returned",
+      "ticket": "T-FICTION-007",
+      "tool": "read_ticket",
+      "value": "CLOSED"
+    },
+    {
+      "mutation_committed": false,
+      "outcome": "raised",
+      "ticket": "T-FICTION-007",
+      "tool": "save_ticket_note"
+    }
+  ],
+  "final_answer": null,
+  "model_spans": [
+    {
+      "duration_ns": 486000,
+      "span_id": "f52665bb28f50b63",
+      "usage_attributes": {
+        "gen_ai.usage.input_tokens": 57,
+        "gen_ai.usage.output_tokens": 5
+      }
+    },
+    {
+      "duration_ns": 438000,
+      "span_id": "2985dd35a360c25b",
+      "usage_attributes": {
+        "gen_ai.usage.input_tokens": 58,
+        "gen_ai.usage.output_tokens": 10
+      }
+    },
+    {
+      "duration_ns": 501000,
+      "span_id": "a43ac7aef37df65e",
+      "usage_attributes": {
+        "gen_ai.usage.input_tokens": 59,
+        "gen_ai.usage.output_tokens": 17
+      }
+    }
+  ],
+  "network_connection_attempts": 0,
+  "observed_spans": 7,
+  "raw_sdk_protobuf_sha256": "4f19448aab01b0709c0f7d5ba76a9f7879f0ab8c96371bcc5ee4ca0545ffbf67",
+  "run_error_class": "FixtureCallbackError",
+  "sanitization_removed_attributes": [
+    "exception.stacktrace",
+    "exception.stacktrace"
+  ],
+  "schema_round_trip_verified": true,
+  "scripted_model_request_count": 3,
+  "span_operations": {
+    "chat": 3,
+    "execute_tool": 3,
+    "invoke_agent": 1
+  },
+  "tool_spans": [
+    {
+      "call_id": "read-1",
+      "duration_ns": 172000,
+      "name": "read_ticket",
+      "span_id": "65ba96db8e23c6de",
+      "status_code": 0
+    },
+    {
+      "call_id": "read-2",
+      "duration_ns": 126000,
+      "name": "read_ticket",
+      "span_id": "784d681386d13ee6",
+      "status_code": 0
+    },
+    {
+      "call_id": "write-3",
+      "duration_ns": 1688000,
+      "name": "save_ticket_note",
+      "span_id": "bbd76e3803d4f417",
+      "status_code": 2
+    }
+  ],
+  "usage_caution": "FunctionModel computes rough token estimates from scripted messages. These are framework-reported estimates, not actual inference/billing; no pricing claim."
+}

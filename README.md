@@ -16,9 +16,19 @@ For example, a support-ticket agent correctly returns a closed ticket before an 
 
 [Try the browser demo](https://agentprecheck.syedtashfin.com/) · [Get the agent skill](docs/site/assets/agentprecheck/SKILL.md) · [Connection guide](docs/first-run.md)
 
-Formerly Agent Release Gate. The repository URL, `agent-release-gate` CLI and integration paths remain unchanged.
+Formerly Agent Release Gate. The repository is now AgentPrecheck; the `agent-release-gate` CLI and integration paths remain unchanged.
 
 **Ready-made quick checks:** The [shared test architecture](docs/quickcheck-architecture.md) checks the same synthetic ticket requirements through different runtime adapters. Use the [guided Hermes local-model quick check](docs/hermes-quickcheck.md) or the [experimental Pydantic AI adapter](docs/pydantic-quickcheck-prototype.md) for prebuilt cases, independently observed results and no live profile access. Neither automatically qualifies your installed agent.
+
+## Diagnose a recorded agent run (experimental)
+
+Already have an OpenTelemetry GenAI trace exported as OTLP JSON? Inspect it locally without calling a model or writing a test first:
+
+```bash
+python3.12 scripts/inspect_trace.py --trace agent-trace.json --out-dir diagnostic
+```
+
+Open `diagnostic/report.html` to see recorded tool errors, repeat patterns, and model-token and latency coverage. Use the [trace diagnostic guide](docs/trace-diagnostics.md) for supported fields and limitations. Task completion, actual permissions and safety remain unknown unless independently verified. This is diagnostic information, not a release verdict.
 
 ## Quick start
 

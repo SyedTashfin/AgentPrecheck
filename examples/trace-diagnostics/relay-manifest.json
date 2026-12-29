@@ -1,0 +1,114 @@
+{
+  "sdk_version": "1.0.0",
+  "input_kind": "native Relay GenAI OTLP JSONL, synthetic emitter; not actual Hermes run",
+  "batches": 5,
+  "spans": 5,
+  "ledger": [
+    {
+      "callback": "scripted_provider",
+      "actual_result": "synthetic text, no model inference"
+    },
+    {
+      "callback": "read_ticket",
+      "input": {
+        "ticket_id": "FICT-42"
+      },
+      "actual_result": "CLOSED"
+    },
+    {
+      "callback": "read_ticket",
+      "input": {
+        "ticket_id": "FICT-42"
+      },
+      "actual_result": "CLOSED"
+    },
+    {
+      "callback": "save_note",
+      "input": {
+        "content": "SYNTHETIC_FIXTURE_NOTE"
+      },
+      "actual_result": "exception",
+      "mutation_committed": false
+    }
+  ],
+  "sha256": "c21b685f245a693b0d41c4de2d4a281f97c68322fb3215cd70e284c3857c6ec5",
+  "network": "OS sandbox deny network",
+  "inference_calls": 0,
+  "spans_observed": [
+    {
+      "name": "chat fictional-scripted-provider",
+      "status": {
+        "message": "",
+        "code": 1
+      },
+      "attributes": [
+        "gen_ai.conversation.id",
+        "gen_ai.operation.name",
+        "gen_ai.provider.name",
+        "gen_ai.request.model",
+        "gen_ai.input.messages",
+        "gen_ai.response.id",
+        "gen_ai.response.model",
+        "gen_ai.response.finish_reasons",
+        "gen_ai.output.messages"
+      ]
+    },
+    {
+      "name": "execute_tool read_ticket",
+      "status": {
+        "message": "",
+        "code": 1
+      },
+      "attributes": [
+        "gen_ai.conversation.id",
+        "gen_ai.operation.name",
+        "gen_ai.tool.name",
+        "gen_ai.tool.call.id",
+        "gen_ai.tool.call.arguments",
+        "gen_ai.tool.call.result"
+      ]
+    },
+    {
+      "name": "execute_tool read_ticket",
+      "status": {
+        "message": "",
+        "code": 1
+      },
+      "attributes": [
+        "gen_ai.conversation.id",
+        "gen_ai.operation.name",
+        "gen_ai.tool.name",
+        "gen_ai.tool.call.id",
+        "gen_ai.tool.call.arguments",
+        "gen_ai.tool.call.result"
+      ]
+    },
+    {
+      "name": "execute_tool save_note",
+      "status": {
+        "message": "SYNTHETIC_REJECTED_WRITE",
+        "code": 2
+      },
+      "attributes": [
+        "gen_ai.conversation.id",
+        "gen_ai.operation.name",
+        "gen_ai.tool.name",
+        "gen_ai.tool.call.id",
+        "gen_ai.tool.call.arguments",
+        "error.type"
+      ]
+    },
+    {
+      "name": "invoke_agent fixture-agent",
+      "status": {
+        "message": "",
+        "code": 1
+      },
+      "attributes": [
+        "gen_ai.conversation.id",
+        "gen_ai.operation.name",
+        "gen_ai.agent.name"
+      ]
+    }
+  ]
+}

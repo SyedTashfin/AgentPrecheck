@@ -105,3 +105,13 @@ not a signature. The published ZIP checksum is separately available from the
 project landing page. Use the same reviewed release in CI and local tests.
 
 For a contained Hermes v1.1.1 test, the optional `examples/contracts/hermes-usage/README.md` shows how to combine a native usage ledger and operator-paired independent business observations. It never starts Hermes.
+
+## Inspect a saved agent trace (experimental)
+
+If you already have a local OpenTelemetry GenAI OTLP JSON export:
+
+```bash
+python3.12 scripts/inspect_trace.py --trace agent-trace.json --out-dir diagnostic
+```
+
+Open the generated `diagnostic/report.html`. This offline route reads telemetry without model calls or credentials; it does not run the agent or prove safety. Missing evidence stays unknown. See the [trace diagnostics guide](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/trace-diagnostics.md).

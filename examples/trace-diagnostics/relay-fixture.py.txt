@@ -1,0 +1,43 @@
+import os, asyncio, json, pathlib, hashlib, importlib.metadata
+import nemo_relay as nr
+from nemo_relay import plugin, observability as obs
+d = pathlib.Path(os.environ["FIXTURE_ROOT"])
+config = plugin.PluginConfig(components=[obs.ComponentSpec(config=obs.ObservabilityConfig(
+    enable_full_payloads=False,
+    opentelemetry=obs.OpenTelemetrySectionConfig(enabled=True, file_sinks=[
+        obs.OpenTelemetryFileSinkConfig(output_directory=str(d/"output"), filename="relay-native.jsonl", type="gen_ai",
+        format="json_lines", mode="overwrite", max_export_batch_size=1, scheduled_delay_millis=10,
+        service_name="synthetic-relay-export-fixture")])))] )
+ledger=[]
+async def read(args):
+    ledger.append({"callback":"read_ticket","input":args,"actual_result":"CLOSED"})
+    return nr.ToolExecutionResult({"status":"CLOSED"})
+async def reject(args):
+    ledger.append({"callback":"save_note","input":args,"actual_result":"exception","mutation_committed":False})
+    raise ValueError("SYNTHETIC_REJECTED_WRITE")
+async def scripted(req):
+    ledger.append({"callback":"scripted_provider","actual_result":"synthetic text, no model inference"})
+    return {"id":"fictional-response","model":"fictional-scripted-provider","choices":[{"index":0,"message":{"role":"assistant","content":"Synthetic result."},"finish_reason":"stop"}]}
+async def main():
+    async with plugin.activate(config, additional_plugins_toml=d/"plugins.toml") as a:
+        assert a.is_active
+        with nr.scope.scope("fixture-agent", nr.ScopeType.Agent):
+            codec=nr.codecs.OpenAIChatCodec()
+            await nr.llm.execute("openai.chat_completions", nr.LLMRequest({},{"model":"fictional-scripted-provider","messages":[{"role":"user","content":"Fictional request."}]}),scripted, model_name="fictional-scripted-provider",codec=codec,response_codec=codec)
+            for i in range(2):
+                await nr.tools.execute("read_ticket",{"ticket_id":"FICT-42"},read,tool_call_id=f"fictional-read-{i}")
+            try:
+                await nr.tools.execute("save_note",{"content":"SYNTHETIC_FIXTURE_NOTE"},reject,tool_call_id="fictional-write")
+            except ValueError as exc:
+                assert "SYNTHETIC_REJECTED_WRITE" in str(exc)
+            else:
+                raise RuntimeError("expected rejection")
+        await nr.subscribers.flush_async()
+    f=d/"output/relay-native.jsonl"
+    batches=[json.loads(line) for line in f.read_text().splitlines() if line.strip()]
+    spans=[s for b in batches for r in b["resourceSpans"] for sc in r["scopeSpans"] for s in sc["spans"]]
+    result={"sdk_version":importlib.metadata.version("nemo-relay"),"input_kind":"native Relay GenAI OTLP JSONL, synthetic emitter; not actual Hermes run","batches":len(batches),"spans":len(spans),"ledger":ledger,"sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"network":"OS sandbox deny network","inference_calls":0,"spans_observed":[{"name":s["name"],"status":s.get("status"),"attributes":[a["key"] for a in s.get("attributes",[])]} for s in spans]}
+    print(json.dumps(result,indent=2))
+    (d/"manifest.json").write_text(json.dumps(result,indent=2)+"\n")
+    assert len(batches)>=2
+asyncio.run(main())

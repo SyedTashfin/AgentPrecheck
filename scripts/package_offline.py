@@ -17,6 +17,9 @@ FILES = {
         f"scripts/{name}": f"scripts/{name}"
         for name in (
             "workflow_contract.py",
+            "trace_diagnostics.py",
+            "render_trace_report.py",
+            "inspect_trace.py",
             "workflow_starter.py",
             "package_observations.py",
             "check_recorded_workflow.py",
