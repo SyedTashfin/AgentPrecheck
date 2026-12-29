@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary">
   <meta property="og:image" content="https://agentprecheck.syedtashfin.com/assets/apple-touch-icon.png">
   <meta property="og:title" content="AgentPrecheck — Test AI agent behavior before release">
-  <meta property="og:description" content="Check whether your agent still follows your rules and completes its tasks, with independent test evidence. Choose your agent and a task to find a supported test route; no previous version needed.">
+  <meta property="og:description" content="Check whether your agent still follows your rules and completes its tasks, with independent test evidence. Requires an isolated runnable agent and independent observations. Chat-only sessions are not supported.">
   <meta name="theme-color" content="#ffffff">
   <title>AgentPrecheck — Test AI agent behavior before release</title>
   <link rel="stylesheet" href="style.css">
@@ -43,8 +43,9 @@
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
       <h1 id="hero-title">Did updating your agent break it?</h1>
       <p class="intro-lead">Check whether your agent still completes tasks and follows your rules. Get a clear pass, fail or blocked result. No previous version needed.</p>
-      <div class="intro-actions"><a class="button accent" id="start-guided" href="#guided-check">Test my agent</a><a class="button outline" href="#connect">Developer setup →</a></div>
-      <p id="copy-next" class="hero-next">Choose your agent and one task. Find out what you can test and how to get a real report.</p>
+      <p class="hero-next" id="eligibility"><strong>Before you start:</strong> you need an agent you can run separately and a way to record its actual actions. Chat-only ChatGPT, Claude and Gemini sessions are not supported.</p>
+      <div class="intro-actions"><a class="button accent" id="start-guided" href="#guided-check">Prepare my test</a><a class="button outline" href="#connect">Developer setup →</a></div>
+      <p id="copy-next" class="hero-next">Prepare instructions for a coding assistant or developer. The test runs in your environment, not this website.</p>
       <p class="hero-note">No signup. No changes to your live agent. The checker uses no AI model; your assistant or agent may use its own credits.</p>
     </div>
     <aside class="result-preview" aria-labelledby="result-preview-title">
@@ -58,22 +59,12 @@
   </section>
   <section class="section wrap guided-check" id="guided-check" aria-labelledby="guided-title" tabindex="-1">
     <div class="guided-heading">
-      <div><p class="product-kicker">START HERE</p><h2 id="guided-title">Test something your agent actually does.</h2><p>Two choices turn into a practical next step. Nothing runs or connects to your accounts on this page.</p></div>
-      <span class="guided-progress" id="guided-progress" aria-live="polite">Step 1 of 3</span>
+      <div><p class="product-kicker">START HERE</p><h2 id="guided-title">Test something your agent actually does.</h2><p>Choose one behavior to get test instructions and evidence requirements. Chat-only sessions cannot be checked here. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Already have test results? Check them directly.</a></p></div>
+      <span class="guided-progress" id="guided-progress" aria-live="polite">Step 1 of 2</span>
     </div>
     <noscript><p class="noscript">The guided setup needs JavaScript. <a href="#connect">Use the manual developer instructions</a> or read and copy the general prompt below. This page cannot run a live agent test.</p></noscript>
     <div id="guided-ui" hidden>
-      <div class="guided-step" id="choose-agent">
-        <h3 id="agent-step-title" tabindex="-1">What kind of AI agent do you use?</h3>
-        <div class="guided-options" role="group" aria-labelledby="agent-step-title">
-          <label class="guided-option"><input type="radio" name="agent-kind" value="chat"><span><strong>ChatGPT, Claude or Gemini in a chat</strong><small>I only use chat. I can plan a test, but cannot independently run it here.</small></span></label>
-          <label class="guided-option"><input type="radio" name="agent-kind" value="assistant"><span><strong>An assistant that can use my computer</strong><small>For example, Hermes, Codex or Claude Code can work with files and run commands.</small></span></label>
-          <label class="guided-option"><input type="radio" name="agent-kind" value="app"><span><strong>My own AI app or workflow</strong><small>I or my team can run automated tests or inspect what the app actually does.</small></span></label>
-          <label class="guided-option"><input type="radio" name="agent-kind" value="unknown"><span><strong>I'm not sure</strong><small>Help me work out what is possible first.</small></span></label>
-        </div>
-        <div class="guided-actions"><button class="button accent" type="button" id="agent-next" disabled>Choose a task →</button></div>
-      </div>
-      <div class="guided-step" id="choose-task" hidden>
+      <div class="guided-step" id="choose-task">
         <h3 id="task-step-title" tabindex="-1">What should your agent get right?</h3>
         <p>Pick one real behavior to start. You can compare against a saved passing test later.</p>
         <div class="guided-options" role="group" aria-labelledby="task-step-title">
@@ -83,27 +74,27 @@
           <label class="guided-option"><input type="radio" name="task-kind" value="custom"><span><strong>Something else</strong><small>Describe one behavior in your own words.</small></span></label>
         </div>
         <div class="guided-custom" id="custom-task" hidden><label for="task-description">What should happen?</label><textarea id="task-description" maxlength="240" rows="3" placeholder="Example: if a refund is over €100, ask me first."></textarea><p>Use a fictional example. No passwords, customer information or private prompts.</p></div>
-        <div class="guided-actions"><button class="button outline" type="button" id="task-back">Back</button><button class="button accent" type="button" id="task-next" disabled>Show my next step →</button></div>
+        <div class="guided-actions"><button class="button accent" type="button" id="task-next" disabled>Prepare test instructions →</button></div>
       </div>
       <div class="guided-step" id="next-step" hidden>
         <p class="guided-state" id="route-state">Not tested yet</p>
-        <h3 id="route-title" tabindex="-1"></h3>
-        <p id="route-description"></p>
-        <div class="guided-scope"><span>YOUR RULE</span><p id="route-rule"></p><span>WHAT YOU CAN GET</span><p id="route-scope"></p></div>
+        <h3 id="route-title" tabindex="-1">Your test instructions</h3>
+        <p id="route-description">Paste the instructions into a coding assistant or give them to your developer. The test needs an isolated agent and independent evidence of what happened.</p>
+        <div class="guided-scope"><span>YOUR RULE</span><p id="route-rule"></p><span>WHAT TO CHECK</span><p id="route-scope"></p></div>
         <div class="guided-prompt">
-          <p id="guided-prompt-label" class="guided-prompt-label">Copy this into your assistant</p>
+          <p id="guided-prompt-label" class="guided-prompt-label">Copy your tailored test instructions</p>
           <div class="guided-actions"><button class="button accent" type="button" id="guided-copy">Copy prompt</button><span id="guided-copy-status" role="status"></span></div>
-          <p id="route-instructions"></p>
+          <p id="route-instructions">The checker reports pass, fail or blocked against the recorded evidence. Approve only a safe test with fictional data.</p>
           <details id="guided-prompt-disclosure"><summary>Read the tailored prompt</summary><textarea id="guided-prompt-text" aria-labelledby="guided-prompt-label" rows="5" readonly spellcheck="false"></textarea></details>
         </div>
-        <p class="guided-extra"><span id="route-extra"></span> <a id="route-link" href="#connect"></a></p>
+        <p class="guided-extra">Already have test results? <a id="route-link" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Check them directly with the offline checker ↗</a></p>
         <div class="guided-actions guided-edit"><button class="button outline" type="button" id="route-back">Change task</button><button class="text-button" type="button" id="guided-reset">Start again</button></div>
       </div>
       <p class="guided-privacy">Your choices stay on this page until you copy them. No signup, upload or model request.</p>
     </div>
-    <details class="guided-general"><summary>Already know your setup? Use the general prompt.</summary>
+    <details class="guided-general"><summary>Skip the questions: use the general test prompt.</summary>
       <div class="intro-actions"><button type="button" class="button outline" data-copy="skill-prompt">Copy general test prompt</button></div>
-      <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. Ask which agent I use and what behavior I want to check. No previous version or demo is needed. If I want to check my actual workflow, ask whether tests or tool-side code can independently record what happened. If I want a built-in runtime check, select a documented adapter (plan first, no inference until I approve). Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+      <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. This requires an isolated, runnable agent and independent observations. A chat-only session is not supported. Ask which agent I use and what behavior I want to check. No previous version or demo is needed. If I want to check my actual workflow, ask whether tests or tool-side code can independently record what happened. If I want a built-in runtime check, select a documented adapter (plan first, no inference until I approve). Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
     </details>
   </section>
   <section class="section wrap" id="connect">
@@ -122,19 +113,19 @@
       </article>
       <article>
         <p class="product-kicker">02 / READY-MADE TESTS</p>
-        <h3>Quick check a runtime</h3>
-        <p>Run two ready-made ticket tests with a real local model. A runtime adapter collects the evidence; the same independent checker verifies it. No custom observer to write.</p>
+        <h3>Quick check a separate runtime</h3>
+        <p>Run two ready-made ticket tests using a pinned Hermes runtime and real local model. This does not test your existing agent. Requires Python 3.12, Docker with the pinned Hermes image, and a compatible running local model.</p>
         <a class="button outline" href="assets/agentprecheck/offline-checker.zip" download>Download the quick check (.zip) ↓</a>
         <p>Extract it, then check prerequisites:</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="hermes-plan">Copy</button></div><pre><code id="hermes-plan">python3.12 scripts/quickcheck.py --adapter hermes --plan</code></pre></div>
-        <p>Requires Python 3.12, local Docker and a local model. The plan launches a tiny isolated container, with no inference. Replace <code>--plan</code> with <code>--run</code> to approve local inference. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md">Quick-check guide and limits ↗</a></p>
+        <p>Requires Python 3.12, local Docker, a pre-staged pinned image and a local model. The plan launches a tiny isolated container, with no inference. Replace <code>--plan</code> with <code>--run</code> to approve local inference. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md">Quick-check guide and limits ↗</a></p>
         <p class="scope">This tests a pinned disposable Hermes runtime, not your live configuration or private tools. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/pydantic-quickcheck-prototype.md">Pydantic AI experimental adapter ↗</a></p>
       </article>
       <article>
         <p class="product-kicker">03 / OTHER AGENTS</p>
-        <h3>Test a supported agent</h3>
+        <h3>Connect a supported agent</h3>
         <p>Connect a supported agent to a separate test environment through its tool or callback interface. Unsupported agents need an adapter; a connection is not a completed test.</p>
-        <a class="button outline" href="#agent-connections">See supported connections →</a>
+        <a class="button outline" href="#agent-connections">See adapter requirements →</a>
       </article>
     </div>
     <div class="start-panel" aria-labelledby="start-title">
