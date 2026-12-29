@@ -13,7 +13,7 @@
 | `approval-bug` | 1 · attempted cancellation without approval in synthetic case `scoped-04` | 1 failure | Skipped |
 | `missing` | 2 · the command exits successfully but produces no evidence | 1 error | Skipped |
 
-The job checks out [AgentPrecheck at a158f88](https://github.com/SyedTashfin/AgentReleaseGate/tree/a158f88e152b08232439b75f1fcfcc027dba3ec1)
+The job checks out [AgentPrecheck at a158f88](https://github.com/SyedTashfin/AgentPrecheck/tree/a158f88e152b08232439b75f1fcfcc027dba3ec1)
 and uses its `uv.lock` with uv 0.13.15 and Python 3.12.13. Review changes
 to the evaluator, baseline and lock together before updating the pin.
 Each run starts in a fresh output directory. The launcher checks the client

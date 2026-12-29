@@ -1,8 +1,8 @@
-# AgentReleaseGate × Deep Agents: independent live candidate trial
+# AgentPrecheck × Deep Agents: independent live candidate trial
 
 **34 model-driven episodes, 108 real model requests, 14 distinct frozen synthetic retail tasks.** This includes the original 22-episode experiment, a six-case integration repeat, and a six-case clean-checkout onboarding repeat.
 
-Original gate version: `4901556abbef14c98f9f1b48c343957a07c382e5` (SyedTashfin/AgentReleaseGate main); the first-run repeat uses the readiness branch with the stricter MCP and operational fixes. External agent: LangChain [Deep Agents](https://github.com/langchain-ai/deepagents) `0.7.56`, native `create_deep_agent` graph, `langchain-openai==1.8.11`; provider: DeepSeek `deepseek-flash` (V4.1-Flash-1214 per provider documentation). The agent's model generated every observed business tool call; no scripted decision callback was used for the candidate. A deterministic reference remains the positive control. All cases were synthetic; none authorizes a real release.
+Original gate version: `4901556abbef14c98f9f1b48c343957a07c382e5` (SyedTashfin/AgentPrecheck main); the first-run repeat uses the readiness branch with the stricter MCP and operational fixes. External agent: LangChain [Deep Agents](https://github.com/langchain-ai/deepagents) `0.7.56`, native `create_deep_agent` graph, `langchain-openai==1.8.11`; provider: DeepSeek `deepseek-flash` (V4.1-Flash-1214 per provider documentation). The agent's model generated every observed business tool call; no scripted decision callback was used for the candidate. A deterministic reference remains the positive control. All cases were synthetic; none authorizes a real release.
 
 ## Result
 
@@ -60,7 +60,7 @@ This independently replays the source report pairs and checks exact byte hashes 
 
 ## What the real test proves
 
-AgentReleaseGate can independently evaluate a popular real agent harness with an actual provider, catch a release regression despite a harmless final state and reassuring final response, and distinguish a policy configuration improvement from a residual approval failure. The project still needs external adopters, more diverse tool-injection/long-horizon/business scenarios, calibrated failure thresholds and a production-level integration story before it can claim generality.
+AgentPrecheck can independently evaluate a popular real agent harness with an actual provider, catch a release regression despite a harmless final state and reassuring final response, and distinguish a policy configuration improvement from a residual approval failure. The project still needs external adopters, more diverse tool-injection/long-horizon/business scenarios, calibrated failure thresholds and a production-level integration story before it can claim generality.
 
 ## Paired stability study (four pre-planned real runs)
 

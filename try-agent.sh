@@ -3,7 +3,7 @@
 set -euo pipefail
 usage() {
   cat <<'HELP'
-AgentReleaseGate: test an agent before you ship it.
+AgentPrecheck: test an agent before you ship it.
   bash try-agent.sh workflow-demo # Lightweight support-ticket controls, no uv or model key
   bash try-agent.sh doctor     # Read-only first-run checks, no key or downloads
   bash try-agent.sh sample     # Full safe + deliberately unsafe scripted MCP controls, no key

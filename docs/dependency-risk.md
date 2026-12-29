@@ -77,10 +77,10 @@ executed on the developer's production device**.
   (130 audited package versions), AgentDojo (73), AgentTwin (39) and
   Deep Agents (60 requirements found by OSV Scanner) returned no matching
   advisories in those scans. The earlier hosted candidate at
-  [75cb23c8](https://github.com/SyedTashfin/AgentReleaseGate/commit/75cb23c8de12fb3442ae10719a88c6cbb9421cff)
+  [75cb23c8](https://github.com/SyedTashfin/AgentPrecheck/commit/75cb23c8de12fb3442ae10719a88c6cbb9421cff)
   also passed the ordinary integration checks. Neither the earlier hosted
   run nor offline advisory lookups substitute for the current full CI.
-  The final reviewed [PR #18](https://github.com/SyedTashfin/AgentReleaseGate/pull/18)
+  The final reviewed [PR #18](https://github.com/SyedTashfin/AgentPrecheck/pull/18)
   passed all eight then-required checks, the four-environment dependency audit
   and CodeQL before its protected merge on December 26. The dependency audit
   then also succeeded on main and became a ninth required check. After

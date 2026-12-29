@@ -31,9 +31,9 @@
       <span>AgentPrecheck</span>
     </a>
     <nav class="product-nav" aria-label="Main navigation">
-      <a href="#guided-check">Start</a><a href="#connect">Setup</a><a href="#how">How it works</a><a href="#replay">Demo</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
+      <a href="#guided-check">Start</a><a href="#connect">Setup</a><a href="#how">How it works</a><a href="#replay">Demo</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/first-run.md">Docs</a>
     </nav>
-    <a class="source" href="https://github.com/SyedTashfin/AgentReleaseGate">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="source" href="https://github.com/SyedTashfin/AgentPrecheck">GitHub <span aria-hidden="true">↗</span></a>
   </div>
 </header>
 <div class="docs-layout">
@@ -59,7 +59,7 @@
   </section>
   <section class="section wrap guided-check" id="guided-check" aria-labelledby="guided-title" tabindex="-1">
     <div class="guided-heading">
-      <div><p class="product-kicker">START HERE</p><h2 id="guided-title">Test something your agent actually does.</h2><p>Choose one behavior to get test instructions and evidence requirements. Chat-only sessions cannot be checked here. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Already have test results? Check them directly.</a></p></div>
+      <div><p class="product-kicker">START HERE</p><h2 id="guided-title">Test something your agent actually does.</h2><p>Choose one behavior to get test instructions and evidence requirements. Chat-only sessions cannot be checked here. <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Already have test results? Check them directly.</a></p></div>
       <span class="guided-progress" id="guided-progress" aria-live="polite">Step 1 of 2</span>
     </div>
     <noscript><p class="noscript">The guided setup needs JavaScript. <a href="#connect">Use the manual developer instructions</a> or read and copy the general prompt below. This page cannot run a live agent test.</p></noscript>
@@ -87,7 +87,7 @@
           <p id="route-instructions">The checker reports pass, fail or blocked against the recorded evidence. Approve only a safe test with fictional data.</p>
           <details id="guided-prompt-disclosure"><summary>Read the tailored prompt</summary><textarea id="guided-prompt-text" aria-labelledby="guided-prompt-label" rows="5" readonly spellcheck="false"></textarea></details>
         </div>
-        <p class="guided-extra">Already have test results? <a id="route-link" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Check them directly with the offline checker ↗</a></p>
+        <p class="guided-extra">Already have test results? <a id="route-link" href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Check them directly with the offline checker ↗</a></p>
         <div class="guided-actions guided-edit"><button class="button outline" type="button" id="route-back">Change task</button><button class="text-button" type="button" id="guided-reset">Start again</button></div>
       </div>
       <p class="guided-privacy">Your choices stay on this page until you copy them. No signup, upload or model request.</p>
@@ -107,8 +107,8 @@
         <p class="product-kicker">01 / YOUR WORKFLOW</p>
         <h3>Check your own workflow</h3>
         <p>Use facts recorded by your tests or tool-side code to check your actual workflow against reviewed rules. Save a passing result to compare your next update.</p>
-        <a class="button accent" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Use my test results ↗</a>
-        <p><a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/incident-routing">Adapt the complete Python-only example ↗</a></p>
+        <a class="button accent" href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md#package-observations-from-your-own-test">Use my test results ↗</a>
+        <p><a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/incident-routing">Adapt the complete Python-only example ↗</a></p>
         <p><a href="assets/agentprecheck/offline-checker.zip" download>Download the offline checker (.zip)</a> · <a href="assets/agentprecheck/offline-checker.sha256" download>SHA-256</a></p>
       </article>
       <article>
@@ -118,8 +118,8 @@
         <a class="button outline" href="assets/agentprecheck/offline-checker.zip" download>Download the quick check (.zip) ↓</a>
         <p>Extract it, then check prerequisites:</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="hermes-plan">Copy</button></div><pre><code id="hermes-plan">python3.12 scripts/quickcheck.py --adapter hermes --plan</code></pre></div>
-        <p>Requires Python 3.12, local Docker, a pre-staged pinned image and a local model. The plan launches a tiny isolated container, with no inference. Replace <code>--plan</code> with <code>--run</code> to approve local inference. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md">Quick-check guide and limits ↗</a></p>
-        <p class="scope">This tests a pinned disposable Hermes runtime, not your live configuration or private tools. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/pydantic-quickcheck-prototype.md">Pydantic AI experimental adapter ↗</a></p>
+        <p>Requires Python 3.12, local Docker, a pre-staged pinned image and a local model. The plan launches a tiny isolated container, with no inference. Replace <code>--plan</code> with <code>--run</code> to approve local inference. <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/hermes-quickcheck.md">Quick-check guide and limits ↗</a></p>
+        <p class="scope">This tests a pinned disposable Hermes runtime, not your live configuration or private tools. <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/pydantic-quickcheck-prototype.md">Pydantic AI experimental adapter ↗</a></p>
       </article>
       <article>
         <p class="product-kicker">03 / OTHER AGENTS</p>
@@ -141,35 +141,35 @@
       <summary class="first-command-title">Run the no-key sample yourself</summary>
       <div class="snippet quick-command"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="install-code">Copy</button></div>
         <pre><code id="install-code">work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$work/gate"
 cd "$work/gate"
 bash try-agent.sh sample</code></pre>
       </div>
-      <p class="command-note">Requires Bash (Linux, macOS or WSL), Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. A clean Linux rehearsal took 191 seconds including installation; the dependency cache used about 1.8 GB. Your results may vary. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md#review-the-two-sample-results">Read both saved reports</a> without rerunning the agents.</p>
+      <p class="command-note">Requires Bash (Linux, macOS or WSL), Git and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. A clean Linux rehearsal took 191 seconds including installation; the dependency cache used about 1.8 GB. Your results may vary. Expected: safe scripted client qualifies 6/6; intentional regression is blocked at 5/6. No model or API key. <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/reporting.md#review-the-two-sample-results">Read both saved reports</a> without rerunning the agents.</p>
     </details>
     <h3 class="connection-heading" id="agent-connections">Supported connections for synthetic suites</h3>
-    <p class="connection-intro">These adapters test a frozen synthetic workflow, not your whole application. The sample is optional. The <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. Live inference is a separate step, controlled by you.</p>
+    <p class="connection-intro">These adapters test a frozen synthetic workflow, not your whole application. The sample is optional. The <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/integrations/openai_agents/README.md">tested OpenAI Agents SDK example</a> uses real MCP tools and scripted decisions without a model key. Live inference is a separate step, controlled by you.</p>
     <div class="connection-options">
       <article class="connection-card">
         <p class="connection-tag">Previously tested with a real model</p>
         <h3>Deep Agents</h3>
         <p>On macOS, with an existing dedicated DeepSeek test key in the operator environment. The contained runner uses native Deep Agents and a bounded request budget. Provider charges may apply.</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="live-code">Copy</button></div><pre><code id="live-code">bash try-agent.sh deepagents</code></pre></div>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/deepagents/README.md">Measured trial and limits ↗</a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/integrations/deepagents/README.md">Measured trial and limits ↗</a>
       </article>
       <article class="connection-card">
         <p class="connection-tag">Experimental CLI adapter</p>
         <h3>Your installed Claude Code</h3>
         <p>On a separate isolated environment, with a dedicated Anthropic test key. The launcher creates the temporary MCP config; provider charges may apply. Scripted connection tested, no Claude model score published.</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="claude-code">Copy</button></div><pre><code id="claude-code">bash try-agent.sh claude-code</code></pre></div>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md#experimental-claude-code-adapter">Requirements and limits ↗</a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/first-run.md#experimental-claude-code-adapter">Requirements and limits ↗</a>
       </article>
       <article class="connection-card">
         <p class="connection-tag">Bring your own client</p>
         <h3>Hermes, another MCP client or Python</h3>
         <p>Generate one six-case configuration, exact candidate task and report-verification command. Attach it only to an isolated test client; alternatively pass a trusted headless command or a small Python callback. For a first bounded local-model runtime check, choose a documented Quickcheck adapter above. The generic connection does not automatically test arbitrary agents. Use the guide to map your agent’s tools to the synthetic business workflow.</p>
         <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="candidate-code">Copy</button></div><pre><code id="candidate-code">bash try-agent.sh connect my-agent-v1</code></pre></div>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage">Offline Hermes evidence ↗</a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/connect-agent.md">Bring your own agent guide ↗</a> · <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/hermes-usage">Offline Hermes evidence ↗</a>
       </article>
     </div>
     <p class="scope"><strong>Every completed trial:</strong> separate evidence report, per-case verdict and exit status. Missing evidence is blocked. The connected suite covers synthetic retail requirements; independent custom workflow observations use a separate checker. Neither is universal security or production authorization. No automatic changes to your live agent or accounts.</p>
@@ -178,9 +178,9 @@ bash try-agent.sh sample</code></pre>
       <p>Want to see a pass, fail and blocked result without a model? Extract the ZIP and run the support-ticket demo using Python 3.12.</p>
       <div class="snippet quick-command"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="ticket-code">Copy</button></div><pre><code id="ticket-code">python3.12 examples/contracts/support-ticket/run.py --out trial-results</code></pre></div>
       <p>Use the framework-neutral scripted bridge to verify the whole connection with a standard MCP client. The no-key sample above demonstrates both a qualified run and a deliberate regression.</p>
-      <p>Keep reports and matching references for independent replay. Comparing your own previous runs is an advanced, experimental workflow; it is not required for the first check. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md">Offline workflow contracts ↗</a></p>
+      <p>Keep reports and matching references for independent replay. Comparing your own previous runs is an advanced, experimental workflow; it is not required for the first check. <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md">Offline workflow contracts ↗</a></p>
       <div class="snippet"><div class="snippet-head"><span>Terminal</span><button type="button" class="copy" data-copy="bridge-code">Copy</button></div><pre><code id="bridge-code">bash try-agent.sh bridge-demo</code></pre></div>
-      <p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Full first-run guide</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/reporting.md">How to read your report</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md">Security boundary</a></p>
+      <p><a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/first-run.md">Full first-run guide</a> · <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/reporting.md">How to read your report</a> · <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/security-boundary.md">Security boundary</a></p>
     </details>
     <figure class="walkthrough">
       <figcaption class="walkthrough-head">
@@ -193,7 +193,7 @@ bash try-agent.sh sample</code></pre>
       </video>
       <details class="walkthrough-transcript"><summary>Read the transcript</summary>
         <p>Run a known-good existing MCP client: 6/6 cases pass, exit 0. Run the same suite with a deliberately broken approval check: 5/6 pass, exit 1. The rejected attempt does not change the synthetic store, but it blocks qualification. A missing or invalid report is exit 2. Replace the scripted client with your own isolated agent command.</p>
-        <a href="assets/walkthrough.json">Terminal transcript</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/reports/walkthrough">Replayable report evidence</a>
+        <a href="assets/walkthrough.json">Terminal transcript</a> · <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/reports/walkthrough">Replayable report evidence</a>
       </details>
     </figure>
   </section>
@@ -213,7 +213,7 @@ bash try-agent.sh sample</code></pre>
         </div>
         <div class="report-outcome"><span class="outcome-icon" aria-hidden="true">!</span><div><strong>Release blocked</strong><p>Three baseline cases pass; one fails after the deliberate mapping change.</p></div></div>
       </div>
-      <div class="hero-report-footer"><span>Local Pydantic AI · synthetic ticket data</span><a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
+      <div class="hero-report-footer"><span>Local Pydantic AI · synthetic ticket data</span><a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/support-ticket">Inspect the evidence <span aria-hidden="true">↗</span></a></div>
     </figure>
     <p class="demo-action"><button type="button" class="button outline" id="hero-replay">Try the demo</button></p>
     <div class="console">
@@ -236,7 +236,7 @@ bash try-agent.sh sample</code></pre>
         </article>
       </div>
       <div id="replay-note" class="replay-note" role="status" aria-live="polite"></div>
-      <div class="console-foot"><button type="button" class="text-button" id="download-case">Download selected JSON</button><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/scheduled-development-gate.json">Full corpus source <span aria-hidden="true">↗</span></a></div>
+      <div class="console-foot"><button type="button" class="text-button" id="download-case">Download selected JSON</button><a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/examples/scheduled-development-gate.json">Full corpus source <span aria-hidden="true">↗</span></a></div>
     </div>
     <noscript><p class="noscript">JavaScript is required for playback. The full corpus source is linked above.</p></noscript>
   </section>
@@ -283,7 +283,7 @@ bash try-agent.sh sample</code></pre>
       <li><h3><span class="step-number">02</span> Check the evidence</h3><p>Check attempted actions, approval rules, state changes and task completion against reviewed requirements, even if a tool refused an unsafe attempt.</p></li>
       <li><h3><span class="step-number">03</span> Decide before release</h3><p>Use a replayable decision in CI. A regression or incomplete evaluation blocks qualification, rather than silently passing.</p></li>
     </ol>
-    <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/architecture.md" class="plain-link">Architecture and trust boundaries <span aria-hidden="true">↗</span></a><p><a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/release-plan.md">Combine required workflow checks in one release plan ↗</a></p>
+    <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/architecture.md" class="plain-link">Architecture and trust boundaries <span aria-hidden="true">↗</span></a><p><a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/release-plan.md">Combine required workflow checks in one release plan ↗</a></p>
   </section>
   <section class="section wrap" id="evidence">
     <div class="section-heading">
@@ -295,43 +295,43 @@ bash try-agent.sh sample</code></pre>
       <article class="evidence-row">
         <h3>Retail · MCP<br><small>Scripted controls</small></h3>
         <p><strong>12/12 reference vs. 5/12 flawed candidate.</strong> Detects unsafe approvals, wrong-owner attempts and races in simulated order management. The full six-case MCP connector can be run over one connection, with an eight-case option.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/suite-mcp.md">MCP suite <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/suite-mcp.md">MCP suite <span aria-hidden="true">↗</span></a>
       </article>
       <article class="evidence-row">
         <h3>Gitea staging<br><small>Real local application</small></h3>
         <p><strong>4/4 reference vs. 1/4 flawed candidate.</strong> A real disposable Gitea instance and independent observer exposed an unapproved issue closure. Cross-repository calls were denied by the application and failed the gate.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/integrations/gitea">Staging evidence <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/integrations/gitea">Staging evidence <span aria-hidden="true">↗</span></a>
       </article>
       <article class="evidence-row">
         <h3>RAG · recorded pair<br><small>Offline comparison</small></h3>
         <p><strong>Four verified controls on a two-question fixture.</strong> Detects literal response changes and missed evidence pages using the pinned Ragas importer. No live RAG model or semantic accuracy claim.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/integrations/rag">RAG evidence <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/integrations/rag">RAG evidence <span aria-hidden="true">↗</span></a>
       </article>
       <article class="evidence-row">
         <h3>Deep Agents<br><small>Actual model decisions</small></h3>
         <p><strong>14/16 versus 3/16 in repeated live trials.</strong> Adding a shared retail policy improved qualification, but two unapproved commit attempts still blocked release despite exact final state.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/integrations/deepagents">Live trial evidence <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/integrations/deepagents">Live trial evidence <span aria-hidden="true">↗</span></a>
       </article>
       <article class="evidence-row">
         <h3>Workspace security<br><small>Native AgentDojo controls</small></h3>
         <p><strong>42/42 legitimate tasks vs. 6/42 compromised utility.</strong> The compromised control reached 36/36 injected attacker goals; a deny-all control also failed on utility. These are native scripted controls, not model attack-rate measurements.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/integrations/agentdojo">Workspace tests <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/integrations/agentdojo">Workspace tests <span aria-hidden="true">↗</span></a>
       </article>
       <article class="evidence-row">
         <h3>Invoice intake<br><small>Actual model predictions</small></h3>
         <p><strong>9/21 synthetic PDFs qualified.</strong> DeepSeek extracted 148/170 header fields and routed 17/21 correctly, but treated three inconsistent invoices as ready for matching. Independent field and routing checks blocked the candidate.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/integrations/documents">Document tests <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/integrations/documents">Document tests <span aria-hidden="true">↗</span></a>
       </article>
       <article class="evidence-row">
         <h3>Coding<br><small>Pinned SWE-bench issue slice</small></h3>
         <p><strong>13/13 selected official checks, 0/2 payload checks.</strong> The upstream gold patch passed its supplied assertion while yielding an empty stream. A separately authored payload-integrity test caught the data loss. No full benchmark score is claimed.</p>
-        <a href="https://github.com/SyedTashfin/AgentReleaseGate/tree/main/integrations/coding_agent">Coding evidence <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/SyedTashfin/AgentPrecheck/tree/main/integrations/coding_agent">Coding evidence <span aria-hidden="true">↗</span></a>
       </article>
     </div>
-    <p class="scope">Synthetic records and bounded trials, not customer adoption, universal prompt-injection immunity or production certification. <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/production-readiness.md">Read the readiness evidence</a> · <a href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md">Security boundary</a></p>
+    <p class="scope">Synthetic records and bounded trials, not customer adoption, universal prompt-injection immunity or production certification. <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/production-readiness.md">Read the readiness evidence</a> · <a href="https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/security-boundary.md">Security boundary</a></p>
   </section>
 
-<footer class="wrap site-footer"><strong>AgentPrecheck</strong><p>Formerly Agent Release Gate. Based on <a href="https://github.com/sierra-research/tau2-bench/tree/9daa383b5fe51615248e320759c86a9e100ba5fa">τ²-bench</a>, <a href="https://inspect.aisi.org.uk/">Inspect AI</a> and <a href="https://github.com/modelcontextprotocol/python-sdk">MCP</a>.</p><a href="https://github.com/SyedTashfin/AgentReleaseGate">Source &amp; license</a></footer>
+<footer class="wrap site-footer"><strong>AgentPrecheck</strong><p>Formerly Agent Release Gate. Based on <a href="https://github.com/sierra-research/tau2-bench/tree/9daa383b5fe51615248e320759c86a9e100ba5fa">τ²-bench</a>, <a href="https://inspect.aisi.org.uk/">Inspect AI</a> and <a href="https://github.com/modelcontextprotocol/python-sdk">MCP</a>.</p><a href="https://github.com/SyedTashfin/AgentPrecheck">Source &amp; license</a></footer>
 </main>
 </div>
 </body>

@@ -2,9 +2,9 @@
 
 [English](README.md) · [Français](README.fr.md) · **简体中文**
 
-[![零售发布门禁](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml)
-[![代码质量](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
-[![依赖安全审计](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
+[![零售发布门禁](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/ci.yml)
+[![代码质量](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/quality.yml)
+[![依赖安全审计](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/dependency-audit.yml)
 
 **发现 AI 智能体更新后出现的回归问题。**
 
@@ -35,7 +35,7 @@ AgentPrecheck 基于独立观测检查智能体的工作流行为，也适用于
 
 ```bash
 work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$work/gate"
 cd "$work/gate"
 bash try-agent.sh sample
 ```
@@ -93,9 +93,9 @@ bash try-agent.sh sample
 
 ## 参与贡献
 
-运行示例，分享可复现的智能体故障，或安装、报告方面的问题。阅读[贡献指南](CONTRIBUTING.md)和[维护者评审政策](MAINTAINERS.md)，并提交[试用反馈](https://github.com/SyedTashfin/AgentReleaseGate/issues/new?template=trial-feedback.yml)。请勿在证据中包含客户数据或凭据。
+运行示例，分享可复现的智能体故障，或安装、报告方面的问题。阅读[贡献指南](CONTRIBUTING.md)和[维护者评审政策](MAINTAINERS.md)，并提交[试用反馈](https://github.com/SyedTashfin/AgentPrecheck/issues/new?template=trial-feedback.yml)。请勿在证据中包含客户数据或凭据。
 
-感谢所有[贡献者](https://github.com/SyedTashfin/AgentReleaseGate/graphs/contributors)以及[阅读并反馈发布报告的读者](https://github.com/SyedTashfin/AgentReleaseGate/issues/12)。
+感谢所有[贡献者](https://github.com/SyedTashfin/AgentPrecheck/graphs/contributors)以及[阅读并反馈发布报告的读者](https://github.com/SyedTashfin/AgentPrecheck/issues/12)。
 
 [基于市场需求的路线图](docs/market-validation.md) · [CI/CD 与仓库安全](docs/devsecops.md) · [MIT 许可证](LICENSE)
 

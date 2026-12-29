@@ -6,7 +6,7 @@ The most useful contribution is a reproducible agent failure that the current ga
 
 1. Run the reference and deliberately regressed candidates. Confirm that the gate accepts the reference and rejects the regression.
 2. If you have an existing agent, try the [external candidate integration](docs/external-agent-integration.md) in an isolated test environment. Keep real credentials, production tools and customer records out of the session.
-3. Open a [feedback issue](https://github.com/SyedTashfin/AgentReleaseGate/issues/new?template=trial-feedback.yml) with the command, version, expected outcome and observed outcome. Feedback that the setup is confusing or that an existing tool already solves the problem is valuable too.
+3. Open a [feedback issue](https://github.com/SyedTashfin/AgentPrecheck/issues/new?template=trial-feedback.yml) with the command, version, expected outcome and observed outcome. Feedback that the setup is confusing or that an existing tool already solves the problem is valuable too.
 
 ## Propose a change
 

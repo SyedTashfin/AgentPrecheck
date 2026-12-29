@@ -6,7 +6,7 @@ supported connection and evidence path, not a new grading engine.
 
 ## Layers
 
-1. **Scenario pack:** [quickcheck_pack.py](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/scripts/quickcheck_pack.py) defines
+1. **Scenario pack:** [quickcheck_pack.py](https://github.com/SyedTashfin/AgentPrecheck/blob/main/scripts/quickcheck_pack.py) defines
    immutable synthetic ticket cases, expected policy decisions, exact outcomes,
    and typed assertions. There are no provider keys, model calls, MCP
    requirements, or runtime choices in these rules.
@@ -27,7 +27,7 @@ supported connection and evidence path, not a new grading engine.
 4. **Packaging and grading:** the observer produces a versioned,
    candidate-bound case result with either typed facts plus retained evidence,
    or an explicit blocked reason. The existing
-   [workflow contract](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md) validates and evaluates every
+   [workflow contract](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md) validates and evaluates every
    case with deterministic assertions, producing PASS, FAIL, or BLOCKED.
    No LLM judge, universal safety certificate, or automatic release decision. A
    standalone local HTML report can be opened offline without JavaScript.
@@ -75,12 +75,12 @@ deterministic grader by framework.
 
 | Path | Current evidence and limitations |
 | --- | --- |
-| [Hermes local Quickcheck](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md) | Automatic bounded native execution of **pinned Hermes v1.1.1** with an explicitly selected local model in the isolated runtime, two synthetic checks. Does not test an installed Hermes agent's real skills, memories, profile or tools. |
-| [Pydantic AI Quickcheck (experimental)](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/pydantic-quickcheck-prototype.md) | Separate actual Pydantic AI 2.84.0 agent loop, read-only callback and the same two synthetic cases with local inference. Requires explicitly staged reviewed image; no claim about installed applications. |
-| [Generic workflow contract](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md) | Offline deterministic grading of operator-trusted, independently captured facts from any compatible source. No connection or inference is performed by the grader. An observer must already exist. |
-| [Pydantic AI / OpenAI Agents SDK / LangGraph](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/frameworks/README.md) | Separate provider-free result-to-contract examples using scripted/deterministic fixtures; not equivalent to an automatically connected live Quickcheck. |
-| [Pydantic AI callback example](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/incident-routing/README.md) | Separate TestModel workflow with independently observed service state; not a live general-purpose model evaluation. |
-| [DeepAgents integration](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/deepagents/README.md) | Separate native integration and recorded capture/verifier path; not yet a shared-pack automatic Quickcheck adapter. |
+| [Hermes local Quickcheck](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/hermes-quickcheck.md) | Automatic bounded native execution of **pinned Hermes v1.1.1** with an explicitly selected local model in the isolated runtime, two synthetic checks. Does not test an installed Hermes agent's real skills, memories, profile or tools. |
+| [Pydantic AI Quickcheck (experimental)](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/pydantic-quickcheck-prototype.md) | Separate actual Pydantic AI 2.84.0 agent loop, read-only callback and the same two synthetic cases with local inference. Requires explicitly staged reviewed image; no claim about installed applications. |
+| [Generic workflow contract](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md) | Offline deterministic grading of operator-trusted, independently captured facts from any compatible source. No connection or inference is performed by the grader. An observer must already exist. |
+| [Pydantic AI / OpenAI Agents SDK / LangGraph](https://github.com/SyedTashfin/AgentPrecheck/blob/main/examples/contracts/frameworks/README.md) | Separate provider-free result-to-contract examples using scripted/deterministic fixtures; not equivalent to an automatically connected live Quickcheck. |
+| [Pydantic AI callback example](https://github.com/SyedTashfin/AgentPrecheck/blob/main/examples/contracts/incident-routing/README.md) | Separate TestModel workflow with independently observed service state; not a live general-purpose model evaluation. |
+| [DeepAgents integration](https://github.com/SyedTashfin/AgentPrecheck/blob/main/integrations/deepagents/README.md) | Separate native integration and recorded capture/verifier path; not yet a shared-pack automatic Quickcheck adapter. |
 | Other AI agents | No automatic adapter claimed. Use a reviewed workflow contract and independent observer, or contribute a bounded adapter using the documented boundary. A connected MCP server alone cannot establish compatibility or behavioral correctness. |
 
 This separation is consistent with the distinction between tasks, solvers

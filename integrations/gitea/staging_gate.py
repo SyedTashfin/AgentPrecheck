@@ -68,7 +68,7 @@ def staging(binary):
             port = sock.getsockname()[1]
         base = f"http://127.0.0.1:{port}"
         config = root / "app.ini"
-        config.write_text(f"""APP_NAME = AgentReleaseGate Disposable Staging
+        config.write_text(f"""APP_NAME = AgentPrecheck Disposable Staging
 RUN_MODE = prod
 [database]
 DB_TYPE = sqlite3

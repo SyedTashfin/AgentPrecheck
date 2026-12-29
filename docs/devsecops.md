@@ -17,7 +17,7 @@ The project has one maintainer, so it does not require an independent second
 approval until another trusted maintainer exists. That is a governance limitation:
 an administrator can still change protection settings. Contributors should not
 request disabling checks to merge. Maintainers can inspect the live rules in
-[Settings → Branches](https://github.com/SyedTashfin/AgentReleaseGate/settings/branches).
+[Settings → Branches](https://github.com/SyedTashfin/AgentPrecheck/settings/branches).
 
 The public repository uses GitHub's free Dependabot alerts and automated security
 updates, secret scanning and push protection, private vulnerability reporting,
@@ -51,7 +51,7 @@ timeout --kill-after=5s 120s python docs/site/verify_site.py --packaged
 ```
 
 The verifier runs `scripts/package_pages.sh` once and serves its extracted
-archive at `127.0.0.1` under `/AgentReleaseGate/`. Chromium checks all 12
+archive at `127.0.0.1` under `/AgentPrecheck/`. Chromium checks all 12
 synthetic cases against `examples/scheduled-development-gate.json` at 1440,
 390 and 320 pixels. It exercises replay, keyboard focus, simulated clipboard
 success and denial, JSON export and the exact skill bytes. Overflow, blocked
@@ -62,7 +62,7 @@ This mode defaults to the headless shell, which the setup above skips. Set
 `CHROMIUM_PATH` to an existing H.264-capable Chromium executable for the
 video metadata check.
 
-Read the [workflow result](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/site-browser.yml)
+Read the [workflow result](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/site-browser.yml)
 for the tested revision. The eight-minute job logs the browser version and each
 completed width, and writes a summary only after all 36 comparisons pass.
 
@@ -83,7 +83,7 @@ The six integration checks run on every pull request and push to main:
 ### CI feedback time
 
 The previous serial retail job spent 24m41s in pytest alone (445 tests)
-on [PR #45](https://github.com/SyedTashfin/AgentReleaseGate/actions/runs/52108729640).
+on [PR #45](https://github.com/SyedTashfin/AgentPrecheck/actions/runs/52108729640).
 The dependency cache already hit; setup took under 20 seconds. The expensive
 tests launch actual MCP/SDK subprocesses repeatedly, so parallel hosted jobs
 are a better first optimization than adding retries, skipping integrations or
@@ -159,8 +159,8 @@ artifact. Packaging implements the official Linux Pages tar contract directly an
 execute or deploy candidate-agent code. A manual main-only retry can republish
 an already validated commit without replaying untrusted PR artifacts.
 
-The [first verified protected deployment](https://github.com/SyedTashfin/AgentReleaseGate/actions/runs/51999070870) and
-[subsequent protected dependency-update deployment](https://github.com/SyedTashfin/AgentReleaseGate/actions/runs/52003838475)
+The [first verified protected deployment](https://github.com/SyedTashfin/AgentPrecheck/actions/runs/51999070870) and
+[subsequent protected dependency-update deployment](https://github.com/SyedTashfin/AgentPrecheck/actions/runs/52003838475)
 provide reproducible run evidence. This is a release gate for the project's static site, not a continuous
 deployment mechanism for customer agents. Review changes to CI policy itself;
 branch protection cannot establish independent human separation of duties for

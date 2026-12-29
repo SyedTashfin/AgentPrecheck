@@ -10,7 +10,7 @@ Prérequis : Git et Python 3 (3.12 recommandé). Ouvrez un terminal, puis copiez
 
 ```bash
 WORK=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$WORK/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$WORK/gate"
 cd "$WORK/gate"
 EXAMPLE=examples/contracts/document-routing
 RESULTS="$WORK/results"

@@ -67,7 +67,7 @@ It can run from a separate Python environment if you give it the installed gate'
 
 ```sh
 python3 integrations/python/agent_example.py \
-  --adapter-python /absolute/path/AgentReleaseGate/.venv/bin/python \
+  --adapter-python /absolute/path/AgentPrecheck/.venv/bin/python \
   --case approved-card --profile reference \
   --candidate-id candidate-version-001 --out reports/candidate-001.json
 ```
@@ -93,10 +93,10 @@ For an MCP client that accepts the conventional stdio `mcpServers` configuration
 {
   "mcpServers": {
     "agent-release-evidence": {
-      "command": "/absolute/path/AgentReleaseGate/.venv/bin/python",
+      "command": "/absolute/path/AgentPrecheck/.venv/bin/python",
       "args": [
         "-m", "agent_release_gate.release_mcp",
-        "--report", "/absolute/path/AgentReleaseGate/reports/quickstart-regression.json"
+        "--report", "/absolute/path/AgentPrecheck/reports/quickstart-regression.json"
       ]
     }
   }

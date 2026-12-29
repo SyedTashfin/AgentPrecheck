@@ -14,21 +14,21 @@ If the operator wants their own agent tested, ask which agent and workflow they
 want to check. Distinguish testing their actual workflow from a built-in check
 of a separate runtime and model. If they choose the latter, for Hermes
 and an already available local tool-capable model, offer the [guided quick
-check](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md).
+check](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/hermes-quickcheck.md).
 Download and verify the offline ZIP, use `python3.12 scripts/quickcheck.py --adapter hermes
 --plan` (starts a tiny isolated readiness container, no inference) and show the result. It needs local Docker, a pre-staged pinned
 Hermes image and a local OpenAI-compatible server. Only after explicit permission
 use `--run`; ask which model when several are available, never install packages or
-pull an image without permission. Hermes is a supported runtime adapter for this shared quick-check engine. The [experimental Pydantic AI adapter](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/pydantic-quickcheck-prototype.md) uses the same pack and checker but requires a separately reviewed and explicitly built image. Never treat it as a connected live application. Ask separately before downloading dependencies or building an image. The pack checks a pinned disposable Hermes runtime
+pull an image without permission. Hermes is a supported runtime adapter for this shared quick-check engine. The [experimental Pydantic AI adapter](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/pydantic-quickcheck-prototype.md) uses the same pack and checker but requires a separately reviewed and explicitly built image. Never treat it as a connected live application. Ask separately before downloading dependencies or building an image. The pack checks a pinned disposable Hermes runtime
 and selected model, not the existing live profile or business tools. No observer setup
 is needed for this built-in pack. For a specific workflow, ask which requirements and independently observed
 tool/test results the operator has.
-If such observations exist, start with the [offline workflow checker](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md).
+If such observations exist, start with the [offline workflow checker](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md).
 If Git or package installation is restricted, the [offline checker ZIP](https://agentprecheck.syedtashfin.com/assets/agentprecheck/offline-checker.zip) contains the Python-only scripts and examples.
 It checks current requirements with zero evaluator tokens; the operator can
 optionally pin a passing, profiled run for future comparisons. It cannot run
 the agent, infer rules or authenticate the observer. If no observer exists,
-use the [adaptable incident-routing walkthrough](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/incident-routing) (Python-only scripted candidate, independent service observer, and pinned baseline), a documented synthetic suite, or report what integration is missing. Do not
+use the [adaptable incident-routing walkthrough](https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/incident-routing) (Python-only scripted candidate, independent service observer, and pinned baseline), a documented synthetic suite, or report what integration is missing. Do not
 invent facts, a command, or an unsupported observer. For a live candidate,
 ask which independently isolated test runtime they can use.
 No previous version or saved agent history is needed for the first check. The
@@ -56,7 +56,7 @@ Use a fresh disposable checkout, not a user's project or live agent profile:
 
 ```bash
 work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$work/gate"
 cd "$work/gate"
 bash try-agent.sh sample
 ```
@@ -76,14 +76,14 @@ live profile or connect to live services without their explicit instruction.
 A chat-only AI cannot run the local test; offer the local command or browser
 recorded replay instead.
 
-- Pydantic AI: the offline [framework example](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/examples/contracts/frameworks/README.md)
+- Pydantic AI: the offline [framework example](https://github.com/SyedTashfin/AgentPrecheck/blob/main/examples/contracts/frameworks/README.md)
   maps actual SDK results into a reviewed contract. A bounded local-model
   read-only status-lookup trial also detected a deliberate mapping regression;
-  the [ticket-status example](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/support-ticket) contains the opt-in local runner and recorded synthetic evidence. Do not
+  the [ticket-status example](https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/support-ticket) contains the opt-in local runner and recorded synthetic evidence. Do not
   claim production readiness, arbitrary workflow compatibility, or run an
   undocumented command.
 - OpenAI Agents SDK offline example: see the
-  [pinned SDK integration](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/integrations/openai_agents/README.md).
+  [pinned SDK integration](https://github.com/SyedTashfin/AgentPrecheck/blob/main/integrations/openai_agents/README.md).
   It uses the SDK Runner and real MCP tools with scripted decisions; no model
   request or key is needed after dependency setup. Report it as an offline
   integration control, not a score for a live AI model.
@@ -98,7 +98,7 @@ recorded replay instead.
   This adapter has a scripted transport test, not a published Claude model
   score; provider billing may differ. No secret goes in chat or command text.
 - An existing trusted headless MCP-capable command: see
-  [Bring your own agent](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/connect-agent.md).
+  [Bring your own agent](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/connect-agent.md).
   The launcher substitutes `{mcp_config}` and `{prompt}` placeholders. It is not
   an OS sandbox; execute only in independent containment with no production
   data, unrelated tools or credentials. Do not invent compatibility.
@@ -107,7 +107,7 @@ recorded replay instead.
   copyable independent report-verification command. Use only a separate disposable
   profile. Never merge it into the user's running agent configuration.
   This prepares a connection, not a completed evaluation. The generic configuration does not run a model. For the distinct local
-  model quick check, use the ready-made isolated pack above. For an existing isolated Hermes v1.1.1 run, the [offline usage-ledger adapter](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/hermes-usage) checks recorded process completion alongside independently captured business facts; it does not start Hermes.
+  model quick check, use the ready-made isolated pack above. For an existing isolated Hermes v1.1.1 run, the [offline usage-ledger adapter](https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/hermes-usage) checks recorded process completion alongside independently captured business facts; it does not start Hermes.
 
 The candidate must use the current scenario token on every tool call, carry
 out the supplied task via the synthetic tools and finish every case. Give
@@ -132,4 +132,4 @@ a completed transaction.
 
 There is no hosted agent, account, or universal adapter. The generic evaluation
 covers six retail workflow cases; other domains need domain-specific fixtures,
-tools, policies and evidence. See the [security boundary](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/security-boundary.md).
+tools, policies and evidence. See the [security boundary](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/security-boundary.md).

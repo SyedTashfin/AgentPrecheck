@@ -2,7 +2,7 @@
 
 **Goal:** get a first behavioral result without writing Python tests, configuring MCP, or creating an observer yourself. This checks a pinned, isolated Hermes v1.1.1 runtime against your selected local model. It does **not** connect to your running Hermes installation, copy its configuration, test your real memories, skills or production tools, or certify every security property. An upgrade to the installed Hermes runtime is not evaluated by the fixed image.
 
-The ready-made fixture and independent checker are separate from the Hermes connection. Hermes is the first runtime-specific quick-check adapter; other agent runtimes still need their own verified integrations. See the [architecture](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/quickcheck-architecture.md).
+The ready-made fixture and independent checker are separate from the Hermes connection. Hermes is the first runtime-specific quick-check adapter; other agent runtimes still need their own verified integrations. See the [architecture](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/quickcheck-architecture.md).
 
 ## Start here
 

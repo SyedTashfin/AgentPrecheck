@@ -49,7 +49,7 @@ vendor-authored, not an independent industry audit.
 - Original documents and answer keys are copyright 2026 InvoiceParser Pro,
   licensed [CC BY 4.0](fixtures/DATA_LICENSE). Attribution: InvoiceParser Pro,
   Invoice Extraction Benchmark v1, linked above. Files copied unchanged; subset
-  and additional routing labels are AgentReleaseGate editorial selections.
+  and additional routing labels are AgentPrecheck editorial selections.
 - Upstream generates fictional people, vendors, addresses, identifiers and
   amounts with no real customer data. Data is synthetic, not a population
   sample of real business invoices.

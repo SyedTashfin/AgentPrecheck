@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent, stdlib-only synthetic agent using AgentReleaseGate's NDJSON contract.
+"""Independent, stdlib-only synthetic agent using AgentPrecheck's NDJSON contract.
 
 The client reads only the task, tool schemas and tool responses, not fixture
 internals, expected states or evaluator code. It is a deterministic integration
@@ -151,7 +151,7 @@ def main():
     parser.add_argument("--profile", choices=["reference", "approval-bug"], required=True)
     parser.add_argument("--candidate-id", required=True, help="Your declared version identifier")
     parser.add_argument("--adapter-python", default=sys.executable,
-                        help="Python in the environment where AgentReleaseGate is installed")
+                        help="Python in the environment where AgentPrecheck is installed")
     parser.add_argument("--out", type=Path, required=True, help="JSON array of actual evaluator report frames")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", args.candidate_id):

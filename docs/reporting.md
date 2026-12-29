@@ -147,7 +147,7 @@ attempt can violate policy even if the service refuses it and no effect lands.
 This column describes the action contract, not every independent state,
 fault, reply or evidence-integrity check performed by the verifier.
 
-This improvement follows Xinchen's [issue #12 report feedback](https://github.com/SyedTashfin/AgentReleaseGate/issues/12#issuecomment-8108076171), comparing the exported grant and cross-owner rows without running a live candidate.
+This improvement follows Xinchen's [issue #12 report feedback](https://github.com/SyedTashfin/AgentPrecheck/issues/12#issuecomment-8108076171), comparing the exported grant and cross-owner rows without running a live candidate.
 
 **Blinded readability check.** Take the `grant` and `other_owner` rows from
 both published access samples, remove Decision, Reason and source identities,

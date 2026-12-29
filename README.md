@@ -2,9 +2,9 @@
 
 **English** · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
 
-[![Retail release gate](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml)
-[![Source quality](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
-[![Dependency security audit](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
+[![Retail release gate](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/ci.yml)
+[![Source quality](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/quality.yml)
+[![Dependency security audit](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/dependency-audit.yml)
 
 **Find what broke after an AI agent update.**
 
@@ -35,7 +35,7 @@ Choose the path that fits how you work:
 
 ```bash
 work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$work/gate"
 cd "$work/gate"
 bash try-agent.sh sample
 ```
@@ -97,9 +97,9 @@ These are connection, workflow-contract and bounded model-run results, not custo
 
 ## Contributing
 
-Run the sample, then share a reproducible agent failure or a setup/reporting issue. Read the [contribution guide](CONTRIBUTING.md) and [maintainer review policy](MAINTAINERS.md); file [trial feedback](https://github.com/SyedTashfin/AgentReleaseGate/issues/new?template=trial-feedback.yml). Keep customer data and credentials out of evidence.
+Run the sample, then share a reproducible agent failure or a setup/reporting issue. Read the [contribution guide](CONTRIBUTING.md) and [maintainer review policy](MAINTAINERS.md); file [trial feedback](https://github.com/SyedTashfin/AgentPrecheck/issues/new?template=trial-feedback.yml). Keep customer data and credentials out of evidence.
 
-Thanks to the [contributors](https://github.com/SyedTashfin/AgentReleaseGate/graphs/contributors) and [readers who reviewed the release reports](https://github.com/SyedTashfin/AgentReleaseGate/issues/12).
+Thanks to the [contributors](https://github.com/SyedTashfin/AgentPrecheck/graphs/contributors) and [readers who reviewed the release reports](https://github.com/SyedTashfin/AgentPrecheck/issues/12).
 
 [Market-led roadmap](docs/market-validation.md) · [CI/CD and repository security](docs/devsecops.md) · [MIT License](LICENSE)
 

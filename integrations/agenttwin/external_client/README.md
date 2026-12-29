@@ -105,7 +105,7 @@ profile without reviewing its permissions):
     "agent-release-lifecycle": {
       "command": "/absolute/path/to/uv",
       "args": [
-        "--directory", "/absolute/path/to/AgentReleaseGate/integrations/agenttwin",
+        "--directory", "/absolute/path/to/AgentPrecheck/integrations/agenttwin",
         "run", "--locked", "python", "-m", "lifecycle.external_mcp",
         "--socket", "/absolute/private/socket/path/s",
         "--candidate-id", "reference-client-v1"

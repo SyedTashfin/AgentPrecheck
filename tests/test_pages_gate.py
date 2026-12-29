@@ -187,6 +187,7 @@ def test_deploy_workflow_separates_validation_and_privileged_publication():
     assert workflow["permissions"] == {}
     package = workflow["jobs"]["package"]
     deploy = workflow["jobs"]["deploy"]
+    assert "github.event.repository.id == 1511751072" in package["if"]
     assert "github.event.workflow_run.event == 'push'" in package["if"]
     assert (
         "github.event.workflow_run.head_repository.full_name == github.repository"

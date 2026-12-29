@@ -1,5 +1,5 @@
 """Regression inspired by Romir (rylinjames) and TuneGrade's comparison:
-https://github.com/SyedTashfin/AgentReleaseGate/issues/69#issuecomment-8173996202
+https://github.com/SyedTashfin/AgentPrecheck/issues/69#issuecomment-8173996202
 
 Independently authored synthetic traces; no TuneGrade code or runtime is used.
 """

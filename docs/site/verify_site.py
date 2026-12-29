@@ -430,7 +430,7 @@ def verify(packaged=False):
     with tempfile.TemporaryDirectory(prefix="release-gate-preview-") as tmp:
         root = Path(tmp) / "public"
         root.mkdir()
-        site = root / "AgentReleaseGate"
+        site = root / "AgentPrecheck"
         package_site(Path(tmp) / "pages.tar", site)
         if not packaged:
             artifacts = Path(os.environ.get("SITE_QA_OUTPUT") or tempfile.mkdtemp(prefix="release-gate-site-"))
@@ -439,7 +439,7 @@ def verify(packaged=False):
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=root))
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        url = f"http://127.0.0.1:{server.server_port}/AgentReleaseGate/"
+        url = f"http://127.0.0.1:{server.server_port}/AgentPrecheck/"
         try:
             with sync_playwright() as pw:
                 options = {"channel": "chromium"} if packaged else {}

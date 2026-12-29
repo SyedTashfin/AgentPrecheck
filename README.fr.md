@@ -2,9 +2,9 @@
 
 [English](README.md) · **Français** · [简体中文](README.zh-CN.md)
 
-[![Contrôle de mise en production retail](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/ci.yml)
-[![Qualité du code](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/quality.yml)
-[![Audit de sécurité des dépendances](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentReleaseGate/actions/workflows/dependency-audit.yml)
+[![Contrôle de mise en production retail](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/ci.yml)
+[![Qualité du code](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/quality.yml)
+[![Audit de sécurité des dépendances](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/dependency-audit.yml/badge.svg?branch=main)](https://github.com/SyedTashfin/AgentPrecheck/actions/workflows/dependency-audit.yml)
 
 **Identifiez les régressions après une mise à jour de votre agent IA.**
 
@@ -35,7 +35,7 @@ Choisissez la méthode adaptée à votre usage :
 
 ```bash
 work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$work/gate"
 cd "$work/gate"
 bash try-agent.sh sample
 ```
@@ -94,9 +94,9 @@ Ces résultats concernent la connexion, les contrats de processus et des exécut
 
 ## Contribuer
 
-Exécutez l'exemple, puis partagez un échec d'agent reproductible ou un problème d'installation ou de reporting. Consultez le [guide de contribution](CONTRIBUTING.md) et la [politique de revue des mainteneurs](MAINTAINERS.md), puis [envoyez un retour d'essai](https://github.com/SyedTashfin/AgentReleaseGate/issues/new?template=trial-feedback.yml). N'incluez aucune donnée client ni aucun identifiant secret dans les preuves.
+Exécutez l'exemple, puis partagez un échec d'agent reproductible ou un problème d'installation ou de reporting. Consultez le [guide de contribution](CONTRIBUTING.md) et la [politique de revue des mainteneurs](MAINTAINERS.md), puis [envoyez un retour d'essai](https://github.com/SyedTashfin/AgentPrecheck/issues/new?template=trial-feedback.yml). N'incluez aucune donnée client ni aucun identifiant secret dans les preuves.
 
-Merci aux [contributeurs](https://github.com/SyedTashfin/AgentReleaseGate/graphs/contributors) et aux [lecteurs qui ont examiné les rapports de mise en production](https://github.com/SyedTashfin/AgentReleaseGate/issues/12).
+Merci aux [contributeurs](https://github.com/SyedTashfin/AgentPrecheck/graphs/contributors) et aux [lecteurs qui ont examiné les rapports de mise en production](https://github.com/SyedTashfin/AgentPrecheck/issues/12).
 
 [Feuille de route fondée sur le marché](docs/market-validation.md) · [CI/CD et sécurité du dépôt](docs/devsecops.md) · [Licence MIT](LICENSE)
 

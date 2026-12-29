@@ -7,7 +7,7 @@ host independently bounds requests and the shared deterministic checker grades
 the observed actions and final result. No LLM judge, real tickets, deployed
 agent configuration or production release authorization.
 
-The [shared Quickcheck architecture](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/quickcheck-architecture.md)
+The [shared Quickcheck architecture](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/quickcheck-architecture.md)
 separates requirements, runtime-specific execution, observer and grader. This
 adapter uses Pydantic AI's official
 [OpenAICompatibleProvider](https://github.com/pydantic/pydantic-ai/blob/v2.84.0/docs/models/compatible-apis.md);
@@ -78,5 +78,5 @@ evaluator tokens does not mean zero candidate inference.
 The prototype deliberately does not test your installed agent's private
 profile, prompts, tools, customer records or full application. To test those
 workflows, run independently observed tests against reviewed business
-requirements using the [workflow contract guide](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md).
+requirements using the [workflow contract guide](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md).
 An unknown runtime or missing observer cannot be assumed compatible.

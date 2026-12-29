@@ -7,8 +7,8 @@
 Requirements: Git, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first installation needs internet access to fetch the pinned open-source packages (including Sierra τ²-bench). The documented commands target macOS and Linux; Windows is not yet verified (the local protocol and checkpoint tooling use Unix subprocess/file-lock behavior).
 
 ```sh
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git
-cd AgentReleaseGate
+git clone https://github.com/SyedTashfin/AgentPrecheck.git
+cd AgentPrecheck
 uv sync --locked --python 3.12
 ```
 
@@ -32,7 +32,7 @@ Use a fresh output filename for each independent external comparison; an existin
 
 ## 3. Evaluate an independent candidate
 
-The first-party standalone example client is independent of evaluator internals and uses the actual NDJSON evaluator protocol and a real MCP subprocess. It imports no AgentReleaseGate implementation or fixture oracle. It simply makes deterministic decisions from the task, tool schemas and tool responses.
+The first-party standalone example client is independent of evaluator internals and uses the actual NDJSON evaluator protocol and a real MCP subprocess. It imports no AgentPrecheck implementation or fixture oracle. It simply makes deterministic decisions from the task, tool schemas and tool responses.
 
 ```sh
 uv run --locked python integrations/python/agent_example.py \

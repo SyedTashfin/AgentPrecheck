@@ -14,7 +14,7 @@ AgentPrecheck (formerly Agent Release Gate) helps find what broke after an agent
 
 ```bash
 work=$(mktemp -d)
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git "$work/gate"
+git clone https://github.com/SyedTashfin/AgentPrecheck.git "$work/gate"
 cd "$work/gate"
 ```
 

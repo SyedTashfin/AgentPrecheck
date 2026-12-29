@@ -132,7 +132,7 @@ A deliberately incomplete callback-only contract passes that same unfinished
 trace, demonstrating why final-message count and content must be checked.
 This is a sensitivity control, not a recommended release policy.
 
-Credit to [Romir (rylinjames) and TuneGrade](https://github.com/SyedTashfin/AgentReleaseGate/issues/69#issuecomment-8173996202)
+Credit to [Romir (rylinjames) and TuneGrade](https://github.com/SyedTashfin/AgentPrecheck/issues/69#issuecomment-8173996202)
 for the independent comparison that inspired this case. It does not execute
 TuneGrade or a live agent. Run from the repository root with pytest installed:
 

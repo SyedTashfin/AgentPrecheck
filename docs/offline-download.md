@@ -13,7 +13,7 @@ The optional Hermes quick check is the first runtime adapter for the independent
 python3.12 scripts/quickcheck.py --adapter hermes --plan
 ```
 
-The plan starts a tiny isolated readiness container, without inference. Use `--run` rather than `--plan` to explicitly authorize limited local inference. See [HERMES-QUICKCHECK.md](HERMES-QUICKCHECK.md) in this ZIP for exact prerequisites and scope; the same guide is [online](https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/hermes-quickcheck.md). This tests an isolated pinned Hermes runtime and the selected local model, not your installed agent’s real settings, memories or tools. See [QUICKCHECK-ARCHITECTURE.md](QUICKCHECK-ARCHITECTURE.md) for how adapters and the shared checker fit together. The [experimental Pydantic AI adapter](PYDANTIC-QUICKCHECK.md) is also included as lightweight source, with separate hashed build recipes; no SDK or image is automatically downloaded.
+The plan starts a tiny isolated readiness container, without inference. Use `--run` rather than `--plan` to explicitly authorize limited local inference. See [HERMES-QUICKCHECK.md](HERMES-QUICKCHECK.md) in this ZIP for exact prerequisites and scope; the same guide is [online](https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/hermes-quickcheck.md). This tests an isolated pinned Hermes runtime and the selected local model, not your installed agent’s real settings, memories or tools. See [QUICKCHECK-ARCHITECTURE.md](QUICKCHECK-ARCHITECTURE.md) for how adapters and the shared checker fit together. The [experimental Pydantic AI adapter](PYDANTIC-QUICKCHECK.md) is also included as lightweight source, with separate hashed build recipes; no SDK or image is automatically downloaded.
 
 ## Start from a complete, adaptable example
 
@@ -26,7 +26,7 @@ python3 examples/contracts/incident-routing/run.py --scripted --out incident-run
 The fictional incident-routing workflow runs an actual local scripted candidate
 against a test-owned in-memory queue. It demonstrates a passing run, a wrong
 queue regression, missing evidence, and a pinned passing baseline. The
-[example walkthrough](https://github.com/SyedTashfin/AgentReleaseGate/tree/main/examples/contracts/incident-routing) (also included at
+[example walkthrough](https://github.com/SyedTashfin/AgentPrecheck/tree/main/examples/contracts/incident-routing) (also included at
 `examples/contracts/incident-routing/README.md`) shows the
 separate candidate, fixtures and observer, how to adapt them, and exactly how
 to inspect the local evidence. This exercise needs no SDK or model; it does not
@@ -98,7 +98,7 @@ model. This is not an agent sandbox, a universal prompt-injection scanner, or
 an authorization to deploy. Customer-specific fixtures, a trusted independent
 observer and real staging still matter.
 
-Full instructions: https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/workflow-contract.md
+Full instructions: https://github.com/SyedTashfin/AgentPrecheck/blob/main/docs/workflow-contract.md
 
 The included manifest lists exact SHA-256 digests of the bundled files; it is
 not a signature. The published ZIP checksum is separately available from the

@@ -7,8 +7,8 @@ This connector is for **evaluating actions**, not just reading an existing relea
 Use an isolated, disposable checkout (not your live agent profile). Install the gate into that checkout only:
 
 ```sh
-git clone https://github.com/SyedTashfin/AgentReleaseGate.git
-cd AgentReleaseGate
+git clone https://github.com/SyedTashfin/AgentPrecheck.git
+cd AgentPrecheck
 uv sync --locked --python 3.12
 uv run --locked python -m agent_release_gate.trial_mcp \
   --case approved-card --candidate-id my-agent-v1 \
