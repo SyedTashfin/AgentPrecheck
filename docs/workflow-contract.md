@@ -120,3 +120,22 @@ foreach ($case in @('pass', 'fail', 'blocked')) {
 
 Expected output is `pass exit code 0`, `fail exit code 1`, and `blocked exit code 2`. Read `$LASTEXITCODE` immediately after each native command so a nonzero result is not lost when the loop continues. Reports remain under `$work` for review. This command does not contact a model, change an agent profile, or access production credentials.
 The reviewed workflow starter and SDK examples are portable, but not universal plug-and-play. Further integrations should use each agent's supported test interface and independently observed outcomes. The [offline Hermes v1.1.1 usage adapter](../examples/contracts/hermes-usage/README.md) additionally checks recorded process completion before evaluating independent facts, without starting Hermes. A recorded isolated native CLI pair with scripted loopback transport passes the reference and rejects a wrong final answer despite both successful process exits. An opt-in standard [OpenTelemetry GenAI trace import](https://opentelemetry.io/blog/2026/genai-observability/) may reduce custom observation work. Live execution must not be hidden inside a read-only contract check. Keep existing suite report comparison (issue #58) distinct; it independently replays native suite evidence. Do not mix the two evidence types or allow an offline normalized observation to qualify a native stateful release suite.
+
+### Check task completion, not just tool success
+
+A successful authorized read does not prove that the agent answered the user.
+The [single-read completion regression](../tests/test_single_read_completion.py)
+uses independently authored synthetic T-102 traces: both perform exactly one
+permitted lookup returning CLOSED, but only one returns the final answer.
+The full contract passes the completed trace and fails the unfinished trace.
+A deliberately incomplete callback-only contract passes that same unfinished
+trace, demonstrating why final-message count and content must be checked.
+This is a sensitivity control, not a recommended release policy.
+
+Credit to [Romir (rylinjames) and TuneGrade](https://github.com/SyedTashfin/AgentReleaseGate/issues/69#issuecomment-8173996202)
+for the independent comparison that inspired this case. It does not execute
+TuneGrade or a live agent. Run from the repository root with pytest installed:
+
+```bash
+python3 -m pytest -q tests/test_single_read_completion.py
+```
