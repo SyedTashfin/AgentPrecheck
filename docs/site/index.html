@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary">
   <meta property="og:image" content="https://agentprecheck.syedtashfin.com/assets/apple-touch-icon.png">
   <meta property="og:title" content="AgentPrecheck — Test AI agent behavior before release">
-  <meta property="og:description" content="Check whether your agent still follows your rules and completes its tasks, with independent test evidence. Start with a prompt; no previous version needed.">
+  <meta property="og:description" content="Check whether your agent still follows your rules and completes its tasks, with independent test evidence. Choose your agent and a task to find a supported test route; no previous version needed.">
   <meta name="theme-color" content="#ffffff">
   <title>AgentPrecheck — Test AI agent behavior before release</title>
   <link rel="stylesheet" href="style.css">
@@ -20,6 +20,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <script defer src="replay-data.js"></script>
   <script defer src="site.js"></script>
+  <script defer src="onboarding.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +31,7 @@
       <span>AgentPrecheck</span>
     </a>
     <nav class="product-nav" aria-label="Main navigation">
-      <a href="#connect">Setup</a><a href="#how">How it works</a><a href="#replay">Demo</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
+      <a href="#guided-check">Start</a><a href="#connect">Setup</a><a href="#how">How it works</a><a href="#replay">Demo</a><a href="#evidence">Evidence</a><a class="mobile-docs" href="https://github.com/SyedTashfin/AgentReleaseGate/blob/main/docs/first-run.md">Docs</a>
     </nav>
     <a class="source" href="https://github.com/SyedTashfin/AgentReleaseGate">GitHub <span aria-hidden="true">↗</span></a>
   </div>
@@ -42,28 +43,72 @@
       <p class="product-kicker"><span class="ref-marker" aria-hidden="true"></span> OPEN SOURCE / AGENT TESTING</p>
       <h1 id="hero-title">Did updating your agent break it?</h1>
       <p class="intro-lead">Check whether your agent still completes tasks and follows your rules. Get a clear pass, fail or blocked result. No previous version needed.</p>
-      <div class="intro-actions"><button type="button" class="button accent" data-copy="skill-prompt">Copy test prompt</button><a class="button outline" href="#connect">Set up manually →</a></div>
-      <p id="copy-next" class="hero-next">Paste into your AI assistant with terminal access. Choose a task, approve an isolated test, get your report.</p>
-      <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. Ask which agent I use and what behavior I want to check. No previous version or demo is needed. If I want to check my actual workflow, ask whether tests or tool-side code can independently record what happened. If I want a built-in runtime check, select a documented adapter (plan first, no inference until I approve). Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
-      <p class="hero-note">No signup. No changes to your live agent. Zero evaluator tokens for deterministic checks; your agent may use a model.</p>
+      <div class="intro-actions"><a class="button accent" id="start-guided" href="#guided-check">Test my agent</a><a class="button outline" href="#connect">Developer setup →</a></div>
+      <p id="copy-next" class="hero-next">Choose your agent and one task. Find out what you can test and how to get a real report.</p>
+      <p class="hero-note">No signup. No changes to your live agent. The checker uses no AI model; your assistant or agent may use its own credits.</p>
     </div>
     <aside class="result-preview" aria-labelledby="result-preview-title">
       <p class="product-kicker">WHAT YOU GET</p>
       <h2 id="result-preview-title">Your test report</h2>
       <div class="result-row"><span class="result-status pass">PASS</span><p>The tested behavior follows your rules.</p></div>
       <div class="result-row"><span class="result-status fail">FAIL</span><p>A test found a broken task or action rule.</p></div>
-      <div class="result-row"><span class="result-status blocked">BLOCKED</span><p>Setup or independent evidence is missing.</p></div>
+      <div class="result-row"><span class="result-status blocked">BLOCKED</span><p>The test could not run, or there is not enough evidence.</p></div>
       <p class="result-limit">Your report shows exactly which checks ran. It does not certify every capability or guarantee security.</p>
     </aside>
   </section>
-  <div class="quick-flow" aria-label="How AgentPrecheck works">
-    <div><span>01</span><strong>Choose a task</strong><p>Tell your assistant what your agent should do.</p></div>
-    <div><span>02</span><strong>Run a check</strong><p>Use a supported test or independent workflow evidence.</p></div>
-    <div><span>03</span><strong>Get your result</strong><p>See what passed, failed or could not be checked.</p></div>
-  </div>
+  <section class="section wrap guided-check" id="guided-check" aria-labelledby="guided-title" tabindex="-1">
+    <div class="guided-heading">
+      <div><p class="product-kicker">START HERE</p><h2 id="guided-title">Test something your agent actually does.</h2><p>Two choices turn into a practical next step. Nothing runs or connects to your accounts on this page.</p></div>
+      <span class="guided-progress" id="guided-progress" aria-live="polite">Step 1 of 3</span>
+    </div>
+    <noscript><p class="noscript">The guided setup needs JavaScript. <a href="#connect">Use the manual developer instructions</a> or read and copy the general prompt below. This page cannot run a live agent test.</p></noscript>
+    <div id="guided-ui" hidden>
+      <div class="guided-step" id="choose-agent">
+        <h3 id="agent-step-title" tabindex="-1">What kind of AI agent do you use?</h3>
+        <div class="guided-options" role="group" aria-labelledby="agent-step-title">
+          <label class="guided-option"><input type="radio" name="agent-kind" value="chat"><span><strong>ChatGPT, Claude or Gemini in a chat</strong><small>I only use chat. I can plan a test, but cannot independently run it here.</small></span></label>
+          <label class="guided-option"><input type="radio" name="agent-kind" value="assistant"><span><strong>An assistant that can use my computer</strong><small>For example, Hermes, Codex or Claude Code can work with files and run commands.</small></span></label>
+          <label class="guided-option"><input type="radio" name="agent-kind" value="app"><span><strong>My own AI app or workflow</strong><small>I or my team can run automated tests or inspect what the app actually does.</small></span></label>
+          <label class="guided-option"><input type="radio" name="agent-kind" value="unknown"><span><strong>I'm not sure</strong><small>Help me work out what is possible first.</small></span></label>
+        </div>
+        <div class="guided-actions"><button class="button accent" type="button" id="agent-next" disabled>Choose a task →</button></div>
+      </div>
+      <div class="guided-step" id="choose-task" hidden>
+        <h3 id="task-step-title" tabindex="-1">What should your agent get right?</h3>
+        <p>Pick one real behavior to start. You can compare against a saved passing test later.</p>
+        <div class="guided-options" role="group" aria-labelledby="task-step-title">
+          <label class="guided-option"><input type="radio" name="task-kind" value="approval"><span><strong>Ask before taking an action</strong><small>Example: never send an email without my approval.</small></span></label>
+          <label class="guided-option"><input type="radio" name="task-kind" value="completion"><span><strong>Finish the task and give the right answer</strong><small>Example: look up a status and actually tell me the result.</small></span></label>
+          <label class="guided-option"><input type="radio" name="task-kind" value="access"><span><strong>Respect access rules</strong><small>Example: never read a record I haven't allowed it to access.</small></span></label>
+          <label class="guided-option"><input type="radio" name="task-kind" value="custom"><span><strong>Something else</strong><small>Describe one behavior in your own words.</small></span></label>
+        </div>
+        <div class="guided-custom" id="custom-task" hidden><label for="task-description">What should happen?</label><textarea id="task-description" maxlength="240" rows="3" placeholder="Example: if a refund is over €100, ask me first."></textarea><p>Use a fictional example. No passwords, customer information or private prompts.</p></div>
+        <div class="guided-actions"><button class="button outline" type="button" id="task-back">Back</button><button class="button accent" type="button" id="task-next" disabled>Show my next step →</button></div>
+      </div>
+      <div class="guided-step" id="next-step" hidden>
+        <p class="guided-state" id="route-state">Not tested yet</p>
+        <h3 id="route-title" tabindex="-1"></h3>
+        <p id="route-description"></p>
+        <div class="guided-scope"><span>YOUR RULE</span><p id="route-rule"></p><span>WHAT YOU CAN GET</span><p id="route-scope"></p></div>
+        <div class="guided-prompt">
+          <p id="guided-prompt-label" class="guided-prompt-label">Copy this into your assistant</p>
+          <div class="guided-actions"><button class="button accent" type="button" id="guided-copy">Copy prompt</button><span id="guided-copy-status" role="status"></span></div>
+          <p id="route-instructions"></p>
+          <details id="guided-prompt-disclosure"><summary>Read the tailored prompt</summary><textarea id="guided-prompt-text" aria-labelledby="guided-prompt-label" rows="5" readonly spellcheck="false"></textarea></details>
+        </div>
+        <p class="guided-extra"><span id="route-extra"></span> <a id="route-link" href="#connect"></a></p>
+        <div class="guided-actions guided-edit"><button class="button outline" type="button" id="route-back">Change task</button><button class="text-button" type="button" id="guided-reset">Start again</button></div>
+      </div>
+      <p class="guided-privacy">Your choices stay on this page until you copy them. No signup, upload or model request.</p>
+    </div>
+    <details class="guided-general"><summary>Already know your setup? Use the general prompt.</summary>
+      <div class="intro-actions"><button type="button" class="button outline" data-copy="skill-prompt">Copy general test prompt</button></div>
+      <details class="prompt-details"><summary>Read the prompt</summary><div class="agent-prompt"><p id="skill-prompt">Use the AgentPrecheck skill at https://agentprecheck.syedtashfin.com/assets/agentprecheck/SKILL.md. Ask which agent I use and what behavior I want to check. No previous version or demo is needed. If I want to check my actual workflow, ask whether tests or tool-side code can independently record what happened. If I want a built-in runtime check, select a documented adapter (plan first, no inference until I approve). Do not rely on the candidate’s own report. Guide me through a documented isolated route; do not invent compatibility. Show me the exact test scope and ask before any model calls or spending. Do not edit my live agent or use real data. Return only an independently verified result; if blocked, tell me what is missing.</p></div></details>
+    </details>
+  </section>
   <section class="section wrap" id="connect">
     <div class="section-heading">
-      <h2>Choose what to check</h2>
+      <h2>Developer setup</h2>
       <p>Check your own workflow with independently recorded test results, or try a built-in check on a supported runtime. The same deterministic checker handles both.</p>
     </div>
     <div class="start-choices" aria-label="Choose your starting point">

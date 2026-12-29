@@ -438,3 +438,52 @@ body { font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   .result-preview h2 { font-size: 27px; margin-bottom: 10px; }
   .result-row { padding-block: 9px; }
 }
+
+/* Guided entry: plain-language choices before developer instructions. */
+.guided-check { padding: clamp(20px, 4vw, 36px); border: 1px solid var(--line-strong); background: #faf9f6; }
+.guided-check [hidden] { display: none !important; }
+.guided-heading { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 20px; }
+.guided-heading h2 { font: 600 clamp(28px, 4vw, 38px)/1.15 var(--display); margin-bottom: 6px; }
+.guided-heading p:not(.product-kicker) { color: var(--muted); font-size: 15px; }
+.guided-progress { flex: 0 0 auto; margin-top: 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.guided-step { max-width: 860px; min-width: 0; }
+.guided-step h3 { font: 600 26px/1.2 var(--display); margin-bottom: 10px; }
+.guided-step h3:focus { outline-offset: 5px; }
+.guided-step > p { font-size: 15px; line-height: 1.55; }
+.guided-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 15px 0; }
+.guided-option { cursor: pointer; display: flex; align-items: flex-start; min-width: 0; gap: 11px; padding: 14px; border: 1px solid var(--line-strong); background: #fff; }
+.guided-option input { margin: 4px 0 0; width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--ink); }
+.guided-option span { min-width: 0; }
+.guided-option strong { display: block; font-size: 15px; line-height: 1.4; }
+.guided-option small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 4px; }
+.guided-option:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fffdf6; }
+.guided-option:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.guided-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.guided-actions .button { min-height: 44px; }
+.guided-custom label, .guided-prompt label { display: block; font-weight: 650; font-size: 14px; margin: 10px 0 5px; }
+.guided-custom textarea, .guided-prompt textarea { display: block; resize: vertical; width: 100%; max-width: 100%; font: inherit; font-size: 14px; padding: 10px 12px; background: #fff; border: 1px solid var(--line-strong); color: var(--ink); }
+.guided-custom textarea { font-size: 16px; }
+.guided-custom p, .guided-privacy, .guided-extra, .guided-prompt > p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+.guided-state { display: inline-block; font-size: 12px !important; font-weight: 650; background: #f7efd1; color: #70520c; padding: 4px 7px; margin-bottom: 8px; }
+.guided-scope { margin: 14px 0; padding: 13px 15px; border-left: 3px solid #d5bd71; background: #fff; overflow-wrap: anywhere; }
+.guided-scope span { display: block; font-size: 11px; font-weight: 650; letter-spacing: .06em; color: var(--muted); }
+.guided-scope p { font-size: 14px; margin: 4px 0 10px; line-height: 1.5; }
+.guided-scope p:last-child { margin-bottom: 0; }
+#guided-copy-status { color: var(--muted); font-size: 13px; }
+.guided-edit { margin-top: 20px; }
+.guided-general { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.guided-general > summary { cursor: pointer; font-weight: 650; color: var(--muted); }
+.guided-general .prompt-details { margin-top: 10px; }
+@media (max-width:760px) {
+  .guided-check { padding: 15px; }
+  .guided-heading { flex-direction: column; gap: 6px; margin-bottom: 15px; }
+  .guided-progress { margin-top: 0; }
+  .guided-options { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .guided-option { padding: 12px; }
+  .guided-heading h2 { font-size: 29px; }
+  .guided-step h3 { font-size: 24px; }
+}
+.guided-prompt .guided-prompt-label { color: var(--ink); font-size: 15px; font-weight: 650; }
+#guided-prompt-disclosure { margin-top: 12px; }
+#guided-prompt-disclosure summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 650; }
+#guided-prompt-disclosure textarea { margin-top: 8px; }

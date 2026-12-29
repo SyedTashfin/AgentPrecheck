@@ -21,7 +21,7 @@ SKILL = "assets/agentprecheck/SKILL.md"
 OFFLINE = "assets/agentprecheck/offline-checker.zip"
 OFFLINE_SHA = "assets/agentprecheck/offline-checker.sha256"
 RESOURCES = (
-    "style.css", "site.js", "replay-data.js", SKILL, OFFLINE, OFFLINE_SHA,
+    "style.css", "site.js", "onboarding.js", "replay-data.js", SKILL, OFFLINE, OFFLINE_SHA,
     "assets/mark.svg", "assets/favicon-32.png", "assets/apple-touch-icon.png",
     "assets/walkthrough.mp4", "assets/walkthrough.json", "assets/walkthrough-poster.webp",
     "assets/fonts/barlow-condensed-600.woff2", "assets/fonts/barlow-condensed-700.woff2",
@@ -102,7 +102,7 @@ def checked_page(browser, url, width, height, motion="reduce"):
 
 def check_width(page, width, state):
     assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
-        [...document.querySelectorAll("button, select, summary, a")].every(el => {
+        [...document.querySelectorAll("button, select, summary, a, textarea, input")].every(el => {
             const rect = el.getBoundingClientRect();
             return rect.left >= 0 && rect.right <= innerWidth;
         })"""), f"Horizontal overflow at {width}px ({state})"
@@ -140,7 +140,7 @@ def check_landing(page, width, artifacts):
     assert page.locator("h1").inner_text() == "Did updating your agent break it?"
     assert "clear pass, fail or blocked result" in page.locator(".intro-lead").inner_text()
     assert "No previous version needed." in page.locator(".intro-lead").inner_text()
-    assert "Zero evaluator tokens for deterministic checks;" in page.locator(".hero-note").inner_text()
+    assert "The checker uses no AI model;" in page.locator(".hero-note").inner_text()
     assert "independent observer" in page.locator(".start-panel-content > p").last.inner_text()
     assert page.get_by_role("link", name="Use my test results", exact=False).get_attribute("href").endswith("/docs/workflow-contract.md#package-observations-from-your-own-test")
     assert "does not automatically test arbitrary agents" in page.locator(".connection-card").last.inner_text()
@@ -165,8 +165,8 @@ def check_landing(page, width, artifacts):
     assert page.locator(".result-preview").get_by_text("PASS", exact=True).is_visible()
     assert page.locator(".result-preview").get_by_text("FAIL", exact=True).is_visible()
     assert page.locator(".result-preview").get_by_text("BLOCKED", exact=True).is_visible()
-    assert page.locator('.hero-copy [data-copy="skill-prompt"]').evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")
-    assert page.locator("#copy-next").inner_text().startswith("Paste into your AI assistant")
+    assert page.locator("#start-guided").evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")
+    assert page.locator("#copy-next").inner_text().startswith("Choose your agent and one task")
     assert page.locator(".brand").get_attribute("aria-label") == "AgentPrecheck home"
     assert page.get_by_role("navigation").get_by_role("link", name="Docs").is_visible()
     assert "Bash" in page.locator(".start-safety").inner_text()
@@ -179,6 +179,7 @@ def check_landing(page, width, artifacts):
     copy_prompt = page.locator('[data-copy="skill-prompt"]')
     if artifacts:
         page.screenshot(path=str(artifacts / f"first-view-{width}.png"), full_page=False)
+    page.locator(".guided-general > summary").click()
     copy_prompt.focus()
     page.keyboard.press("Enter")
     expect(copy_prompt).to_have_text("Selected")
@@ -194,6 +195,7 @@ def check_landing(page, width, artifacts):
     expect(copy_prompt).to_have_text("Copied")
     assert page.evaluate("window.attemptedCopy") == prompt.text_content()
     page.evaluate("window.allowCopy = false")
+    page.locator(".guided-general > summary").click()
     assert "bash try-agent.sh claude-code" in page.locator("#claude-code").inner_text()
     with page.expect_download() as downloaded_skill:
         page.get_by_role("link", name="Download skill").click()
@@ -256,6 +258,99 @@ def check_landing(page, width, artifacts):
     assert page.locator("a[href^='https://']").count() >= 7
 
 
+def check_guided_onboarding(page, width, artifacts):
+    # First-time visitor, no knowledge of the developer setup or replay.
+    page.evaluate("window.scrollTo(0, 0)")
+    page.locator("#start-guided").focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("location.hash") == "#guided-check"
+    assert page.locator("#guided-progress").inner_text() == "Step 1 of 3"
+    assert page.locator("#agent-next").is_disabled()
+    assert page.locator("#guided-check").evaluate("el => el === document.activeElement")
+    page.keyboard.press("Tab")
+    assert page.locator('input[name="agent-kind"][value="chat"]').evaluate("el => el === document.activeElement")
+    assert not page.locator("#next-step").is_visible()
+    if artifacts:
+        page.locator("#guided-check").screenshot(path=str(artifacts / f"guided-agent-{width}.png"))
+
+    # Actual workflow with a computer-enabled assistant: no silent demo fallback.
+    page.locator('input[name="agent-kind"][value="assistant"]').check()
+    page.locator("#agent-next").press("Enter")
+    assert page.locator("#task-step-title").evaluate("el => el === document.activeElement")
+    assert page.locator("#task-next").is_disabled()
+    page.locator('input[name="task-kind"][value="approval"]').check()
+    page.locator("#task-next").press("Enter")
+    assert page.locator("#route-title").evaluate("el => el === document.activeElement")
+    assert page.locator("#route-state").inner_text() == "Not tested yet"
+    assert "assistant that uses your computer" in page.locator("#route-title").inner_text()
+    assert "without my approval" in page.locator("#route-rule").inner_text()
+    prompt = page.locator("#guided-prompt-text")
+    value = prompt.input_value()
+    for phrase in ("my actual AI agent", "without my approval", "offline checker", "independently observed", "Do not substitute a sample", "compatible saved passing baseline", "Never invent a result"):
+        assert phrase in value, phrase
+    assert not prompt.is_visible()
+    page.evaluate("window.allowCopy = true")
+    page.locator("#guided-copy").press("Enter")
+    expect(page.locator("#guided-copy-status")).to_have_text("Copied. Paste it into your assistant.")
+    assert page.evaluate("window.attemptedCopy") == value
+    assert not prompt.is_visible()
+    page.evaluate("window.allowCopy = false")
+    page.locator("#guided-copy").press("Enter")
+    expect(page.locator("#guided-copy-status")).to_have_text("Copy the selected text manually.")
+    assert prompt.is_visible()
+    assert prompt.evaluate("el => el.selectionStart === 0 && el.selectionEnd === el.value.length")
+    page.locator("#guided-prompt-disclosure summary").click()
+    check_width(page, width, "assistant route")
+    if artifacts:
+        page.locator("#guided-check").screenshot(path=str(artifacts / f"guided-assistant-{width}.png"))
+
+    # Back preserves selection; custom input is bounded and rendered as text.
+    page.locator("#route-back").click()
+    assert page.locator('input[name="task-kind"][value="approval"]').is_checked()
+    assert prompt.input_value() == ""
+    page.locator('input[name="task-kind"][value="custom"]').check()
+    assert page.locator("#task-next").is_disabled()
+    page.locator("#task-description").fill("   ")
+    assert page.locator("#task-next").is_disabled()
+    custom = 'Never send <img src=x onerror=alert(1)> without approval'
+    page.locator("#task-description").fill(custom)
+    assert page.locator("#task-description").get_attribute("maxlength") == "240"
+    page.locator("#task-next").click()
+    assert page.locator("#route-rule").inner_text() == custom
+    assert page.locator("#route-rule img").count() == 0
+    assert json.dumps(custom) in prompt.input_value()
+    check_width(page, width, "custom requirement")
+    page.locator("#guided-reset").click()
+    assert page.locator("#agent-next").is_disabled()
+    assert page.locator("#task-description").input_value() == ""
+    assert prompt.input_value() == ""
+    assert page.locator("#route-rule").text_content() == ""
+
+    # No chat-only score or automatic setup: genuine limitations in plain language.
+    for agent, task, heading, expected, button in (
+        ("chat", "completion", "cannot run this independent test", "NOT TESTED", "Copy planning prompt"),
+        ("app", "access", "test results from your own app", "independently observed", "Copy test prompt"),
+        ("unknown", "approval", "Find out whether your agent can be tested", "NOT TESTED", "Copy setup question"),
+    ):
+        page.locator(f'input[name="agent-kind"][value="{agent}"]').check()
+        page.locator("#agent-next").click()
+        page.locator(f'input[name="task-kind"][value="{task}"]').check()
+        page.locator("#task-next").click()
+        assert heading in page.locator("#route-title").inner_text()
+        assert expected in prompt.input_value()
+        assert page.locator("#guided-copy").inner_text() == button
+        assert page.locator("#route-state").inner_text() == "Not tested yet"
+        if agent == "chat":
+            assert "not a result or security score" in page.locator("#route-scope").inner_text()
+            assert "Do not report PASS, FAIL, BLOCKED" in prompt.input_value()
+        check_width(page, width, agent)
+        if artifacts and agent == "chat":
+            page.locator("#guided-check").screenshot(path=str(artifacts / f"guided-chat-{width}.png"))
+        page.locator("#guided-reset").click()
+    assert not page.locator("#next-step").is_visible()
+
+
+
 def check_replay(page, width, artifacts):
     assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "auto"
     assert page.locator("#reference-result").inner_text() == "PASS"
@@ -275,7 +370,7 @@ def check_replay(page, width, artifacts):
         page.screenshot(path=str(artifacts / "landing-full.png"), full_page=True)
         page.locator("#replay").screenshot(path=str(artifacts / "replay-desktop.png"))
     # Primary connection CTA and home nav are keyboard accessible.
-    page.get_by_role("link", name="Set up manually").focus()
+    page.get_by_role("link", name="Developer setup", exact=False).focus()
     page.keyboard.press("Enter")
     assert page.evaluate("location.hash") == "#connect"
     page.locator(".brand").click()
@@ -366,8 +461,19 @@ def verify(packaged=False):
                     for width, height in [(1440, 1000), (390, 844), (320, 800)]:
                         with checked_page(browser, url, width, height) as page:
                             check_landing(page, width, artifacts)
+                            check_guided_onboarding(page, width, artifacts)
                             check_replay(page, width, artifacts)
-                        print(f"{width}px passed: 12 verdicts, layout, keyboard, clipboard, downloads, network and JS")
+                        print(f"{width}px passed: guided routes, 12 verdicts, layout, keyboard, clipboard, downloads, network and JS")
+                    with browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844}) as no_js:
+                        fallback = no_js.new_page()
+                        fallback.goto(url, wait_until="load")
+                        fallback.locator("#start-guided").click()
+                        assert fallback.locator("#guided-ui").is_hidden()
+                        assert "manual developer instructions" in fallback.locator("#guided-check noscript").inner_text()
+                        fallback.locator(".guided-general > summary").click()
+                        fallback.locator(".prompt-details summary").click()
+                        assert fallback.locator("#skill-prompt").is_visible()
+                        assert fallback.locator("#connect").is_visible()
                     if not packaged:
                         with checked_page(browser, url, 1440, 900, "no-preference") as motion:
                             check_motion(motion)
