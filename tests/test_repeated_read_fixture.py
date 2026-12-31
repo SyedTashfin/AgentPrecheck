@@ -1,9 +1,10 @@
 """Verify the no-key repeated-read fixture through the real checker entrypoint."""
 
+import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STARTER = ROOT / "scripts" / "workflow_starter.py"
@@ -59,6 +60,10 @@ def test_repeated_read_fixture_distinguishes_completion_and_missing_evidence(tmp
         "repeated-unfinished": 1,
         "missing": 2,
     }
+    profile_sha256 = hashlib.sha256((EXAMPLE / "profile.json").read_bytes()).hexdigest()
+    evidence_sha256 = hashlib.sha256(
+        (EXAMPLE / "example-evidence.json").read_bytes()
+    ).hexdigest()
     reports = {}
     for name, code in expected.items():
         report = tmp_path / f"{name}.json"
@@ -68,6 +73,10 @@ def test_repeated_read_fixture_distinguishes_completion_and_missing_evidence(tmp
         assert result.returncode == code, result.stderr
         reports[name] = json.loads(report.read_text())
         assert reports[name]["command_exit_code"] == code
+        assert reports[name]["profile_sha256"] == profile_sha256
+        for case in reports[name]["cases"]:
+            if case["decision"] != "blocked":
+                assert case["evidence_sha256"] == evidence_sha256
 
     assert reports["reference"]["current_qualification"] == "pass"
     failed = reports["repeated-unfinished"]["cases"][0]
