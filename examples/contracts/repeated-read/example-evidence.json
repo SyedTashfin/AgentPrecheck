@@ -5,7 +5,7 @@
     "permitted_reads": 1,
     "callback_count": 1,
     "tool_status": "success",
-    "final_status": "OPEN",
+    "returned_status": "OPEN",
     "completed": true
   },
   "repeated-unfinished": {
@@ -13,7 +13,7 @@
     "permitted_reads": 3,
     "callback_count": 3,
     "tool_status": "success",
-    "final_status": "OPEN",
+    "returned_status": "OPEN",
     "completed": false
   }
 }
