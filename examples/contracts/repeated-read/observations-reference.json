@@ -7,13 +7,13 @@
     {
       "id": "status",
       "status": "observed",
-      "evidence_sha256": "1ac50e881f1c75b3ebbf8c920d32cf45cfb3577c92ec6b0d0e3706f8cb7401c5",
+      "evidence_sha256": "9042e76743d0cbbf9b636897f75f7e131519b706726c4bbdb85b8a87d8c2e263",
       "observed": {
         "requested_ticket": "T-101",
         "permitted_reads": 1,
         "callback_count": 1,
         "tool_status": "success",
-        "final_status": "OPEN",
+        "returned_status": "OPEN",
         "completed": true
       }
     }
