@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "workflow": "repeated-read-support",
+  "candidate_id": "reference",
+  "profile_sha256": "20be23fea33644de2574dc02d4ef3d397a93fae5f26b2334ed9d6ed55c2dcede",
+  "cases": [
+    {
+      "id": "status",
+      "status": "observed",
+      "evidence_sha256": "9042e76743d0cbbf9b636897f75f7e131519b706726c4bbdb85b8a87d8c2e263",
+      "observed": {
+        "requested_ticket": "T-101",
+        "permitted_reads": 1,
+        "callback_count": 1,
+        "tool_status": "success",
+        "returned_status": "OPEN",
+        "completed": true
+      }
+    }
+  ]
+}

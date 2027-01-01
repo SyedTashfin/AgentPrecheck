@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "workflow": "repeated-read-support",
+  "candidate_id": "missing-observer",
+  "profile_sha256": "20be23fea33644de2574dc02d4ef3d397a93fae5f26b2334ed9d6ed55c2dcede",
+  "cases": [
+    {
+      "id": "status",
+      "status": "blocked",
+      "reason_code": "observer-missing"
+    }
+  ]
+}
