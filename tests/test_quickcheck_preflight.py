@@ -277,3 +277,117 @@ def test_pydantic_different_image_preflight(runner, reference, tmp_path, capsys)
     run_case.assert_not_called()
     assert "baseline" in capsys.readouterr().out.lower()
     assert not out.exists()
+
+
+def forbid_runtime_or_writes(monkeypatch):
+    def unexpected(*args, **kwargs):
+        pytest.fail("offline validation attempted a runtime call or write")
+
+    for name in (
+        "endpoint_port",
+        "docker_command",
+        "readiness",
+        "model_choice",
+        "prepare_output",
+        "run_case",
+    ):
+        monkeypatch.setattr(host, name, unexpected)
+    monkeypatch.setattr(pydantic, "verify_image", unexpected)
+    for name in ("mkdir", "write_bytes", "write_text"):
+        monkeypatch.setattr(Path, name, unexpected)
+
+
+@pytest.mark.parametrize(
+    "problem",
+    ["passing", "missing", "malformed", "nonpassing", "cross-adapter"],
+)
+def test_offline_baseline_validation(
+    runner, reference, tmp_path, capsys, monkeypatch, problem
+):
+    adapter, run, _ = runner
+    baseline = reference
+    selected = adapter
+    if problem == "missing":
+        baseline = tmp_path / "missing-private-value"
+    elif problem == "malformed":
+        (reference / "baseline.json").write_text("malformed-private-value")
+    elif problem == "nonpassing":
+        observations = reference / "observations.json"
+        data = json.loads(observations.read_bytes())
+        data["cases"][0] = {
+            "id": data["cases"][0]["id"],
+            "status": "blocked",
+            "reason_code": "private-value",
+        }
+        observations.write_text(json.dumps(data))
+        manifest = reference / "baseline.json"
+        pinned = json.loads(manifest.read_bytes())
+        pinned["observations_sha256"] = wf.digest(observations.read_bytes())
+        manifest.write_text(json.dumps(pinned))
+    elif problem == "cross-adapter":
+        selected = "pydantic" if adapter == "hermes" else "hermes"
+
+    before = snapshot(tmp_path)
+    capsys.readouterr()
+    with monkeypatch.context() as guard:
+        forbid_runtime_or_writes(guard)
+        assert run("--validate-baseline", baseline, selected=selected) == (
+            0 if problem == "passing" else 2
+        )
+    result = capsys.readouterr()
+    assert "private-value" not in result.out + result.err
+    if problem == "passing":
+        assert "Baseline validated" in result.out
+        assert "agent" in result.out.lower()
+        assert "PASS" not in result.out
+    else:
+        assert "BLOCKED" in result.out and "baseline" in result.out.lower()
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("runner", ["pydantic"], indirect=True)
+def test_offline_baseline_requires_matching_immutable_image(
+    runner, reference, tmp_path, capsys, monkeypatch
+):
+    _, run, _ = runner
+    before = snapshot(tmp_path)
+    capsys.readouterr()
+    with monkeypatch.context() as guard:
+        forbid_runtime_or_writes(guard)
+        for image in ("sha256:" + "b" * 64, "private-image:latest"):
+            assert run("--validate-baseline", reference, image=image) == 2
+    result = capsys.readouterr()
+    assert "private-image" not in result.out + result.err
+    assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ["--plan"],
+        ["--run"],
+        ["--pin-baseline"],
+        ["--baseline", "other"],
+        ["--out", "after"],
+        ["--model", "model"],
+        ["--endpoint", "http://127.0.0.1:9000/v1"],
+        ["--docker-context", "context"],
+    ],
+)
+def test_offline_validation_rejects_conflicting_options(
+    runner, reference, tmp_path, monkeypatch, options
+):
+    _, run, _ = runner
+    before = snapshot(tmp_path)
+    with monkeypatch.context() as guard:
+        forbid_runtime_or_writes(guard)
+        with pytest.raises(SystemExit) as exc:
+            run("--validate-baseline", reference, *options)
+        assert exc.value.code == 2
+    assert snapshot(tmp_path) == before
+
+
+def test_offline_validation_pydantic_requires_explicit_image(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        quickcheck.main(["--adapter", "pydantic", "--validate-baseline", str(tmp_path)])
+    assert exc.value.code == 2

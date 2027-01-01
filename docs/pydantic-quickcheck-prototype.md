@@ -68,6 +68,15 @@ python3.12 scripts/quickcheck.py --adapter pydantic --image-id "$image" --run --
 Use the same reviewed image and test profile for meaningful comparisons.
 Profile changes, including switching adapters/images, require a new reference.
 A saved baseline is checked before any candidate inference and revalidated at comparison. Invalid references or unusable output paths return BLOCKED (2) before the candidate runs. Choose a fresh writable output directory outside the baseline.
+
+Check the pinned reference alone without Docker, model discovery or inference:
+
+~~~sh
+python3.12 scripts/quickcheck.py --adapter pydantic --image-id "$image" --validate-baseline first-run
+~~~
+
+Use the immutable image ID recorded for the passing reference, not an image tag. Exit 0 confirms that the saved evidence is valid and compatible with the current reviewed profile and specified image ID; exit 2 means it is missing, invalid, non-passing or incompatible. The command does not inspect the local Docker image, qualify an agent, or create any output. Do not combine this mode with run, plan, comparison or pinning options.
+
 The run uses two synthetic cases, at most six local model calls, 192 output
 tokens requested per call, with read-only nonroot network-isolated containers,
 no host mounts, no credentials and bounded resources. The checker verifies

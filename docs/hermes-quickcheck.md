@@ -35,6 +35,14 @@ The observer records the actual tool call and policy decision; the deterministic
 
 A first run needs no previous baseline. To deliberately save a passing reference, run with `--pin-baseline`. For a later candidate, pass `--baseline PATH_TO_PASSING_RUN`; the checker compares only compatible reviewed profiles. Quickcheck validates that reference before any candidate inference, then validates it again at comparison. An invalid reference or unusable output location returns BLOCKED (2) without running the candidate. Use a fresh writable output directory outside the reference. Changes to scenario, observer or grading rules require a new reference. Model-version changes can be compared on the same pack; a fixed Hermes image does not measure changes to your installed Hermes software. Do not overwrite or automatically promote a reference.
 
+To check an existing pinned reference after a project update without checking Docker or contacting a model, run:
+
+~~~sh
+python3.12 scripts/quickcheck.py --adapter hermes --validate-baseline first-run
+~~~
+
+This reads only the saved evidence and current reviewed profile: exit 0 means the reference is valid and compatible; exit 2 means it is missing, invalid, non-passing or incompatible. No runtime readiness, candidate behavior or release authorization is established. It creates no report or output directory. Use this mode on its own, not with `--plan`, `--run`, `--baseline` or `--pin-baseline`.
+
 ## Engineering design
 
 A small stdlib orchestrator sends only bounded, allowlisted inference requests to a literal local address. The pinned runtime runs nonroot, network-none, read-only, with no host mounts, no credentials and disposable directories. A read-only MCP tool supplies fictional data and logs actual tool events; independent native completion metadata and the existing contract scorer produce the verdict. Profiles separate this live-model pack from scripted controls. Docker/OS remain part of the trust boundary; do not treat any process as an attestation of the operator's host.
